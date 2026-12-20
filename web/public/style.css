@@ -146,3 +146,4 @@ td.n, th.n { text-align: right; }
 .steps li:first-child { border-top: 0; }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 650; font-size: 13px; display: grid; place-items: center; }
 .steps b { font-weight: 600; }
+.dis .play { align-self: start; }

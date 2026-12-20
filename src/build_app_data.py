@@ -6,6 +6,7 @@ Queue rows come from held-out speakers (results/private/<name>.json). The agreem
 "pending" until labels/raters/<rater>.main.jsonl and the labeled results both exist.
 """
 import json
+import os
 import re
 import shutil
 import sys
@@ -123,7 +124,9 @@ SCALE = ["Not at all", "2", "3", "4", "Extremely"]
 
 
 def build_agreement(labeled_name):
-    lab_path = ROOT / "labels" / "raters" / f"{RATER}.main.jsonl"
+    # LABELS_DIR is only ever set to a scratch folder, to test the page layout with made-up labels
+    lab_dir = Path(os.environ.get("LABELS_DIR", ROOT / "labels" / "raters"))
+    lab_path = lab_dir / f"{RATER}.main.jsonl"
     n_target = len(json.load(open(ROOT / "labels" / "test_clips.json"))["clips"])
     labels = {}
     if lab_path.exists():
@@ -188,7 +191,7 @@ def build_agreement(labeled_name):
     head = [{"label": "the rule's pass or repeat matches his", "k": sysm["rule"]["pp"] + sysm["rule"]["rr"], "n": n},
             {"label": "the phoneme score alone matches his", "k": sysm["azure"]["pp"] + sysm["azure"]["rr"], "n": n},
             {"label": "the expert majority matches his", "k": sysm["experts"]["pp"] + sysm["experts"]["rr"], "n": n}]
-    rep_path = ROOT / "labels" / "raters" / f"{RATER}.repeat.jsonl"
+    rep_path = lab_dir / f"{RATER}.repeat.jsonl"
     if rep_path.exists():
         rep = {}
         for line in rep_path.open():

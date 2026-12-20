@@ -16,6 +16,7 @@ const USED = {
   monotone: "Picks the melody fix",
   effort: "Self-check: must point the opposite way to question 2",
 };
+const FIX_WORD = { word: "one word", pause: "run it through", pace: "pace", melody: "melody", listen: "listen again" };
 const DECISION_WORD = { pass: "Pass", repeat: "Repeat", "re-record": "Record again", unscored: "Not scored" };
 
 async function api(path, opts) {
@@ -219,13 +220,13 @@ function queueView() {
         <span class="rank num">${i + 1}</span>
         <button class="play" data-play="/audio/${r.utt}.wav">Play</button>
         <div class="script"><b>${esc(r.text)}</b><span>${esc(d.reasons.map((x) => x[0].toUpperCase() + x.slice(1)).join(". "))}.</span></div>
-        <div><span class="chip ${d.decision}">${DECISION_WORD[d.decision]}${d.fix && d.fix !== "noise" ? `: ${d.fix}` : ""}</span>${inCap ? ` <span class="chip coach">Coach</span>` : ""}</div>
+        <div><span class="chip ${d.decision}">${DECISION_WORD[d.decision]}${d.fix && d.fix !== "noise" ? `: ${FIX_WORD[d.fix] || d.fix}` : ""}</span>${inCap ? ` <span class="chip coach">Coach</span>` : ""}</div>
         <div class="c5">${meter(d.p_easy)}</div>
         <div class="c6 num">${r.az.pron != null ? Math.round(r.az.pron) : "n/a"}<div class="meter-l">of 100</div></div>
       </div>${open ? detail(r) : ""}`;
   }).join("");
   view.innerHTML = `<h2>Coach queue</h2>
-    <p class="lead">${sum.n} attempts from ${sum.speakers} speakers the rule never saw, ${Q.rows.length} of them shown here. Coach time is the scarce thing, so attempts are ranked by how much a person adds: listeners would split, or the listener model and the phoneme scorer point opposite ways.</p>
+    <p class="lead">${sum.n.toLocaleString()} attempts from ${sum.speakers} speakers the rule never saw, ${Q.rows.length} of them shown here. Coach time is the scarce thing, so attempts are ranked by how much a person adds: listeners would split, or the listener model and the phoneme scorer point opposite ways.</p>
     <div class="tiles num">
       <div class="tile"><b>${pct(sum.share.pass)}</b><span>pass</span><small>move to the next sentence</small></div>
       <div class="tile"><b>${pct(sum.share.repeat)}</b><span>repeat with one fix</span><small>${Object.entries(sum.fixes).map(([k, v]) => `${k} ${pct(v)}`).join(" · ")}</small></div>
