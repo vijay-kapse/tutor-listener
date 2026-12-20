@@ -1,0 +1,5 @@
+{"sys_lo": 0.3, "hot": 2.0, "warm": 1.5, "strikes": 8,
+ "counter_N": 3, "text_thr": 0.45, "loud_thr": -22.4,
+ "cost_miss": 5, "cost_waste": 1,
+ "fitted_on": "81 development calls (9 with hot anger, 44 with none, 28 with slight anger only), question set CALLER_V1",
+ "note": "The cost-minimising setting on development calls was hot 2.1, warm 1.6, strikes 10 (cost 1), but it sits on a cliff: warm 1.7 costs 16. Frozen instead: the setting whose worst neighbour (hot and warm 0.1 either way) is cheapest. Development cost 2."}

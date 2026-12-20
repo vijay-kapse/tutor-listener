@@ -96,3 +96,26 @@ With 20 clips a group the intervals are wide; this decides whether to go on, not
 ### Change 2, 20 December 2026: transcript engine and judge model for the comparison
 
 Written after the kill test and before any test call is scored. The Azure speech-to-text free quota ran out part-way through the development clips, so from here every caller clip is transcribed with ElevenLabs Scribe v2 (`src/scribe.py`), audio-event tags such as [sighs] left in. The transcript judge for bulk runs is Claude Haiku 5.5, for cost; Claude Opus 5.5 is kept for a subset so the two can be compared. The kill-test numbers above were made with Azure transcripts and Opus and are not rerun. This changes the comparison systems only; the Hume questions are unchanged.
+
+## Step 5: the frozen hand-off rule and the held-out test (written 20 December 2026, before any test call is scored)
+
+**What the development calls showed** (938 turns, 81 calls; `src/caller_dev_analysis.py`, `src/caller_loudness_check.py`, `src/caller_fit.py`). Hume's upset score separated angry from neutral turns better than the system's counters, a transcript judge or loudness, and still added when all three were in one model. For the three listeners' "how is this call going" score the system's own re-prompt count was far better than Hume, and Hume added nothing. So the rule uses each for its own job.
+
+**The rule, frozen in `caller_rule.json` and `src/caller_rule.py`.** Per caller turn, looking only backwards: ignore the turn if "talking to the phone system" is under 0.30; hand off if upset is 2.0 or more; hand off if upset is 1.5 or more and the system has re-asked 8 or more times; hand off if upset is 1.5 or more on two scored turns running; otherwise keep (watch if 1.5 or more). Priced at five needless hand-offs per missed upset caller: a needless hand-off costs about $11.66 ($13.50 for a contact handled by a person against $1.84 self-service) and a missed upset caller is put at about $58. Both are my assumptions for a buyer to replace.
+
+**Why not the cost-minimising thresholds.** They were upset 2.1, irritated 1.6, 10 re-asks, with cost 1 on development calls, but 0.1 higher on the irritated line cost 16: three of the nine hot calls peak at only 1.63 to 1.85. I froze the setting whose worst neighbour is cheapest (development cost 2). Leave-one-call-out cost of the fitted rule was 6, against 29 for the counter rule. Nine hot calls is a thin base for any threshold.
+
+**Comparison rules, also frozen:** hand off at 3 re-prompts (counters only); transcript judge with call history at 0.45 or more; loudness at -22.4 dB or more. Each was fitted to the same cost on the same calls.
+
+**Test set.** The 177 test calls. Clips are transcribed (ElevenLabs Scribe) and judged from the transcript (Claude Haiku 5.5) for all turns. Hume scores every turn of 1 second or more except the 120 turns set aside for my own labels (`labels/caller_test_clips.json`); those are scored only after my label file's hash is committed. Results that need every turn of a call (the rule run over whole calls) are therefore produced after my labels are in.
+
+**Reported, whichever way it falls** (intervals from resampling calls):
+1. Turn level: AUC for angry or very angry against neutral, and for any anger against neutral, for Hume upset, re-prompt count, transcript judge, loudness; Hume minus each. Models fitted on development calls and applied unchanged: system + transcript + loudness, with and without Hume, and the difference.
+2. Call level, frozen rules: hot calls handed off, calls with no anger handed off, slight-anger calls handed off, cost; the Hume rule's cost minus each comparison rule's. The same with each comparison rule held to the Hume rule's share of no-anger calls handed off. The full trade-off curve of each comparison rule, so the result does not hang on one threshold.
+3. How many turns before the first angry-tagged turn each rule hands off.
+4. Review queue: of the top 10 and top 20 calls by queue score, how many contain hot anger; the same for ranking by re-prompt count and by the transcript judge.
+5. Hume's upset share against the share of the three listeners scoring the call 2 or lower.
+6. The "talking to the phone system" answer against the listener's "garbage" tag.
+7. My own blind labels on 120 turns: my hand-off answer against the rule's action on that turn; my upset rating against Hume's; both against the original listener's tag; my agreement with myself on 30 repeats.
+
+**What would count against the claim.** If Hume's AUC on hot anger is not above the transcript judge's with the interval clear of zero, the audio is not shown to add over a transcript here. If the frozen Hume rule's cost is not below the counter rule's with the interval clear of zero, the rule is not shown to beat what the phone system could already do. Either is reported as such. With 17 or so hot test calls the intervals will be wide.

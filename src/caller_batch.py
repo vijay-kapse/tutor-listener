@@ -1,6 +1,6 @@
 """Score real-caller turns (adult callers, 1 s or more, with a listener's tag).
 
-  caller_batch.py hume dev|test     ask Hume (question set CALLER_V1)
+  caller_batch.py hume dev|test [--skip-labeled | --only-labeled]    ask Hume (question set CALLER_V1)
   caller_batch.py stt dev|test      modern transcript of each turn (Azure speech-to-text)
 
 Test calls are refused until the rule is frozen in caller_rule.json (PREREG step 4).
@@ -24,6 +24,16 @@ def main():
     out_path = ROOT / "results" / "private" / f"caller_{split}.json"
     out = {r["clip"]: r for r in json.loads(out_path.read_text())} if out_path.exists() else {}
     rows = [r for r in caller.adults() if r["split"] == split and r["emotion"] and r["dur"] >= 1.0]
+    labeled = set(json.loads((ROOT / "labels" / "caller_test_clips.json").read_text())["clips"])
+    if what == "hume" and split == "test":
+        if "--only-labeled" in sys.argv:
+            if not (ROOT / "labels" / "raters" / "vijay.caller_main.jsonl").exists():
+                sys.exit("the labeled clips stay unscored until the label file exists and its hash is committed")
+            rows = [r for r in rows if r["clip"] in labeled]
+        elif "--skip-labeled" in sys.argv:
+            rows = [r for r in rows if r["clip"] not in labeled]
+        else:
+            sys.exit("say --skip-labeled or --only-labeled for the test split")
     fails = 0
     for i, r in enumerate(rows):
         o = out.setdefault(r["clip"], {"clip": r["clip"]})
