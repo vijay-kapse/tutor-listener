@@ -92,3 +92,7 @@ Compared on the same clips:
 With 20 clips a group the intervals are wide; this decides whether to go on, nothing more.
 
 **Known limits, stated now.** The anger tag is one listener's. Only 17 test calls contain a hot-anger turn of 1 second or more, so any test-set figure for hot anger rests on 17 callers and must be resampled by call; the slightly angry tag (71 test calls) and the three listeners' scores carry more weight. The calls are to a 2006 touch-tone-era system about bus times, not to a modern AI agent and not about money. Turns are short (median 1.2 s) and clips under 1 s cannot be scored at all.
+
+### Change 2, 20 December 2026: transcript engine and judge model for the comparison
+
+Written after the kill test and before any test call is scored. The Azure speech-to-text free quota ran out part-way through the development clips, so from here every caller clip is transcribed with ElevenLabs Scribe v2 (`src/scribe.py`), audio-event tags such as [sighs] left in. The transcript judge for bulk runs is Claude Haiku 5.5, for cost; Claude Opus 5.5 is kept for a subset so the two can be compared. The kill-test numbers above were made with Azure transcripts and Opus and are not rerun. This changes the comparison systems only; the Hume questions are unchanged.
