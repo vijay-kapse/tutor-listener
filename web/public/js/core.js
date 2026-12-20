@@ -3,7 +3,8 @@
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const soften = (s) => String(s ?? "").replace(/\b(f)uck(ing|ed|er|s)?\b/gi, (m, f, t) => f + "***" + (t || "")).replace(/\b(s)hit\b/gi, "$1***");
+export const esc = (s) => soften(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const S = { D: null, route: { view: "listen", arg: null } };
 export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 

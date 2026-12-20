@@ -4,7 +4,7 @@ import { header } from "./shell.js";
 
 const G = { cell: "dis" };
 const cellOf = (r) => (r.mine.handoff ? (r.action === "handoff" ? "yy" : "yn") : (r.action === "handoff" ? "ny" : "nn"));
-const CELL_WORD = { yy: "Both said hand off", yn: "He said hand off, the rule kept the caller", ny: "The rule handed off, he would have kept", nn: "Both kept the caller with the AI" };
+const CELL_WORD = { yy: "Both said hand off", yn: "I said hand off, the rule kept the caller", ny: "The rule handed off, I would have kept", nn: "Both kept the caller with the AI" };
 
 function callLink(r) {
   const c = S.D.queue.calls.find((x) => x.id === r.call);
@@ -13,7 +13,7 @@ function callLink(r) {
   return `<a href="#calls/${encodeURIComponent(c.id)}">Turn ${i + 1} of its call · open the replay</a>`;
 }
 function his(r) {
-  return `<div><div class="k">His label</div><div class="v ${r.mine.handoff ? "c-handoff" : "c-keep"}">${r.mine.handoff ? "Hand to a person" : "Keep with the AI"}</div>
+  return `<div><div class="k">My label</div><div class="v ${r.mine.handoff ? "c-handoff" : "c-keep"}">${r.mine.handoff ? "Hand to a person" : "Keep with the AI"}</div>
     <div class="s num">Upset ${r.mine.upset} of 4${r.mine.to_system === false ? " · could not hear the caller" : ""}</div></div>`;
 }
 function ruleSide(r) {
@@ -57,22 +57,22 @@ export function agreeView(view) {
   view.innerHTML = `${header({ crumb: "Rule against a person", title: "Agreement", purpose: `The rule against ${who}'s own labels, made by ear before the model heard any of these turns. Every disagreement is listed.`,
       action: pin ? `<button class="btn" data-act="playmiss">Play the miss</button>` : "" })}
     <section class="ahead"><div>
-        <h2>The rule and ${who} made the same call on <span class="num">${pct(t.agree)}</span> of turns.</h2>
-        <p class="lede">${who} listened to <span class="num">${A.n}</span> held-out caller turns blind (no model output, no tags) and said for each whether he would hand the caller to a person. These are his answers against what the rule did on the same turn, run over the whole call in order.</p>
+        <h2>The rule and I made the same call on <span class="num">${pct(t.agree)}</span> of turns.</h2>
+        <p class="lede">I listened to <span class="num">${A.n}</span> held-out caller turns blind (no model output, no tags) and said for each whether I would hand the caller to a person. These are my answers against what the rule did on the same turn, run over the whole call in order.</p>
         <div class="stats">
           <div><div class="k">Voice rule</div><div class="v num">${pct(t.agree)}<span>kappa ${t.kappa.toFixed(2)}</span></div><div class="s">Agrees well beyond chance</div></div>
           <div><div class="k">Counter rule</div><div class="v num" style="color:var(--ink-2)">${pct(k.agree)}<span>kappa ${k.kappa.toFixed(2)}</span></div><div class="s">Close to chance</div></div>
         </div>
         <p class="small faint" style="margin-top:12px">Kappa is agreement after removing what two people guessing at random would agree on: zero is chance, one is perfect.</p>
       </div>
-      <div class="quad" role="group" aria-label="Hand-off answers, his against the rule's">
+      <div class="quad" role="group" aria-label="Hand-off answers, mine against the rule's">
         <span></span><span class="ax">Rule handed off</span><span class="ax">Rule kept</span>
-        <span class="ax l">He said hand off</span>${tile("yy", "agree", t.yy)}${tile("yn", "miss", t.yn)}
-        <span class="ax l">He said keep</span>${tile("ny", "extra", t.ny)}${tile("nn", "agree", t.nn)}
+        <span class="ax l">I said hand off</span>${tile("yy", "agree", t.yy)}${tile("yn", "miss", t.yn)}
+        <span class="ax l">I said keep</span>${tile("ny", "extra", t.ny)}${tile("nn", "agree", t.nn)}
       </div></section>
     ${pin ? `<section class="sect"><div class="sect-h"><div><h2>Where the rule went wrong</h2><p>One miss explains the most. It is pinned first; the rest follow.</p></div></div>${pinned(pin)}</section>` : ""}
     <section class="sect" id="list"><div class="sect-h"><div><h2>${G.cell === "dis" ? "Every disagreement" : esc(CELL_WORD[G.cell])}</h2>
-        <p>${G.cell === "dis" ? "Turns where his hand-off answer and the rule's action differ. Click a tile above to see any group." : "Click a tile again, or show disagreements, to go back."}</p></div>
+        <p>${G.cell === "dis" ? "Turns where my hand-off answer and the rule's action differ. Click a tile above to see any group." : "Click a tile again, or show disagreements, to go back."}</p></div>
         <div class="pills"><button class="pill" data-cell="dis" aria-pressed="${G.cell === "dis"}">Disagreements <span class="n num">${rows.filter((r) => r.disagree.includes("hand-off")).length}</span></button></div></div>
       ${list.length ? `<div class="dcards">${list.map(card).join("")}</div>` : `<div class="card empty"><b>No turns in this group</b><p>Pick another tile above.</p></div>`}</section>`;
   animate(view); refreshAudioUI();
