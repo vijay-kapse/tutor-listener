@@ -97,15 +97,15 @@ def history(r, by_call):
     return "\n".join(lines)
 
 
-def judge(prompt):
+def judge(prompt, model=JUDGE_MODEL):
     import hashlib
     import anthropic
     JUDGE_CACHE.mkdir(parents=True, exist_ok=True)
-    cp = JUDGE_CACHE / (hashlib.sha256((JUDGE_MODEL + "\x00" + prompt).encode()).hexdigest()[:32] + ".json")
+    cp = JUDGE_CACHE / (hashlib.sha256((model + "\x00" + prompt).encode()).hexdigest()[:32] + ".json")
     if cp.exists():
         return json.loads(cp.read_text())
     client = anthropic.Anthropic(api_key=(Path.home() / ".accent-coach" / "anthropic.key").read_text().strip())
-    resp = client.messages.create(model=JUDGE_MODEL, max_tokens=2000, output_config={"effort": "low"},
+    resp = client.messages.create(model=model, max_tokens=2000, output_config={"effort": "low"},
                                   messages=[{"role": "user", "content": prompt}])
     text = "".join(b.text for b in resp.content if b.type == "text") if resp.stop_reason != "refusal" else ""
     m = re.search(r"\d+(\.\d+)?", text)
