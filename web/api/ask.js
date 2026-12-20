@@ -43,7 +43,8 @@ async function askHume(bytes, info) {
 // What the phone system could do on its own, without hearing the caller (used when the listener model is unavailable).
 function fallback(n) {
   const hand = n >= PARAMS.counter_N;
-  return { action: hand ? "handoff" : "keep", heat: null, fallback: true,
+  // No listener judgment was made, so no line is injected for the agent (agent_note null).
+  return { action: hand ? "handoff" : "keep", heat: null, fallback: true, agent_note: null,
            why: `listener model unavailable: decided on the phone system's own count alone (${n} re-prompts, line ${PARAMS.counter_N})` };
 }
 

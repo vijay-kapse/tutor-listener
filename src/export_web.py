@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import caller
+import caller_rule as cr
 
 ROOT = Path(__file__).resolve().parent.parent
 out = ROOT / "web" / "private"
@@ -24,5 +25,5 @@ COST = {"person_contact_usd": 13.50, "self_service_usd": 1.84, "needless_handoff
 
 (out / "questions.json").write_text(json.dumps({"set": "CALLER_V1", "questions": caller.CALLER_V1, "context": caller.CONTEXT}, indent=1))
 rule = json.loads((ROOT / "caller_rule.json").read_text())
-(out / "rule.json").write_text(json.dumps({**rule, "actions": ACTIONS, "cost": COST}, indent=1))
+(out / "rule.json").write_text(json.dumps({**rule, "actions": ACTIONS, "agent_notes": cr.AGENT_NOTES, "cost": COST}, indent=1))
 print("exported", sorted(p.name for p in out.glob("*.json")))

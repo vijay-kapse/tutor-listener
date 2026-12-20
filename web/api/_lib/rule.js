@@ -5,6 +5,20 @@ import P from "../../private/rule.json" with { type: "json" };
 export const PARAMS = P;
 export const ACTIONS = ["keep", "watch", "handoff", "ignore"];
 
+// The one line injected into the AI phone agent's context for its next reply (null = nothing is injected).
+// {n} is the re-prompt count. Same texts as AGENT_NOTES in src/caller_rule.py; caller_parity_check.py compares them.
+export const AGENT_NOTES = {
+  keep_reasked: "The caller still sounds calm after {n} re-asks. Stay with them, and change approach: offer two choices or ask for one detail at a time.",
+  watch: "The caller is starting to sound irritated. Acknowledge it in a few words, confirm what you already have, and offer a person if they would prefer one.",
+  handoff: "The caller sounds upset. Stop the task, apologise once, and transfer to a person now with a summary of what has been collected.",
+  ignore: "No speech to the system was heard on that turn. Do not count it as a failed attempt. Ask the question once more.",
+};
+
+export function agentNote(action, n, p = P) {
+  if (action === "keep") return n >= p.strikes ? AGENT_NOTES.keep_reasked.replace("{n}", String(n)) : null;
+  return AGENT_NOTES[action] ?? null;
+}
+
 // Python formats and rounds ties to the even digit; toFixed rounds them up. The exact decimal
 // expansion of a double is available from toFixed, so a tie can be told from a near miss.
 function fixed(v, d) {
@@ -26,8 +40,8 @@ export function newState() {
 // h: {to_system, upset, ...} or null for a turn too short to score. state is changed in place.
 export function decide(h, nReprompts, state, p = P, turn = null) {
   const n = Math.trunc(+nReprompts || 0);
-  if (h === null || h === undefined) return { action: "keep", why: "turn under one second, not scored", heat: null };
-  if (h.to_system < p.sys_lo) return { action: "ignore", why: "no speech to the system heard", heat: round(h.upset, 2) };
+  if (h === null || h === undefined) return { action: "keep", why: "turn under one second, not scored", heat: null, agent_note: null };
+  if (h.to_system < p.sys_lo) return { action: "ignore", why: "no speech to the system heard", heat: round(h.upset, 2), agent_note: agentNote("ignore", n, p) };
   const heat = h.upset;
   state.scored += 1;
   let action, why;
@@ -44,7 +58,7 @@ export function decide(h, nReprompts, state, p = P, turn = null) {
   }
   state.prev_warm = heat >= p.warm;
   if (action === "handoff" && !state.handed) { state.handed = true; state.handed_turn = turn; }
-  return { action, why, heat: round(heat, 2) };
+  return { action, why, heat: round(heat, 2), agent_note: agentNote(action, n, p) };
 }
 
 // turns: rows of one call in order ({clip, turn, n_reprompts}). humeOf: clip -> signals (missing = not scored).

@@ -81,6 +81,7 @@ function verdict(d, extra = "") {
       <div class="big tone-${d.action}">${ACT_WORD[d.action]}</div>
       <div class="why">${esc(d.why[0].toUpperCase() + d.why.slice(1))}.</div>
       <div class="what">${esc(S.D.rule.actions[d.action])}</div>
+      <div class="told"><span>What the AI agent is told next</span>${d.agent_note ? esc(d.agent_note) : d.fallback ? `<i>Nothing: no listener judgment was made on this turn.</i>` : `<i>Nothing: the agent carries on.</i>`}</div>
     </div><div style="text-align:right">${d.fallback ? `<span class="chip plain">Fallback</span>` : ""}${extra}</div></div>`;
 }
 
@@ -255,7 +256,7 @@ function queueView() {
     <div class="tiles num">
       <div class="tile"><b>${sum.calls}</b><span>calls</span><small>with at least one scored turn</small></div>
       <div class="tile"><b>${sum.rule}</b><span>the rule hands off</span><small>at some turn</small></div>
-      <div class="tile"><b>${sum.counter}</b><span>the counter rule hands off</span><small>at ${R.counter_N} re-prompts</small></div>
+      <div class="tile"><b>${sum.counter}</b><span>the counter rule hands off</span><small>at ${rp(R.counter_N)}</small></div>
       <div class="tile"><b>${sum.both}</b><span>both hand off</span></div>
       <div class="tile"><b>${sum.neither}</b><span>neither hands off</span></div>
     </div>
@@ -264,7 +265,7 @@ function queueView() {
       <label class="cap">Action <select id="act" class="sel">${[["any", "Any"], ["rule", "Rule hands off"], ["norule", "Rule never hands off"], ["counter", "Counter rule hands off"], ["nocounter", "Counter rule never hands off"]].map(([k, l]) => `<option value="${k}"${S.act === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       <label class="cap">A person can listen to <input type="range" id="cap" min="0" max="${Math.min(40, Q.calls.length)}" value="${S.cap}"> <b class="num" id="capn">${S.cap}</b> calls today</label>
     </div>
-    <div class="legend" style="margin-bottom:10px"><span><span class="sw r"></span>rule hands off</span><span><span class="sw c"></span>counter rule hands off (at ${R.counter_N} re-prompts)</span>
+    <div class="legend" style="margin-bottom:10px"><span><span class="sw r"></span>rule hands off</span><span><span class="sw c"></span>counter rule hands off (at ${rp(R.counter_N)})</span>
       <span><span class="cell" style="background:${heatColor(0)}"></span>calm</span><span><span class="cell" style="background:${heatColor(1.5)}"></span>irritated</span><span><span class="cell" style="background:${heatColor(3)}"></span>upset</span>
       <span><span class="cell" style="background:#cfcfca"></span>not scored</span><span><span class="cell" style="background:#e4e3de"></span>no speech to the system</span><span>One cell per caller turn, in order.</span></div>
     <div class="card" style="padding:0">
@@ -287,7 +288,7 @@ function detail(c) {
         <div class="said${t.transcript ? "" : " none"}">${t.transcript ? esc(t.transcript) : "(no transcript)"}</div>
         <div class="faint small num" style="margin-top:2px">${t.dur.toFixed(1)} s · ${rp(t.n_reprompts)} so far</div></div>
       <div class="c4">${t.scored ? `<span class="heat num">Heat ${f2(t.heat)}</span> <span class="chip ${t.action}">${ACT_SHORT[t.action]}</span>` : `<span class="chip plain">Not scored</span>`}
-        <div class="small muted" style="margin-top:3px">${esc(t.why[0].toUpperCase() + t.why.slice(1))}.</div>${sup ? `<div class="sup num">${sup}</div>` : ""}</div>
+        <div class="small muted" style="margin-top:3px">${esc(t.why[0].toUpperCase() + t.why.slice(1))}.</div>${t.agent_note ? `<div class="note-line">Agent is told: ${esc(t.agent_note)}</div>` : ""}${sup ? `<div class="sup num">${sup}</div>` : ""}</div>
       <div class="lt"><b>${esc(TAG[t.tag] || t.tag || "no tag")}</b><div class="small num">${t.iq ? `three listeners rated the exchange ${t.iq.join(", ")} of 5` : "no exchange ratings"}</div></div>
     </div>`;
   }).join("");
@@ -359,6 +360,8 @@ function howView() {
         <li>Calls to review are ranked by the mean of the two highest heats in the call, so one loud turn does not outrank a call that stayed tense.</li>
         <li>The comparison rule is what a phone system can do without hearing the caller: hand off when it has re-asked ${R.counter_N} times.</li>
         <li>If the listener model is slow or down (no answer in 4 seconds), uploads fall back to the comparison rule and are marked as a fallback.</li></ul></div>
+    <div class="card"><h3>How the answer reaches the AI agent</h3>
+      <p style="margin-top:8px">The model's answer is a fast listener judgment: how upset the caller sounds, and whether they are talking to the system at all. The rule turns that judgment into one of four actions. The note shown with each action is how it reaches the language model that writes the AI agent's next reply: one line added to its context, so the agent can change its wording before the next turn. A person only gets involved on a hand-off.</p></div>
     <div class="card"><h3>The cost assumption, and where the lines come from</h3>
       <p style="margin-top:8px">The lines were chosen by pricing two mistakes. A needless hand-off costs about <b class="num">${usd(C.needless_handoff_usd)}</b>: ${usd(C.person_contact_usd)} for a contact a person handles, against ${usd(C.self_service_usd)} for self-service. A missed upset caller is priced at ${R.cost_miss} needless hand-offs, about <b class="num">${usd(C.missed_caller_usd)}</b>. Both figures are assumptions made for this demonstration, not measurements. They are the buyer's numbers to replace: change the ratio and the lines move, and nothing else in the rule does.</p>
       <p class="small faint" style="margin-top:10px">${esc(C.source)} Fitted on ${esc(R.fitted_on)}. ${esc(R.note)}</p></div>

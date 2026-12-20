@@ -13,6 +13,21 @@ turn and only looks backwards, so it can run live.
 """
 ACTIONS = ("keep", "watch", "handoff", "ignore")
 
+# The one line injected into the AI phone agent's context for its next reply (None = nothing is injected).
+# {n} is the re-prompt count. web/api/_lib/rule.js holds the same texts; caller_parity_check.py compares them.
+AGENT_NOTES = {
+    "keep_reasked": "The caller still sounds calm after {n} re-asks. Stay with them, and change approach: offer two choices or ask for one detail at a time.",
+    "watch": "The caller is starting to sound irritated. Acknowledge it in a few words, confirm what you already have, and offer a person if they would prefer one.",
+    "handoff": "The caller sounds upset. Stop the task, apologise once, and transfer to a person now with a summary of what has been collected.",
+    "ignore": "No speech to the system was heard on that turn. Do not count it as a failed attempt. Ask the question once more.",
+}
+
+
+def agent_note(action, n, P):
+    if action == "keep":
+        return AGENT_NOTES["keep_reasked"].format(n=n) if n >= P["strikes"] else None
+    return AGENT_NOTES.get(action)
+
 
 def new_state():
     return {"prev_warm": False, "handed": False, "handed_turn": None, "scored": 0}
@@ -21,9 +36,10 @@ def new_state():
 def decide(h, n_reprompts, state, P, turn=None):
     n = int(n_reprompts or 0)
     if h is None:                                   # too short to score: nothing changes
-        return {"action": "keep", "why": "turn under one second, not scored", "heat": None}
+        return {"action": "keep", "why": "turn under one second, not scored", "heat": None, "agent_note": None}
     if h["to_system"] < P["sys_lo"]:                # no usable speech: do not let it count
-        return {"action": "ignore", "why": "no speech to the system heard", "heat": round(h["upset"], 2)}
+        return {"action": "ignore", "why": "no speech to the system heard", "heat": round(h["upset"], 2),
+                "agent_note": agent_note("ignore", n, P)}
     heat = h["upset"]
     state["scored"] += 1
     if heat >= P["hot"]:
@@ -39,7 +55,7 @@ def decide(h, n_reprompts, state, P, turn=None):
     state["prev_warm"] = heat >= P["warm"]
     if action == "handoff" and not state["handed"]:
         state["handed"], state["handed_turn"] = True, turn
-    return {"action": action, "why": why, "heat": round(heat, 2)}
+    return {"action": action, "why": why, "heat": round(heat, 2), "agent_note": agent_note(action, n, P)}
 
 
 def run_call(turns, P, hume_of):

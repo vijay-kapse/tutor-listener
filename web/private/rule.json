@@ -16,6 +16,12 @@
   "handoff": "Hand the caller to a person now.",
   "ignore": "No speech to the phone system was heard, so this turn does not count."
  },
+ "agent_notes": {
+  "keep_reasked": "The caller still sounds calm after {n} re-asks. Stay with them, and change approach: offer two choices or ask for one detail at a time.",
+  "watch": "The caller is starting to sound irritated. Acknowledge it in a few words, confirm what you already have, and offer a person if they would prefer one.",
+  "handoff": "The caller sounds upset. Stop the task, apologise once, and transfer to a person now with a summary of what has been collected.",
+  "ignore": "No speech to the system was heard on that turn. Do not count it as a failed attempt. Ask the question once more."
+ },
  "cost": {
   "person_contact_usd": 13.5,
   "self_service_usd": 1.84,

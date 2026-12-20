@@ -210,3 +210,9 @@ input:disabled, select:disabled { background: var(--bg); color: var(--ink2); }
 .ladder li:first-child { border-top: 0; }
 @media (max-width: 1100px) { .qrow.calls { grid-template-columns: 28px 1fr 100px 120px 50px; } .qrow.calls .c6, .qrow.calls .c7 { display: none; } .trow { grid-template-columns: 34px 54px 1fr; } .trow .c4, .trow .lt { display: none; } .arow { grid-template-columns: 54px 1fr; } .arow .mine { grid-column: 1 / -1; } }
 .arow .play { align-self: start; }
+
+/* the line the AI agent is told next */
+.told { margin-top: 12px; padding: 9px 12px; background: var(--bg); border-radius: 8px; font-size: 14px; line-height: 1.45; max-width: 640px; }
+.told span { display: block; font-size: 12px; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.told i { font-style: normal; color: var(--ink3); }
+.note-line { font-size: 12px; color: var(--ink3); margin-top: 3px; line-height: 1.4; }

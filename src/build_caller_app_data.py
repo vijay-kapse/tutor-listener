@@ -79,7 +79,7 @@ def build_calls(by_call, hume_of, scribe, P):
         for t, o in zip(turns, outs):
             h = hume_of.get(t["clip"])
             tl.append({"clip": t["clip"], "turn": t["turn"], "dur": round(t["dur"], 2), "scored": h is not None, "heat": o["heat"],
-                       "action": o["action"], "why": o["why"], "h": h and {k: h[k] for k in ("to_system", "upset", "upset_probs", "frustrated", "raised", "deliberate", "tone")},
+                       "action": o["action"], "why": o["why"], "agent_note": o["agent_note"], "h": h and {k: h[k] for k in ("to_system", "upset", "upset_probs", "frustrated", "raised", "deliberate", "tone")},
                        "n_reprompts": int(t["n_reprompts"] or 0), "prompt": t.get("prompt") or "", "transcript": scribe.get(t["clip"]),
                        "tag": t["emotion"], "iq": t["iq"], "audio": None})
         calls.append({"id": cid, "n_turns": len(turns), "n_scored": s["scored"], "queue_score": s["queue_score"], "peak": s["peak"],
@@ -143,7 +143,7 @@ def pick_samples(by_call, hume_of, scribe, P, manifest):
         t, h, n, prev, o = rng.choice(pool)
         out.append({"kind": kind, "label": labels[kind], "clip": t["clip"], "audio": serve(t, manifest), "dur": round(t["dur"], 2),
                     "prompt": t.get("prompt") or "", "transcript": scribe.get(t["clip"]), "h": h, "n_reprompts": n, "prev_irritated": prev,
-                    "decision": {"action": o["action"], "why": o["why"], "heat": o["heat"]},
+                    "decision": {"action": o["action"], "why": o["why"], "heat": o["heat"], "agent_note": o["agent_note"]},
                     "tokens": h["tokens"], "latency_ms": round(h["latency"] * 1000)})
     return out
 
