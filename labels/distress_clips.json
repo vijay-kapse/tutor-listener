@@ -1,0 +1,6806 @@
+{
+ "meta": {
+  "source": "CREMA-D (ODbL) finishedResponses.csv; queryType 1 = voice only; respEmo = listener's choice; duplicates (listener, clip) dropped, first kept",
+  "rule": "shares from voice-only votes, n>=6; DISTRESSED fear+sad>=0.7; CALM neutral+happy>=0.7 (half intended happy where available); ANGRY anger>=0.7; split: int(sha1(actor id).hexdigest(),16)%2==0 -> dev else heldout; quota 120/120/60 halved per split, round robin over actors (actors by sha1 of id, clips by sha1 of name), failed or <1 s downloads replaced by the next in order",
+  "quota": {
+   "DISTRESSED": 120,
+   "CALM": 120,
+   "ANGRY": 60
+  }
+ },
+ "clips": [
+  {
+   "clip": "1074_IWW_HAP_XX",
+   "actor": "1074",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 6,
+    "sad": 1,
+    "neutral": 2,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.6,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "6cec05faa0ff212497c8bc3db13d04ac8c0ccb88e3d80406bd58e174679c0a3e"
+  },
+  {
+   "clip": "1053_IEO_ANG_HI",
+   "actor": "1053",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.669,
+   "sha256": "da77440003650fca4280fb7d3a4d2b9fff61386f18ca445a2aa2fa923cbb7ed6"
+  },
+  {
+   "clip": "1011_IWL_NEU_XX",
+   "actor": "1011",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "50265cbb37fa2c8a69dc766337e783f54017d64342a4bec5a7a61ece76d083d0"
+  },
+  {
+   "clip": "1023_TIE_HAP_XX",
+   "actor": "1023",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 7,
+    "anger": 1,
+    "fear": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.1,
+    "happy": 0.7,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "1d9b9c01e4d5dd648dfd5d95dfa66d61172324fa5660333d09f7f48ca1decef7"
+  },
+  {
+   "clip": "1010_IEO_HAP_LO",
+   "actor": "1010",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "anger": 1,
+    "happy": 1,
+    "neutral": 6,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.1,
+    "neutral": 0.6,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "f433c14ab864efa6dc69c4781720d7819a51eab90490f98edbc3e282e2c77b56"
+  },
+  {
+   "clip": "1008_TAI_NEU_XX",
+   "actor": "1008",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "sad": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0909,
+    "anger": 0.0909,
+    "neutral": 0.8182,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.637,
+   "sha256": "739d00bed713221d14454e5059539a72d0cede595696ca0a76e1e4d748d7a22b"
+  },
+  {
+   "clip": "1029_IEO_SAD_HI",
+   "actor": "1029",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 7,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.836,
+   "sha256": "1738cb6306ab03b65286676cf8bae464836268011cfcc359921c251a20e29f0e"
+  },
+  {
+   "clip": "1037_IOM_ANG_XX",
+   "actor": "1037",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 9
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 1.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.769,
+   "sha256": "408770371872c3bafe5e6628f4777e6a9e7317ac8c538b68a3b102c2a375e39e"
+  },
+  {
+   "clip": "1080_IEO_FEA_HI",
+   "actor": "1080",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.169,
+   "sha256": "bed9a594607fd8e5b7d1945bc0fb649c558b594339998a4ef3d9685b9798ab76"
+  },
+  {
+   "clip": "1051_IEO_DIS_LO",
+   "actor": "1051",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "disgust": 1,
+    "anger": 1,
+    "neutral": 8
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 1.568,
+   "sha256": "cd0d47fce515280bf3dc1755f550e7de18f9ebbe499f2b4635da787ce5230adf"
+  },
+  {
+   "clip": "1064_IWL_NEU_XX",
+   "actor": "1064",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "ae7f2723999cb2f0a456d87183a0eaef47d4520ced626e29dbc7c450b3cc1c8d"
+  },
+  {
+   "clip": "1053_TIE_HAP_XX",
+   "actor": "1053",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "happy",
+   "votes": {
+    "happy": 3,
+    "neutral": 7,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6364,
+    "happy": 0.2727,
+    "disgust": 0.0909
+   },
+   "dur": 2.536,
+   "sha256": "19465f02769080977de7e4ec3a03572ea5220af1baf4377ce02efe40a40cb114"
+  },
+  {
+   "clip": "1020_IWW_FEA_XX",
+   "actor": "1020",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "sad": 2,
+    "fear": 6
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "eadde2e906708fca61b72b688cef8e66a59f188eadb44fbaad9b97600a4c644d"
+  },
+  {
+   "clip": "1037_IOM_HAP_XX",
+   "actor": "1037",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 1.0,
+    "disgust": 0.0
+   },
+   "dur": 1.802,
+   "sha256": "2ecc15b2fc2c542b3725fe02760e2d5ccf55fdf4dc8e47510c6ac936b7c7ca0b"
+  },
+  {
+   "clip": "1019_DFA_FEA_XX",
+   "actor": "1019",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 5,
+    "sad": 3,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "196efb08fb2bb74d5deab858e40861e72ee048dd939d724467dc3665f3355cd4"
+  },
+  {
+   "clip": "1021_WSI_ANG_XX",
+   "actor": "1021",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.736,
+   "sha256": "ef2d176b138dc813f0711df5066d9ee95aa75c3efbb95488be9554b3fdd7ac07"
+  },
+  {
+   "clip": "1039_ITS_FEA_XX",
+   "actor": "1039",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 7,
+   "intended": "fear",
+   "votes": {
+    "fear": 5,
+    "sad": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.7143,
+    "sad": 0.1429,
+    "anger": 0.0,
+    "neutral": 0.1429,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.603,
+   "sha256": "37bd6eed223380901520c21342f8bc69c318c32e49588bc5683aa7c41867ebfb"
+  },
+  {
+   "clip": "1006_DFA_HAP_XX",
+   "actor": "1006",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "happy": 8,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.8889,
+    "disgust": 0.0
+   },
+   "dur": 2.302,
+   "sha256": "2dc2fcf35696175951c9039af94255b90ea2fcd3609f5e26ad4973df103dca2a"
+  },
+  {
+   "clip": "1005_IEO_HAP_HI",
+   "actor": "1005",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 3,
+    "happy": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.7,
+    "disgust": 0.0
+   },
+   "dur": 2.269,
+   "sha256": "3044771d18160b93a229e13750a16e7f317e07dcb358418c97c4fe34f89d3257"
+  },
+  {
+   "clip": "1028_IWW_FEA_XX",
+   "actor": "1028",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 9,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.9,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.402,
+   "sha256": "952cf9e76732576f7401465f023265aa5f67922b33d90cd18a9ccd0b461b6365"
+  },
+  {
+   "clip": "1052_TAI_DIS_XX",
+   "actor": "1052",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 7,
+    "anger": 1,
+    "disgust": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.502,
+   "sha256": "244d1dabcf20ac453c5e2665ca8b131749505a825928067bad90a62db816738d"
+  },
+  {
+   "clip": "1086_IEO_SAD_LO",
+   "actor": "1086",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 8,
+    "sad": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.276,
+   "sha256": "93885ec247d0fc3e5ceccff0b553bb433052feee829c14f65832a8cf9be26c61"
+  },
+  {
+   "clip": "1056_ITH_NEU_XX",
+   "actor": "1056",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "fear": 1,
+    "neutral": 8,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.969,
+   "sha256": "a2218c564f9859f8b7a0aeb8fb9c2809ae4c56562f7779281b9223eea08c74df"
+  },
+  {
+   "clip": "1017_TIE_NEU_XX",
+   "actor": "1017",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "anger": 1,
+    "neutral": 9
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.769,
+   "sha256": "22a5a5a2ed2a4f9c84aee46b1a8a93c1beccdf1dd3183f78288767c32b4871c3"
+  },
+  {
+   "clip": "1055_IWW_DIS_XX",
+   "actor": "1055",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "disgust",
+   "votes": {
+    "fear": 5,
+    "disgust": 1,
+    "sad": 2,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.5556,
+    "sad": 0.2222,
+    "anger": 0.1111,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.603,
+   "sha256": "6ec38be653314d69cf17d386978d5bb8be3e5ce2f2d39bb9dcf8b4f0153e4167"
+  },
+  {
+   "clip": "1015_IEO_FEA_HI",
+   "actor": "1015",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "anger": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "6e9b05c28a645df8e057ac2459c46ba1d97725f9a48bb7a3ab04d8ef9dc79fa3"
+  },
+  {
+   "clip": "1066_IEO_SAD_LO",
+   "actor": "1066",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 9,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.369,
+   "sha256": "f3e06363bffa90c315f9fb1b3a1375d6ae401396af80dfc6d57e4ef03dc9c449"
+  },
+  {
+   "clip": "1032_MTI_HAP_XX",
+   "actor": "1032",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "b7c04342e177c13222098f644f09601b1046f6a55fcce349a45bcefe28fd45d5"
+  },
+  {
+   "clip": "1029_DFA_ANG_XX",
+   "actor": "1029",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "anger": 9
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8182,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1818
+   },
+   "dur": 2.202,
+   "sha256": "bf1468aef300d240cbd1b91f18beb8af9beca7fee93fb0bcbaafeaef81e18b04"
+  },
+  {
+   "clip": "1022_TIE_ANG_XX",
+   "actor": "1022",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "neutral": 2,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.937,
+   "sha256": "74b87d8ae1d7b98eae547af69cec8f93473a1f8f085d64d40bea00d1db887c99"
+  },
+  {
+   "clip": "1089_IWL_SAD_XX",
+   "actor": "1089",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 7,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.836,
+   "sha256": "694f1c9cbf6c3ac3ec36549f8093335e2690afacd40056c152e83b1641c34447"
+  },
+  {
+   "clip": "1072_TAI_NEU_XX",
+   "actor": "1072",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 3.003,
+   "sha256": "8551fbddc4bd0aad535c13e52ee650fee90d7634586b09c8e6e14dae05ce0f2e"
+  },
+  {
+   "clip": "1042_IEO_NEU_XX",
+   "actor": "1042",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.935,
+   "sha256": "21b8da954c61e8ce429f5848f8d344e82c82e1be5dce5c2a072268aae49690f2"
+  },
+  {
+   "clip": "1064_IEO_SAD_MD",
+   "actor": "1064",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 2,
+    "fear": 1,
+    "sad": 7
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.736,
+   "sha256": "7026041f2a38dfce5e7258206a8adee87b562e5c18b8a29c7b250871d8fb07b4"
+  },
+  {
+   "clip": "1009_IEO_FEA_LO",
+   "actor": "1009",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "sad": 2,
+    "neutral": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2222,
+    "anger": 0.0,
+    "neutral": 0.7778,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.935,
+   "sha256": "e29c64c397915ff854c2ea8e921af5e7858d4785248fe2f4769a6ef9a3d05616"
+  },
+  {
+   "clip": "1059_IEO_SAD_HI",
+   "actor": "1059",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 8,
+    "neutral": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.8,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.669,
+   "sha256": "29747ed2fccae1f7f5f77041927c52f44feac7d998c7cfe60586da7ef385b684"
+  },
+  {
+   "clip": "1038_IOM_HAP_XX",
+   "actor": "1038",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 8,
+   "intended": "happy",
+   "votes": {
+    "neutral": 4,
+    "disgust": 1,
+    "happy": 2,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.125,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.5,
+    "happy": 0.25,
+    "disgust": 0.125
+   },
+   "dur": 2.402,
+   "sha256": "b9ddc44c3ccd3f466577769c6ee20b50c5543faf1dae1c09a348167103998f79"
+  },
+  {
+   "clip": "1080_IOM_HAP_XX",
+   "actor": "1080",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 3,
+    "neutral": 6,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.3,
+    "disgust": 0.1
+   },
+   "dur": 2.202,
+   "sha256": "d1307d832114a21aac089bee7b6db6b2956f52731541423669bf8bcfe103387e"
+  },
+  {
+   "clip": "1014_MTI_HAP_XX",
+   "actor": "1014",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "fear": 2,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.302,
+   "sha256": "d696df0e07db890ee91039b0bf5f8e7408d701b969afd24d34209c7641350442"
+  },
+  {
+   "clip": "1071_IOM_HAP_XX",
+   "actor": "1071",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1111,
+    "anger": 0.0,
+    "neutral": 0.8889,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.469,
+   "sha256": "dad4c3f4c6e7d093b8eadb13e1fe1648dbb0b6103417aa8e34dafe5dfac299f4"
+  },
+  {
+   "clip": "1023_WSI_ANG_XX",
+   "actor": "1023",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "disgust": 3,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.3
+   },
+   "dur": 2.703,
+   "sha256": "9d4b8f7492436c428202e4ffb772756da9315bf4bc6061f90e42ab46a7fb9e9f"
+  },
+  {
+   "clip": "1027_TIE_NEU_XX",
+   "actor": "1027",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "bdbbf526b4d7c246f997dfd760adfaca6dbad490fb520962a4dc985aad86dcae"
+  },
+  {
+   "clip": "1089_MTI_DIS_XX",
+   "actor": "1089",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 6,
+    "sad": 1,
+    "happy": 2,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 4.538,
+   "sha256": "93406dadf91aef3230fab0d6ac14510fc372ba3eae06defd7b31ff1dd0baf4e1"
+  },
+  {
+   "clip": "1078_MTI_HAP_XX",
+   "actor": "1078",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 3,
+    "neutral": 4,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.4,
+    "happy": 0.3,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "266e5dd356ae9783ee97827b7f1816e8be24bd631f261b3be1360a946c685910"
+  },
+  {
+   "clip": "1039_IEO_SAD_HI",
+   "actor": "1039",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 2,
+    "neutral": 7,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.135,
+   "sha256": "8e4bf97521b3ac1ae27525a56486f40f38c2a23ae0b9b9a6876bbb3ff2875cfc"
+  },
+  {
+   "clip": "1091_IWW_NEU_XX",
+   "actor": "1091",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.836,
+   "sha256": "8359e29e85d15e3a81248edf8a5cdb9872eb8bbfa191d121ca2ae5581b248fd0"
+  },
+  {
+   "clip": "1055_IEO_NEU_XX",
+   "actor": "1055",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "sad": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.002,
+   "sha256": "4653ac46cb5f56fa5579c8a9c90831c20b1bd6fc1772c5fa68a1955162f5e4f1"
+  },
+  {
+   "clip": "1045_ITS_FEA_XX",
+   "actor": "1045",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 8,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.603,
+   "sha256": "2f9edc16123f76d1c77875bf6d4c359dc5af56fc0bb2183655cbad6d400423ae"
+  },
+  {
+   "clip": "1055_IWW_FEA_XX",
+   "actor": "1055",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.135,
+   "sha256": "7dd0b29be84cd8df46a23164a6414ee4067b6005a3e7d28b4ef0153aaa0f39f3"
+  },
+  {
+   "clip": "1055_ITH_HAP_XX",
+   "actor": "1055",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "happy",
+   "votes": {
+    "happy": 4,
+    "neutral": 5,
+    "fear": 2
+   },
+   "shares": {
+    "fear": 0.1818,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.4545,
+    "happy": 0.3636,
+    "disgust": 0.0
+   },
+   "dur": 2.569,
+   "sha256": "83a6c1663db2c50a7363e7745b579b8c7e383a88bd6c18fb7178e8d8a71bcb97"
+  },
+  {
+   "clip": "1022_MTI_HAP_XX",
+   "actor": "1022",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "sad": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.636,
+   "sha256": "86e14bac565d984b9f288e6a8d80c67e9749ca4cb95fb28cf38d958c57cb8628"
+  },
+  {
+   "clip": "1078_WSI_FEA_XX",
+   "actor": "1078",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "fear": 3,
+    "sad": 6,
+    "disgust": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.2727,
+    "sad": 0.5455,
+    "anger": 0.0909,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0909
+   },
+   "dur": 2.436,
+   "sha256": "abc7de3c716fee7ef5949e981c8ef9a44985107e0876f7fe475d15b1ec66cbc4"
+  },
+  {
+   "clip": "1012_DFA_ANG_XX",
+   "actor": "1012",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 1.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "b4151c58f6240a62f14f5206675a1d56a974ed442085ae508196467a4ba3d9ea"
+  },
+  {
+   "clip": "1075_ITS_HAP_XX",
+   "actor": "1075",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 6,
+    "neutral": 4
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.4,
+    "happy": 0.6,
+    "disgust": 0.0
+   },
+   "dur": 2.736,
+   "sha256": "8b5421d2d2f3c7fd442872699e57fea659427181ce63bc31dfeb15779f1fcab9"
+  },
+  {
+   "clip": "1058_MTI_HAP_XX",
+   "actor": "1058",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "happy": 3,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.3,
+    "disgust": 0.0
+   },
+   "dur": 2.736,
+   "sha256": "ba855b82d843f646a0dfeee6b498581b13ee581b8ee7fd6070117c373cf3e248"
+  },
+  {
+   "clip": "1006_DFA_NEU_XX",
+   "actor": "1006",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 7,
+    "disgust": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.3
+   },
+   "dur": 2.569,
+   "sha256": "400318dbc83d5d4382d7bd0e3ad43c0c30fe53c6de22426b48259b83aec11d1a"
+  },
+  {
+   "clip": "1082_TIE_NEU_XX",
+   "actor": "1082",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 7,
+    "anger": 1,
+    "disgust": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.669,
+   "sha256": "c5644a35febcf373f34868b3afcd00f2093a9eb27657dae60743f795c23a3491"
+  },
+  {
+   "clip": "1006_TAI_SAD_XX",
+   "actor": "1006",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 8,
+    "neutral": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.8,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.637,
+   "sha256": "81abd830581823e4f8f7e9ed6401d7810030cb923f1bb401cf42dc99af8749d3"
+  },
+  {
+   "clip": "1025_DFA_DIS_XX",
+   "actor": "1025",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 9,
+    "sad": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0909,
+    "anger": 0.0,
+    "neutral": 0.8182,
+    "happy": 0.0909,
+    "disgust": 0.0
+   },
+   "dur": 4.004,
+   "sha256": "464b1dbbb7c65ae682a0778dc9083e0efdc1646efe4867d0b9d545cafed0989c"
+  },
+  {
+   "clip": "1017_IWW_HAP_XX",
+   "actor": "1017",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "disgust": 1,
+    "fear": 2,
+    "neutral": 5,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.5,
+    "happy": 0.2,
+    "disgust": 0.1
+   },
+   "dur": 1.635,
+   "sha256": "ddda3a8647c7cb5120db81df3c4a17eabd090be4f22209194800cb1b7c64ccc6"
+  },
+  {
+   "clip": "1030_MTI_HAP_XX",
+   "actor": "1030",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "fear": 1,
+    "neutral": 6,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.1111,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6667,
+    "happy": 0.2222,
+    "disgust": 0.0
+   },
+   "dur": 3.07,
+   "sha256": "bc753e2d89f55acf81addd15cc890518c14042b13bc37da55c4789284ccd085f"
+  },
+  {
+   "clip": "1060_DFA_HAP_XX",
+   "actor": "1060",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "happy": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6667,
+    "happy": 0.3333,
+    "disgust": 0.0
+   },
+   "dur": 2.002,
+   "sha256": "2898c71c7b4c5e7a8f5d305feb9e3b9d1fed1139c8f8327d0dde46da6e49a877"
+  },
+  {
+   "clip": "1015_TSI_DIS_XX",
+   "actor": "1015",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 8,
+    "disgust": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.97,
+   "sha256": "c82785e7f446db1c9b44be422d9c4a512a659f04007d42242d4b87add80d7b8a"
+  },
+  {
+   "clip": "1072_IEO_FEA_HI",
+   "actor": "1072",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 2.569,
+   "sha256": "d9fd61f89391b048eee78c595d60dda6102b0318f4b9407eeaf00eadba7ec8b0"
+  },
+  {
+   "clip": "1010_WSI_ANG_XX",
+   "actor": "1010",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.17,
+   "sha256": "478442501d4b344e32e83046fe78dd0522fc5a79a89cc8f5024aa61f1d4141f6"
+  },
+  {
+   "clip": "1068_IWL_NEU_XX",
+   "actor": "1068",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 11
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.402,
+   "sha256": "49a7087d733aa46096e19f102c2d7b0fe7832f719f6fc0ec30d5b62821973a48"
+  },
+  {
+   "clip": "1078_DFA_ANG_XX",
+   "actor": "1078",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "neutral": 1,
+    "anger": 9
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.469,
+   "sha256": "8bef926021eefd4fbb24a7df2553c9ed2b10aa7a8c246751e6acc4eefaec7519"
+  },
+  {
+   "clip": "1019_MTI_NEU_XX",
+   "actor": "1019",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.169,
+   "sha256": "005cd9a5c32c5f4b5d603070c888aad2f8f9dad1599fbcfe3a1ccdcffd66520c"
+  },
+  {
+   "clip": "1075_IWL_SAD_XX",
+   "actor": "1075",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 9,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.636,
+   "sha256": "e4cb39a0471b98e9fe6570f610c2ec65e9817b56150048f83326997e9b0b927c"
+  },
+  {
+   "clip": "1079_IOM_ANG_XX",
+   "actor": "1079",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "neutral": 1,
+    "disgust": 2,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.469,
+   "sha256": "2d6870cbbf745893ee5df52f0764c2b0e4faddb6ab8862c16ef6d7ebf7f5a751"
+  },
+  {
+   "clip": "1065_IEO_HAP_LO",
+   "actor": "1065",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "happy": 1,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2222,
+    "anger": 0.0,
+    "neutral": 0.6667,
+    "happy": 0.1111,
+    "disgust": 0.0
+   },
+   "dur": 1.668,
+   "sha256": "c4e626c128cfdefdf25bb0bd3eb2b1efe79d6551a21f7d8fe05e350441184d39"
+  },
+  {
+   "clip": "1089_TIE_FEA_XX",
+   "actor": "1089",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 5,
+    "disgust": 1,
+    "sad": 3,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.003,
+   "sha256": "b51f61838b939a102f34ba4f34360e8d32f9406ab258784c0b10f23f626dabe0"
+  },
+  {
+   "clip": "1062_IEO_SAD_MD",
+   "actor": "1062",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 7,
+    "sad": 2,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.283,
+   "sha256": "677c3a7ad35934fee40df73362cf34c8ec0b534c1d8c47f67859226048c13194"
+  },
+  {
+   "clip": "1048_DFA_HAP_XX",
+   "actor": "1048",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "happy": 5,
+    "neutral": 4
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.4444,
+    "happy": 0.5556,
+    "disgust": 0.0
+   },
+   "dur": 2.169,
+   "sha256": "2e62e7782b5c12efdbf4c4bb05c3a0cdc6e993bd50deabf8767df34ef196140b"
+  },
+  {
+   "clip": "1084_IEO_FEA_LO",
+   "actor": "1084",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 7,
+    "sad": 1,
+    "disgust": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.069,
+   "sha256": "c23803fa7a8a296239cb8f1769b25d9cc9573924af617f8d87b858ddd7aa4f77"
+  },
+  {
+   "clip": "1058_WSI_ANG_XX",
+   "actor": "1058",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.603,
+   "sha256": "15fe3e23e87c9bce76a81b2a1d1993142911636d07bd0c730c8388018f8c96ea"
+  },
+  {
+   "clip": "1007_IEO_FEA_HI",
+   "actor": "1007",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.969,
+   "sha256": "0478e58a49a4679e679745ffb4cfd44e2b3dbddddc8e048d08d8419ae138def1"
+  },
+  {
+   "clip": "1040_ITS_NEU_XX",
+   "actor": "1040",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1111,
+    "anger": 0.0,
+    "neutral": 0.8889,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.069,
+   "sha256": "bb3301fdb700f9ec48394bf0adfe41a9917ea490c3af24a8ec13827815dea633"
+  },
+  {
+   "clip": "1081_ITH_NEU_XX",
+   "actor": "1081",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1111,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8889,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.736,
+   "sha256": "408a8ad08f44c2efd6ba978ab2e76a3762b8dfb3de5b10137203a8bc4ced22d0"
+  },
+  {
+   "clip": "1064_IOM_ANG_XX",
+   "actor": "1064",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "neutral": 1,
+    "anger": 9
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.67,
+   "sha256": "0f43ba28fce5f45423fb6de55f6fadb07426150d52090873d9bc2e54d4ea2df0"
+  },
+  {
+   "clip": "1088_DFA_HAP_XX",
+   "actor": "1088",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "happy": 2,
+    "fear": 1,
+    "neutral": 6
+   },
+   "shares": {
+    "fear": 0.1111,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6667,
+    "happy": 0.2222,
+    "disgust": 0.0
+   },
+   "dur": 2.069,
+   "sha256": "e3f0cdc5c4c1da2d8614248115757718755510bc8d39784e7a62d7a62635f2ff"
+  },
+  {
+   "clip": "1019_TIE_ANG_XX",
+   "actor": "1019",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1111,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.303,
+   "sha256": "7c819f90585094f1f7336efd09775819eddb13867ff13a1ae3668ad24b88fb93"
+  },
+  {
+   "clip": "1046_IEO_HAP_MD",
+   "actor": "1046",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "anger": 1,
+    "sad": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.1,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.768,
+   "sha256": "f88558c8e48beabd279269abfe75afece3fe2763b1a1c213835316e44db77099"
+  },
+  {
+   "clip": "1050_IEO_SAD_MD",
+   "actor": "1050",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 9,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.135,
+   "sha256": "296445f6dc446f1df249a8e317603c06213cb196dfe7c663f5e6c339e099b3c9"
+  },
+  {
+   "clip": "1063_ITS_SAD_XX",
+   "actor": "1063",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "sad",
+   "votes": {
+    "sad": 5,
+    "fear": 2,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.2222,
+    "sad": 0.5556,
+    "anger": 0.0,
+    "neutral": 0.2222,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.668,
+   "sha256": "83de5306f61e6e4a04ecb5cfe20c554b4157b75891f802530e06a6d5ad1dce75"
+  },
+  {
+   "clip": "1061_ITH_HAP_XX",
+   "actor": "1061",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 9,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.283,
+   "sha256": "ebfa9a3cb858acd7863611010beb8f33e95e400d962a7e12bda3616f02aecacd"
+  },
+  {
+   "clip": "1069_WSI_FEA_XX",
+   "actor": "1069",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.8889,
+    "sad": 0.0,
+    "anger": 0.1111,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.802,
+   "sha256": "97a2c690e11832f5aa0140501b62fd8dea517b646f6abce0d1e5721a0a43a988"
+  },
+  {
+   "clip": "1004_MTI_HAP_XX",
+   "actor": "1004",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "happy",
+   "votes": {
+    "neutral": 9,
+    "sad": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0909,
+    "anger": 0.0,
+    "neutral": 0.8182,
+    "happy": 0.0909,
+    "disgust": 0.0
+   },
+   "dur": 3.203,
+   "sha256": "4149e925b52a82410aeacabe786b6f4c11e9b05020cb48b6568167617b4b7f58"
+  },
+  {
+   "clip": "1088_IEO_ANG_MD",
+   "actor": "1088",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.603,
+   "sha256": "7e4e0a9cc9cd2fe558afb4ec07aef4a6256d79c1000fb82e83adabe63b3f79a7"
+  },
+  {
+   "clip": "1076_IEO_HAP_LO",
+   "actor": "1076",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 8,
+   "intended": "happy",
+   "votes": {
+    "anger": 1,
+    "neutral": 6,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.125,
+    "neutral": 0.75,
+    "happy": 0.0,
+    "disgust": 0.125
+   },
+   "dur": 1.835,
+   "sha256": "45918e5411739e7541c3848445fbef4af744ecc93a020af1e1a6c155236b3561"
+  },
+  {
+   "clip": "1007_ITH_HAP_XX",
+   "actor": "1007",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "happy": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.3,
+    "disgust": 0.0
+   },
+   "dur": 3.237,
+   "sha256": "e2f648caeae5e975201f1335339adf53cf211f828814f35625bc5e7faa0f4ae0"
+  },
+  {
+   "clip": "1043_IWW_HAP_XX",
+   "actor": "1043",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 1,
+    "neutral": 6,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 1.835,
+   "sha256": "c783f3b66984b9a5167f05bdd9965c02d2e07ec3c1f35252ef6a68f3d1419379"
+  },
+  {
+   "clip": "1041_ITS_NEU_XX",
+   "actor": "1041",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 7,
+    "disgust": 2,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.169,
+   "sha256": "748096718bc0a5a18ca890af8100f0e8182cba65e894877247a12d52c1cf6153"
+  },
+  {
+   "clip": "1059_IOM_ANG_XX",
+   "actor": "1059",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "anger": 8
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.336,
+   "sha256": "28e7276e57c4da5c74bc29b6a62b8ce1ea5feeea2944f7479f14a968b5a8cf5c"
+  },
+  {
+   "clip": "1029_IOM_FEA_XX",
+   "actor": "1029",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.835,
+   "sha256": "520bf674aa9ddf2be8c2c6cc7c88c2398829c15ed914ee16710482a33aba3088"
+  },
+  {
+   "clip": "1078_IWW_ANG_XX",
+   "actor": "1078",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "fear": 8,
+    "happy": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.569,
+   "sha256": "b6f45601fcef195f5eac26cda551bb32f7fedccfab23d055c4f8e3d1d36ec464"
+  },
+  {
+   "clip": "1001_TIE_SAD_XX",
+   "actor": "1001",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "sad",
+   "votes": {
+    "neutral": 9,
+    "fear": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0909,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8182,
+    "happy": 0.0,
+    "disgust": 0.0909
+   },
+   "dur": 3.036,
+   "sha256": "f10904513058717dfc3dd7ca1c67f69e8ffaa8454ce2ab2d90330909b8178a2e"
+  },
+  {
+   "clip": "1046_IEO_SAD_LO",
+   "actor": "1046",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 2,
+    "neutral": 8
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.902,
+   "sha256": "c3a44e33a502d6b9a7c26350a09dc471669ae090e957ef2f394036050f2d6b5c"
+  },
+  {
+   "clip": "1018_IEO_FEA_HI",
+   "actor": "1018",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "19c64fb06b2b8d6708d8e75fe9527f9ab4be43ef2c5b86aa00a14f2f6e1ddc51"
+  },
+  {
+   "clip": "1058_IEO_FEA_HI",
+   "actor": "1058",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 8
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "e027a0b7833819fe612e752d181a4d51c719c6e6da34ab3250ea4fe676bc41cf"
+  },
+  {
+   "clip": "1074_IEO_ANG_HI",
+   "actor": "1074",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 1.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.603,
+   "sha256": "f03ddb241fde868afeff91b6f9a98d488b904908faa346d4765638204c986155"
+  },
+  {
+   "clip": "1054_WSI_ANG_XX",
+   "actor": "1054",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "disgust": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.3
+   },
+   "dur": 2.336,
+   "sha256": "037dbacea7958b9bd512bb3605811c3fda09584c7ccbdd2127ea2436353f526d"
+  },
+  {
+   "clip": "1012_MTI_FEA_XX",
+   "actor": "1012",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 5,
+    "sad": 3,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.269,
+   "sha256": "8016bc18453a4198ff1442917104379379bdd3f76e9c160563832310901e8813"
+  },
+  {
+   "clip": "1025_ITH_FEA_XX",
+   "actor": "1025",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.8182,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1818,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.47,
+   "sha256": "f7788b4b28aa2c22f609fa93813d212d0e9278f8f5158ec3e7eb9d0ac27405cc"
+  },
+  {
+   "clip": "1054_WSI_SAD_XX",
+   "actor": "1054",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.069,
+   "sha256": "b4fe96630e6ab9f121ff78a037c9c717df4e54928b75b7c54a7c7be276f1ff20"
+  },
+  {
+   "clip": "1054_ITS_DIS_XX",
+   "actor": "1054",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "disgust",
+   "votes": {
+    "disgust": 1,
+    "sad": 4,
+    "neutral": 1,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.3333,
+    "sad": 0.4444,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.369,
+   "sha256": "7023fe65d8e0d141ba21b4e62c745f250e1382429e99b22b3eb3ecac34bf5b60"
+  },
+  {
+   "clip": "1041_IWW_ANG_XX",
+   "actor": "1041",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.069,
+   "sha256": "a9fadc1e26bd648ee37bb16295b21ff9023cead57b610d53d42c2714ca337288"
+  },
+  {
+   "clip": "1018_IWL_FEA_XX",
+   "actor": "1018",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 7,
+    "sad": 1,
+    "disgust": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.135,
+   "sha256": "138f4ba6ac39ea0f51bab9c2c4a6861f1545714dd8083de79b8c6d7f423f7d28"
+  },
+  {
+   "clip": "1069_IOM_HAP_XX",
+   "actor": "1069",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 1.869,
+   "sha256": "12c5f937f475cb4ec180efafef5f799473bdfe32fb8fd25d7688dc6ed61d4f17"
+  },
+  {
+   "clip": "1064_IEO_HAP_LO",
+   "actor": "1064",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "9340d29b04f83ac878afcf0ad44eb72d9f80d352cd4923929e4ae074f5e42efe"
+  },
+  {
+   "clip": "1047_TIE_NEU_XX",
+   "actor": "1047",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 7,
+    "disgust": 2,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.603,
+   "sha256": "c4a9e600393254fba87e1f7ce268b5061697151614d9b43eb3e07cab7b4c42ab"
+  },
+  {
+   "clip": "1083_TSI_NEU_XX",
+   "actor": "1083",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 7,
+    "happy": 1,
+    "fear": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.836,
+   "sha256": "fe0449fe6c4313e9150c94f4ea7a905d5b9f280c69aee4970a8fba5bd049f43d"
+  },
+  {
+   "clip": "1088_IOM_FEA_XX",
+   "actor": "1088",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 7,
+    "anger": 1,
+    "fear": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.169,
+   "sha256": "018dc17e2fda311cbc02211b1d3013d08ca017315735f8fd0de3e74f66fe667f"
+  },
+  {
+   "clip": "1021_IOM_HAP_XX",
+   "actor": "1021",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "happy": 4
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.4,
+    "disgust": 0.0
+   },
+   "dur": 2.302,
+   "sha256": "cdce6e597007310436f7f11a6a6d4b2d9cd698b79b8d303325ed64947bcb01ca"
+  },
+  {
+   "clip": "1064_ITS_FEA_XX",
+   "actor": "1064",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "disgust": 2,
+    "fear": 8
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.236,
+   "sha256": "bf93479cbc29e79b87982c60fa54e25896bed9ebeba0d7dc71765bf5bdc5da4e"
+  },
+  {
+   "clip": "1063_DFA_HAP_XX",
+   "actor": "1063",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 6,
+    "anger": 1,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.3,
+    "happy": 0.6,
+    "disgust": 0.0
+   },
+   "dur": 1.368,
+   "sha256": "1b1fdbedcd4e18c457385430cb798ad2aa9c201f5c54627b68cac4aa51f9895f"
+  },
+  {
+   "clip": "1044_IWW_FEA_XX",
+   "actor": "1044",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "neutral": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "5a5d5d5f61eca66045a56eb69072d5909d52a2f1f85f1f389cacb2d82bcbc2bb"
+  },
+  {
+   "clip": "1087_TSI_HAP_XX",
+   "actor": "1087",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "fear": 1,
+    "anger": 1,
+    "happy": 2,
+    "neutral": 6
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.6,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 2.736,
+   "sha256": "94fb21a4af1cf90de13d691c3d2046e48d515d05551a804c603495c29a011c27"
+  },
+  {
+   "clip": "1080_MTI_ANG_XX",
+   "actor": "1080",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "disgust": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.3
+   },
+   "dur": 2.436,
+   "sha256": "a58121fe7e609583ab0137580cedb8833fdb42f7254ba79972cb262592a3a309"
+  },
+  {
+   "clip": "1032_ITS_FEA_XX",
+   "actor": "1032",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "sad": 2,
+    "fear": 6
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.736,
+   "sha256": "000fdd9a7345ce46ec33bab2243fe465ceca022358869558378296968ac2d6b6"
+  },
+  {
+   "clip": "1070_ITH_SAD_XX",
+   "actor": "1070",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 8,
+    "sad": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.1,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.203,
+   "sha256": "b49aed955cbb47c4cbf83e33aedacf048e494323d4c6e85f86c5d48190db92c2"
+  },
+  {
+   "clip": "1011_TSI_FEA_XX",
+   "actor": "1011",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "neutral": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.603,
+   "sha256": "91b667c3e84a8035d2a4e75c953d4e1d3e62a53841badba2c5f96066c7f43bfa"
+  },
+  {
+   "clip": "1029_IOM_HAP_XX",
+   "actor": "1029",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "happy": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.3,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "3928df47b5eafa1bc61c45d9d67b7c62771dc74dbbb1b74bffb362104b985ab2"
+  },
+  {
+   "clip": "1089_IEO_ANG_HI",
+   "actor": "1089",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 2,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.0909,
+    "sad": 0.0,
+    "anger": 0.7273,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1818
+   },
+   "dur": 2.502,
+   "sha256": "12f77dd15c75e2b77c32da8603070c07279101c48fda89d1a75fcf49c3e4d15d"
+  },
+  {
+   "clip": "1073_ITH_HAP_XX",
+   "actor": "1073",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "happy": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.836,
+   "sha256": "c1309a310f74fe248ab1cc69a6ccee9a8a0c8c1df3d5be47ee3b460635119c0c"
+  },
+  {
+   "clip": "1049_IOM_FEA_XX",
+   "actor": "1049",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 5,
+    "sad": 3,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "5ab6a4baf9281c5a2f2833806b82bf3e71eb31f48ebbe054667e257fb1ded2d8"
+  },
+  {
+   "clip": "1013_IOM_NEU_XX",
+   "actor": "1013",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.803,
+   "sha256": "1360a6638e3fb15e036eba5f31d57e62a945db6071a95dfbbc70c385c0a20227"
+  },
+  {
+   "clip": "1055_TIE_ANG_XX",
+   "actor": "1055",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "anger": 8
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 3.003,
+   "sha256": "130f95edaf3a245afaaa4177cfd298ed1b102ea115f7526afc345e62b51a8867"
+  },
+  {
+   "clip": "1051_TSI_HAP_XX",
+   "actor": "1051",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "anger": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.436,
+   "sha256": "b93c370bda61bf0eba01829d5051587983f5840af22255fdf3e2179ce3efd6ca"
+  },
+  {
+   "clip": "1012_IEO_ANG_LO",
+   "actor": "1012",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "neutral": 8,
+    "fear": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "36efaf549f65a3b8db8bfb367d9dcadf65de9292e9fbec07c3c997b9ae5fa413"
+  },
+  {
+   "clip": "1058_ITS_FEA_XX",
+   "actor": "1058",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.569,
+   "sha256": "3f236d3e51ecbb007023348dc887addc395fbd1ff53c1aa69b07b139eab6115e"
+  },
+  {
+   "clip": "1032_IEO_FEA_LO",
+   "actor": "1032",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "happy": 1,
+    "neutral": 8,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1818,
+    "anger": 0.0,
+    "neutral": 0.7273,
+    "happy": 0.0909,
+    "disgust": 0.0
+   },
+   "dur": 1.768,
+   "sha256": "a8cc0752d99f4c7d86502bd9529741d05eb44a3c59d7ec83602238dec1956784"
+  },
+  {
+   "clip": "1048_IEO_DIS_LO",
+   "actor": "1048",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8889,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 1.935,
+   "sha256": "b9713e38b126c1d5efb2cc9a63fb07d17688dfb264ede746d54999366a32ed42"
+  },
+  {
+   "clip": "1037_IEO_NEU_XX",
+   "actor": "1037",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.668,
+   "sha256": "661076473a3dcf8ae4e39d7da9368c61eedac79d8f7327b3adc9839da86959a2"
+  },
+  {
+   "clip": "1077_ITH_FEA_XX",
+   "actor": "1077",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "neutral": 8,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.2727,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7273,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "c0b377c7c8a3e4090f43777f50a4c09ab220d556a73aff57e12289f17de9fd24"
+  },
+  {
+   "clip": "1076_IOM_NEU_XX",
+   "actor": "1076",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 7,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 6,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1429,
+    "neutral": 0.8571,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.603,
+   "sha256": "f2e038185efee950b151ca8484e60c857acd4d2c3a02e56e9b759538a7195d1c"
+  },
+  {
+   "clip": "1030_ITH_NEU_XX",
+   "actor": "1030",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.669,
+   "sha256": "d2d0205e6988df79e7f17c89df24c8cd0ff1872546aaad0f6c259f74a6ba90fd"
+  },
+  {
+   "clip": "1052_IEO_HAP_MD",
+   "actor": "1052",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "sad": 2,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 1.935,
+   "sha256": "6883c8725da83c5bb050c4e40c9381b67581f4304dbeecf4b8c38c154c423f32"
+  },
+  {
+   "clip": "1037_TAI_FEA_XX",
+   "actor": "1037",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "happy": 1,
+    "fear": 9
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "66ef025a9b55ec6311be231a8cdc7e2ad5df8d4f23e480d3818fea7033bd5a06"
+  },
+  {
+   "clip": "1024_TAI_HAP_XX",
+   "actor": "1024",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 5,
+    "happy": 4
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.5556,
+    "happy": 0.4444,
+    "disgust": 0.0
+   },
+   "dur": 2.302,
+   "sha256": "cc9e1ad7c6d669e6a3d69bf9575fb05b38ae9ad982398dbcf7ead28fca5c086b"
+  },
+  {
+   "clip": "1016_IEO_FEA_HI",
+   "actor": "1016",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 9
+   },
+   "shares": {
+    "fear": 0.8182,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1818,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "569d24ccfe61937f3680110358935cf9b1ab3c2cbdc6dc2226d3f38aba1cab96"
+  },
+  {
+   "clip": "1049_IWW_SAD_XX",
+   "actor": "1049",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "fear": 5,
+    "sad": 2,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "914b91710390033a255309a8459c13d2e614d9acd3ce1d7739d387ca417335d2"
+  },
+  {
+   "clip": "1016_IEO_HAP_MD",
+   "actor": "1016",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "disgust": 1,
+    "neutral": 5,
+    "happy": 4
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.5,
+    "happy": 0.4,
+    "disgust": 0.1
+   },
+   "dur": 2.035,
+   "sha256": "f50c46b99780c24ce425adc3bb3c81f875825a72c82ccd841c330e88407d0b38"
+  },
+  {
+   "clip": "1072_IWL_HAP_XX",
+   "actor": "1072",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "happy": 4
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.4,
+    "disgust": 0.0
+   },
+   "dur": 3.136,
+   "sha256": "cdbe4825bac6a41331915ec9bf6c28c1468e350f666095e75cab1dcc8ca16dce"
+  },
+  {
+   "clip": "1069_ITS_SAD_XX",
+   "actor": "1069",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "fear": 5,
+    "neutral": 3,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "a019695c905ff798565873ec399e2173114e560fb782d7529b669f4cfdd8b08a"
+  },
+  {
+   "clip": "1085_DFA_FEA_XX",
+   "actor": "1085",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 9,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.636,
+   "sha256": "0c69985e88251c54c0002084b6c93c3719ef2cc6ddcfbc07df5e4f09b2e54944"
+  },
+  {
+   "clip": "1041_IEO_FEA_HI",
+   "actor": "1041",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 2,
+    "fear": 6,
+    "happy": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.269,
+   "sha256": "776fc57904ba403dceddcc23392bc0504d35a3b60dea220f364db1545a91f345"
+  },
+  {
+   "clip": "1054_IEO_SAD_HI",
+   "actor": "1054",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 6,
+    "fear": 3,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.6,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.603,
+   "sha256": "ad68718a80613b51dc45a190b62c74908eed76a4b1b74c45c925c4fb153aa4c7"
+  },
+  {
+   "clip": "1079_IWW_SAD_XX",
+   "actor": "1079",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "fear": 7,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.135,
+   "sha256": "2397f024f33cfca285bc0ae891c65a089140441fbb8dc3b42190e9053243f258"
+  },
+  {
+   "clip": "1049_IEO_HAP_MD",
+   "actor": "1049",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 8,
+    "disgust": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.8,
+    "disgust": 0.1
+   },
+   "dur": 1.969,
+   "sha256": "37a4abdf12f57c0d3af23b14596e7abbde14677068a8ee7c4d3898918a07f2f5"
+  },
+  {
+   "clip": "1004_TAI_SAD_XX",
+   "actor": "1004",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "fear": 4,
+    "sad": 3,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.4,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.437,
+   "sha256": "468edc8731b558be358f38b190ab7647d9abf9019aa505fc191bbc37c73573ec"
+  },
+  {
+   "clip": "1054_ITS_HAP_XX",
+   "actor": "1054",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 2,
+    "happy": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2222,
+    "happy": 0.7778,
+    "disgust": 0.0
+   },
+   "dur": 2.402,
+   "sha256": "6f9dec6c787d01455bb07fa3b4dcd16f2dc51c88043f5737b638013f9e4055c2"
+  },
+  {
+   "clip": "1057_IWL_NEU_XX",
+   "actor": "1057",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "sad": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2727,
+    "anger": 0.0,
+    "neutral": 0.7273,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.07,
+   "sha256": "e0f5715da8e982fe590bd093af8f50f6dbfc7a1ba3239c2b1c0541249df56825"
+  },
+  {
+   "clip": "1061_IEO_ANG_HI",
+   "actor": "1061",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 1.969,
+   "sha256": "f773a13167e22398b2b615bab6fbedc38cb5ccecf35a0e8876f0ff751474dc1e"
+  },
+  {
+   "clip": "1026_IOM_ANG_XX",
+   "actor": "1026",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "neutral": 1,
+    "anger": 7,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.102,
+   "sha256": "66e14c554e6f953270713ee36a1fd16a8744cdb24cdf0fb18cbd33ae032e5fc8"
+  },
+  {
+   "clip": "1081_TSI_FEA_XX",
+   "actor": "1081",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "disgust": 1,
+    "neutral": 2,
+    "fear": 7
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.536,
+   "sha256": "c6ec402f804ee46ce22f7900ef30e96ab94a8cfec2c92b11020fbaf6d17433d5"
+  },
+  {
+   "clip": "1069_TSI_ANG_XX",
+   "actor": "1069",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 1.935,
+   "sha256": "25a459d83790e872962d0640c00f1fbf78075598a3cc15cf7f26fa1229662c26"
+  },
+  {
+   "clip": "1035_MTI_FEA_XX",
+   "actor": "1035",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 5,
+    "neutral": 3,
+    "fear": 2
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.5,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.869,
+   "sha256": "49739486b7efb67fcca24f94656a4375a0c0d20e97e3e26d489b506af8b50190"
+  },
+  {
+   "clip": "1004_TIE_SAD_XX",
+   "actor": "1004",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "sad",
+   "votes": {
+    "fear": 1,
+    "sad": 7,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.0909,
+    "sad": 0.6364,
+    "anger": 0.0,
+    "neutral": 0.2727,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.003,
+   "sha256": "05ad3f9fd3be4050c7fcec5ea1506ba3cd73052dd23f533df1041051e92860ea"
+  },
+  {
+   "clip": "1086_IOM_HAP_XX",
+   "actor": "1086",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 3,
+    "happy": 4,
+    "fear": 2
+   },
+   "shares": {
+    "fear": 0.2222,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3333,
+    "happy": 0.4444,
+    "disgust": 0.0
+   },
+   "dur": 2.002,
+   "sha256": "7f9fcf95b1bce34441a01e42df71c35b7f148984f787b9fb596ce469fdea7a48"
+  },
+  {
+   "clip": "1028_ITH_NEU_XX",
+   "actor": "1028",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.27,
+   "sha256": "71d7cc18cb195aba762e08c74ea543f0b2c1343f378fb85bab65522e4eb99d26"
+  },
+  {
+   "clip": "1074_IWW_DIS_XX",
+   "actor": "1074",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 3,
+    "fear": 7
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.903,
+   "sha256": "54079fcdb9ee3d22360751ff2d442ca4430f068046bdd90d1264fef51274b30b"
+  },
+  {
+   "clip": "1020_DFA_NEU_XX",
+   "actor": "1020",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1111,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.8889,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.969,
+   "sha256": "d6d7f871e4ae38556e4254107cc1dbae90abf1377314294924f40baa45c7b654"
+  },
+  {
+   "clip": "1079_IEO_HAP_MD",
+   "actor": "1079",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 1.0,
+    "disgust": 0.0
+   },
+   "dur": 2.002,
+   "sha256": "e6d53d062f524db0d08d2e0be8832c5fbd8667d6bcb29679b5d274b540cd2661"
+  },
+  {
+   "clip": "1022_IWW_SAD_XX",
+   "actor": "1022",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "fear": 6,
+    "sad": 1,
+    "happy": 1,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.269,
+   "sha256": "d210d4b1f8e883581913bf324b0bfd3dd0f20cccd8fb96a395a1987df1956203"
+  },
+  {
+   "clip": "1033_MTI_FEA_XX",
+   "actor": "1033",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 5,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.5556,
+    "sad": 0.2222,
+    "anger": 0.0,
+    "neutral": 0.2222,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "08d1f47c3e546320a369532ab7a7cc81dbdc9f96f4dc67296f97c6a6ef946c9e"
+  },
+  {
+   "clip": "1072_WSI_FEA_XX",
+   "actor": "1072",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 8,
+   "intended": "fear",
+   "votes": {
+    "fear": 6,
+    "sad": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.75,
+    "sad": 0.125,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.125,
+    "disgust": 0.0
+   },
+   "dur": 2.803,
+   "sha256": "08ad7473eea1070824b18711ef52086231995510981a5daa17144eadf5f34732"
+  },
+  {
+   "clip": "1044_MTI_NEU_XX",
+   "actor": "1044",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "anger": 1,
+    "neutral": 8,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.1,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.869,
+   "sha256": "c582ae8f340990e227c360ff3f3deb7882e9e9239f705b008c1470e82fe892eb"
+  },
+  {
+   "clip": "1013_MTI_FEA_XX",
+   "actor": "1013",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 4,
+    "sad": 5
+   },
+   "shares": {
+    "fear": 0.3636,
+    "sad": 0.4545,
+    "anger": 0.0,
+    "neutral": 0.1818,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.669,
+   "sha256": "07cb6d45462bb00a73f7f7fe725126379f08a7e508c16c5e891b0964847016ad"
+  },
+  {
+   "clip": "1003_ITS_NEU_XX",
+   "actor": "1003",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 7,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.737,
+   "sha256": "b1eb4feafe48b668da3fdc5c5efdf84d748122a2d05fbff3db8c9bd9fc01339e"
+  },
+  {
+   "clip": "1034_IEO_ANG_HI",
+   "actor": "1034",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7778,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2222
+   },
+   "dur": 2.369,
+   "sha256": "3ab17636fbb90a3371a90e7d400b09ee6ad184888ca61276b299afcb9ba107ca"
+  },
+  {
+   "clip": "1015_IWL_HAP_XX",
+   "actor": "1015",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "anger": 2,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.2,
+    "neutral": 0.7,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 1.869,
+   "sha256": "7008358134725afcfeb32d8a4bee9c45016f8fd01665defde43db5e8e8850cb6"
+  },
+  {
+   "clip": "1056_TSI_FEA_XX",
+   "actor": "1056",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "happy": 1,
+    "fear": 7
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 1.869,
+   "sha256": "8701fb4bfc691ddb91707d097fa8aca310bc2229e9788abc6bab35383719b8b8"
+  },
+  {
+   "clip": "1034_IEO_HAP_MD",
+   "actor": "1034",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 3,
+    "happy": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.7,
+    "disgust": 0.0
+   },
+   "dur": 2.002,
+   "sha256": "d09fe53e747d6c4f7090e98de34bd185cc44a65a90e59625962849c2d73735cf"
+  },
+  {
+   "clip": "1047_IWW_FEA_XX",
+   "actor": "1047",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "neutral": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.7778,
+    "sad": 0.0,
+    "anger": 0.1111,
+    "neutral": 0.1111,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.269,
+   "sha256": "c523820a54b74cfb2eaacfca3e66d930de6898b002cea14bf56ced002d616219"
+  },
+  {
+   "clip": "1016_TAI_FEA_XX",
+   "actor": "1016",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "sad": 2,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.7273,
+    "sad": 0.1818,
+    "anger": 0.0,
+    "neutral": 0.0909,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.904,
+   "sha256": "36c3cc8e30c392cf923462de864d01a1ed86e23263915ab198fca71db59d8812"
+  },
+  {
+   "clip": "1082_IWW_HAP_XX",
+   "actor": "1082",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 7,
+   "intended": "happy",
+   "votes": {
+    "neutral": 3,
+    "happy": 3,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1429,
+    "anger": 0.0,
+    "neutral": 0.4286,
+    "happy": 0.4286,
+    "disgust": 0.0
+   },
+   "dur": 2.069,
+   "sha256": "e6816770805131d79f53d668093ee183b24b92565ab546302eadace78d72bcd4"
+  },
+  {
+   "clip": "1057_MTI_FEA_XX",
+   "actor": "1057",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 3,
+    "fear": 3,
+    "sad": 4
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.4,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.936,
+   "sha256": "5b3405ae48314d28b2bde41a71a87546917afa433f111c9ff8af732c999e8b2a"
+  },
+  {
+   "clip": "1060_TSI_FEA_XX",
+   "actor": "1060",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 3,
+    "sad": 5,
+    "fear": 2
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.5,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.902,
+   "sha256": "be5b091f97b3a89019e85afe7217e3ae31e51881068714b367364eaa170effa3"
+  },
+  {
+   "clip": "1063_TAI_FEA_XX",
+   "actor": "1063",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 3,
+    "fear": 6,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "85c83ef22fd8ee82206574d47454c17d690ec83cf8f18c29255284aedbb58220"
+  },
+  {
+   "clip": "1005_WSI_ANG_XX",
+   "actor": "1005",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "anger": 8
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 3.403,
+   "sha256": "6a5c42a5c57ec4b5ece64fc8336be459e412e7937776d383fe7cbb72000d4766"
+  },
+  {
+   "clip": "1053_IEO_HAP_HI",
+   "actor": "1053",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "fear": 7,
+    "neutral": 1,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 1.535,
+   "sha256": "8164dc3b9475fb693688ab101a57cc1a5a4a9a1cd767e79114d9e1544c2094e6"
+  },
+  {
+   "clip": "1052_IEO_ANG_MD",
+   "actor": "1052",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.036,
+   "sha256": "0aced1b2b6c40d49e46ca7d75b9db16794da5a9d539108c42e9b05cbdb20d391"
+  },
+  {
+   "clip": "1026_MTI_HAP_XX",
+   "actor": "1026",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "disgust": 1,
+    "fear": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.1111,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6667,
+    "happy": 0.1111,
+    "disgust": 0.1111
+   },
+   "dur": 2.703,
+   "sha256": "fc221cea1ec57a0f816bc1de6b46f0cd6bae2d07d40f657d3e03fce6bf46d4ad"
+  },
+  {
+   "clip": "1086_ITH_FEA_XX",
+   "actor": "1086",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 10
+   },
+   "shares": {
+    "fear": 1.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "cb544baee8c98472b4070dc274230e18a481d26667f81b1f42d4061510ca9d7d"
+  },
+  {
+   "clip": "1036_TAI_FEA_XX",
+   "actor": "1036",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "anger": 1,
+    "neutral": 1,
+    "fear": 6,
+    "sad": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.1,
+    "anger": 0.1,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.836,
+   "sha256": "ab74ef417da24058d5b8575d26ca7d1880c139ea2135a4f78fead5a376aab347"
+  },
+  {
+   "clip": "1052_TAI_HAP_XX",
+   "actor": "1052",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 2,
+    "fear": 7,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "8df4755b2da0e6cab03130594ca58e7ce0172d5e330d668976a4b8d182677b90"
+  },
+  {
+   "clip": "1086_IWL_ANG_XX",
+   "actor": "1086",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.536,
+   "sha256": "1478d16aa9b5272e6621510215e3cb9a1d3969e2c2f979adc32549666ef1402e"
+  },
+  {
+   "clip": "1079_IWW_FEA_XX",
+   "actor": "1079",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "sad": 4,
+    "disgust": 1,
+    "fear": 4
+   },
+   "shares": {
+    "fear": 0.4444,
+    "sad": 0.4444,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.469,
+   "sha256": "a1831e20b98404a46874b8d0dac7fcfd4c2fbfca0aa5edf81f6b5067cfa6a702"
+  },
+  {
+   "clip": "1091_IWL_HAP_XX",
+   "actor": "1091",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 5,
+    "neutral": 5
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.5,
+    "happy": 0.5,
+    "disgust": 0.0
+   },
+   "dur": 2.669,
+   "sha256": "20fb0aeb754378a3a4a0ac5185f632495493d0d053bccd01877397e42512340a"
+  },
+  {
+   "clip": "1030_IEO_ANG_HI",
+   "actor": "1030",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 9
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 1.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "a584780a3c24918fc8e0d31ba1b72a540915654986fd279618663b6c4dcbae76"
+  },
+  {
+   "clip": "1067_TIE_HAP_XX",
+   "actor": "1067",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "fear": 1,
+    "neutral": 6,
+    "happy": 1,
+    "anger": 2
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.2,
+    "neutral": 0.6,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.302,
+   "sha256": "c9ae2c26c9aae1455de45881a516092b4a0d3ae23b98884b2dda26c46e914270"
+  },
+  {
+   "clip": "1063_ITS_NEU_XX",
+   "actor": "1063",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "happy": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0909,
+    "neutral": 0.8182,
+    "happy": 0.0909,
+    "disgust": 0.0
+   },
+   "dur": 2.169,
+   "sha256": "0ab875ed23a943a50a953b92704259c9e27bcbc5e14f16c13be19d8cb2df104f"
+  },
+  {
+   "clip": "1033_TSI_NEU_XX",
+   "actor": "1033",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 8,
+    "anger": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.2,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.569,
+   "sha256": "65efb8f2dd6cddb8468232147874d42f57bf4e198f6b0c963c8288ae6789953f"
+  },
+  {
+   "clip": "1062_TIE_SAD_XX",
+   "actor": "1062",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 5,
+    "fear": 2,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.5,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.803,
+   "sha256": "21d2ca33c7114b200fddbdd1648b6f5ef10570786a7170e91dd1dd0122edf633"
+  },
+  {
+   "clip": "1026_IOM_SAD_XX",
+   "actor": "1026",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 7,
+    "disgust": 1,
+    "fear": 1,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.903,
+   "sha256": "67c8d32ca3a4ceb40c01bedd72235bd15c75c483142b073ba03f327588daf623"
+  },
+  {
+   "clip": "1060_TAI_ANG_XX",
+   "actor": "1060",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "anger",
+   "votes": {
+    "fear": 1,
+    "anger": 8,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0909,
+    "sad": 0.0,
+    "anger": 0.7273,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1818
+   },
+   "dur": 2.269,
+   "sha256": "3544594c10d71abb32c238728eb00d7b65e1952c58e28f38fcff2ec60323a414"
+  },
+  {
+   "clip": "1035_TIE_FEA_XX",
+   "actor": "1035",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "anger": 8,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1111,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "704b209e514496f445a5c553ba0c1b8aa73be05f2b97842e5c40a25c32037b25"
+  },
+  {
+   "clip": "1007_TAI_SAD_XX",
+   "actor": "1007",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "sad",
+   "votes": {
+    "sad": 6,
+    "fear": 2,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.2222,
+    "sad": 0.6667,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.936,
+   "sha256": "4dafbede1f3746ba241860fc42301f454af9c4acf27235698440eefcc85a2614"
+  },
+  {
+   "clip": "1065_TIE_ANG_XX",
+   "actor": "1065",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.369,
+   "sha256": "a04d98dd77a1d482071f510ad1cea4a412e119ca815f43f586ca684beaa6a229"
+  },
+  {
+   "clip": "1090_MTI_FEA_XX",
+   "actor": "1090",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 7,
+    "disgust": 1,
+    "fear": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.1,
+    "disgust": 0.1
+   },
+   "dur": 2.869,
+   "sha256": "c651ff6071742e744574f5b400bce704a94b49804ab8008bceb7544f2f6bd55a"
+  },
+  {
+   "clip": "1005_IWW_FEA_XX",
+   "actor": "1005",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "sad": 5,
+    "neutral": 3,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.2727,
+    "sad": 0.4545,
+    "anger": 0.0,
+    "neutral": 0.2727,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.103,
+   "sha256": "aa4558d9d0427c1494779ac89639bb9f18d6e38c9ca19df307af67f566bfc414"
+  },
+  {
+   "clip": "1036_IOM_FEA_XX",
+   "actor": "1036",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 1,
+    "sad": 7,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 2.636,
+   "sha256": "86d9636a9a07e880d7d6712265bbfcc8227f6a7a6f8fd17fc425d7a22daea255"
+  },
+  {
+   "clip": "1014_IEO_NEU_XX",
+   "actor": "1014",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 1.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.969,
+   "sha256": "19ad81fa0b853738952246642b2efb6c88756a013447568183a6d46775605438"
+  },
+  {
+   "clip": "1014_ITH_FEA_XX",
+   "actor": "1014",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "sad": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.7778,
+    "sad": 0.1111,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.1111,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "86ecddd57c174cc945998921f2cb2a485384aca1838de6e24cea1fe68f163f28"
+  },
+  {
+   "clip": "1091_IEO_FEA_HI",
+   "actor": "1091",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "neutral": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.7778,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.1111,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "a978b5077777277100b69f2b61f3082e4a345fa04765a3b1105a37f63dff6237"
+  },
+  {
+   "clip": "1031_IEO_ANG_HI",
+   "actor": "1031",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7778,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2222
+   },
+   "dur": 2.402,
+   "sha256": "1469407d32a08194e3f5bd646c8199a0091bdb9ba133e77e2ec893172350857e"
+  },
+  {
+   "clip": "1073_IOM_ANG_XX",
+   "actor": "1073",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.283,
+   "sha256": "57a849df18656e6a567fbfc845bb1e36e2d3f25c91327c63a2df7d9dc55472a6"
+  },
+  {
+   "clip": "1060_TAI_SAD_XX",
+   "actor": "1060",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 6,
+    "neutral": 3,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.6,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.102,
+   "sha256": "ef03c4e3b5cb683ebcf7c01ec73b656ce1d6887a9360ec2abcbfcacf57b1dbf9"
+  },
+  {
+   "clip": "1050_IWL_FEA_XX",
+   "actor": "1050",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 10
+   },
+   "shares": {
+    "fear": 1.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.17,
+   "sha256": "09fc888a30b4f331ba2d4dba71a9e376ad09c19c1fb4387a61219c2b80dc8788"
+  },
+  {
+   "clip": "1071_ITS_FEA_XX",
+   "actor": "1071",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 3,
+    "fear": 6,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.302,
+   "sha256": "1266ea606a400355e1e2a266403e5b2430fd6a327d5c523fecd64418c43a85ec"
+  },
+  {
+   "clip": "1029_IOM_NEU_XX",
+   "actor": "1029",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.835,
+   "sha256": "c624dbf17fafd9581a82b7bb126615baabe26e83999e28a5304b73f598a7e0fa"
+  },
+  {
+   "clip": "1075_IEO_ANG_HI",
+   "actor": "1075",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "fear": 1,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0909,
+    "sad": 0.0,
+    "anger": 0.7273,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1818
+   },
+   "dur": 2.502,
+   "sha256": "c5c75f616b8c0c3451eaa5b97c30c46a58a3b59a660c8c369959e1cf4de6ef72"
+  },
+  {
+   "clip": "1035_IWL_HAP_XX",
+   "actor": "1035",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "anger": 1,
+    "neutral": 6,
+    "happy": 2,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.6,
+    "happy": 0.2,
+    "disgust": 0.1
+   },
+   "dur": 2.336,
+   "sha256": "45f6cb6d20e84c0cb265064bed0e948b04b3aba442c3c30744bce7b25b49d6ad"
+  },
+  {
+   "clip": "1014_WSI_FEA_XX",
+   "actor": "1014",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "anger": 7,
+    "fear": 1,
+    "neutral": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.603,
+   "sha256": "ae7ea59b5f7f5ac23797e2048ff1e10aad4257b943257239e08a1c733a430865"
+  },
+  {
+   "clip": "1089_IEO_HAP_LO",
+   "actor": "1089",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "happy": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.9,
+    "disgust": 0.0
+   },
+   "dur": 2.035,
+   "sha256": "c6dcecaf33d5616de802e531a336e50b3414308fb69c417bc624ee10617a7a47"
+  },
+  {
+   "clip": "1008_ITS_FEA_XX",
+   "actor": "1008",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 4,
+    "sad": 6
+   },
+   "shares": {
+    "fear": 0.4,
+    "sad": 0.6,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.17,
+   "sha256": "de8cb41eea032143d6715c50085a1dd3e880765dcc1d6d1f9ab5da0b32c8ee32"
+  },
+  {
+   "clip": "1049_TIE_ANG_XX",
+   "actor": "1049",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "disgust": 1,
+    "anger": 8
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.669,
+   "sha256": "f23c320ce40e350ad738f94ab34b6954e092338095800d518bed0889b329e7ea"
+  },
+  {
+   "clip": "1026_ITS_DIS_XX",
+   "actor": "1026",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "disgust": 1,
+    "fear": 5,
+    "neutral": 2,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.603,
+   "sha256": "a73e95e94d23de78bd47b02df5da81bc38da32979b96a23aa2ff74053ab55222"
+  },
+  {
+   "clip": "1006_DFA_ANG_XX",
+   "actor": "1006",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "neutral": 1,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.603,
+   "sha256": "c8be1f334bd7f4007585c26b47be93a4630b92114d8ed8ea5b18bf9792b1964a"
+  },
+  {
+   "clip": "1024_IEO_ANG_HI",
+   "actor": "1024",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.502,
+   "sha256": "78ba8f4bbd51dbb90535a20abff329f17e2373ee040433bde34cb6b3fdceb71e"
+  },
+  {
+   "clip": "1004_IWL_NEU_XX",
+   "actor": "1004",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 6,
+    "disgust": 2,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.6667,
+    "happy": 0.1111,
+    "disgust": 0.2222
+   },
+   "dur": 3.904,
+   "sha256": "bb7be669c70b6b08d0e6f04ad724784458f78fca48fec03d6b5c82b81d4b2445"
+  },
+  {
+   "clip": "1031_IWW_HAP_XX",
+   "actor": "1031",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "fear": 1,
+    "anger": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0909,
+    "sad": 0.0,
+    "anger": 0.0909,
+    "neutral": 0.7273,
+    "happy": 0.0909,
+    "disgust": 0.0
+   },
+   "dur": 2.402,
+   "sha256": "bc1dcdd7cee4b68c8fe57be81d93d53dfb0ca01ea9c330c85f78e72af314b878"
+  },
+  {
+   "clip": "1082_WSI_ANG_XX",
+   "actor": "1082",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "neutral": 1,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.436,
+   "sha256": "44d8d3a84f0a11a454151b28b81ec7d63dfcf94a25fd59dafaaaf92beea48b39"
+  },
+  {
+   "clip": "1088_IWW_HAP_XX",
+   "actor": "1088",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "fear": 7,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.969,
+   "sha256": "bbaa6e8b943e1468f73a2a0eb27fa00e4e88dc72efae450a02251b7907c56c25"
+  },
+  {
+   "clip": "1091_IEO_ANG_HI",
+   "actor": "1091",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "anger",
+   "votes": {
+    "anger": 11
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 1.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.169,
+   "sha256": "6652f1a6792e9e52a67d9ff7e81a980c0d3710bbfbc57213b3aa8f585a490346"
+  },
+  {
+   "clip": "1016_WSI_ANG_XX",
+   "actor": "1016",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.636,
+   "sha256": "1cf94c8127223e7f463b96a7bce741c2825fbec33b86a8134ae803037592450b"
+  },
+  {
+   "clip": "1053_ITH_FEA_XX",
+   "actor": "1053",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 10
+   },
+   "shares": {
+    "fear": 1.0,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.935,
+   "sha256": "b18b4bd53e919fc3f8243c4d3aca71531c53ebf88953f5fd595859159d4f8ae0"
+  },
+  {
+   "clip": "1020_IEO_HAP_HI",
+   "actor": "1020",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "sad": 7,
+    "disgust": 1,
+    "happy": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.1,
+    "disgust": 0.1
+   },
+   "dur": 2.469,
+   "sha256": "d7173f2715e4f545bc645584fe3aa3978d8b0ab1ad579e1131e9475f5761dbed"
+  },
+  {
+   "clip": "1048_IEO_FEA_MD",
+   "actor": "1048",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "happy": 2,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.7273,
+    "sad": 0.0,
+    "anger": 0.0909,
+    "neutral": 0.0,
+    "happy": 0.1818,
+    "disgust": 0.0
+   },
+   "dur": 2.102,
+   "sha256": "644dd7e4316684686f32078158fc42a22af125dfb47e08cab97d56e0b90e07fb"
+  },
+  {
+   "clip": "1015_IOM_DIS_XX",
+   "actor": "1015",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "sad": 7,
+    "neutral": 2,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "59c7779dca3fba706ccf9c3c2a6e46d5340841c18e2726373c47b0b45ea667e6"
+  },
+  {
+   "clip": "1046_DFA_ANG_XX",
+   "actor": "1046",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 2.283,
+   "sha256": "5097271dbcd8a1670339ccce4af2b38315395c816032f762d87605d09ba398ed"
+  },
+  {
+   "clip": "1048_DFA_ANG_XX",
+   "actor": "1048",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8889,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.502,
+   "sha256": "ad79dde1ff27bddccb475899d7ee4596109e35cbbd0b9103275dfe17dcb9993c"
+  },
+  {
+   "clip": "1076_WSI_ANG_XX",
+   "actor": "1076",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8182,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1818
+   },
+   "dur": 2.803,
+   "sha256": "17e11c9b16d01ac6599afbc63bf47a8586584c4b00c43336cd622ee5fc5156d8"
+  },
+  {
+   "clip": "1022_IWW_FEA_XX",
+   "actor": "1022",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 3,
+    "fear": 5,
+    "neutral": 2
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.902,
+   "sha256": "66eb39c01112eae717d853abb26ee41db1a899d053e4f99d05a06900fda91511"
+  },
+  {
+   "clip": "1002_MTI_DIS_XX",
+   "actor": "1002",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 11,
+   "intended": "disgust",
+   "votes": {
+    "fear": 3,
+    "sad": 5,
+    "disgust": 1,
+    "neutral": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.2727,
+    "sad": 0.4545,
+    "anger": 0.0909,
+    "neutral": 0.0909,
+    "happy": 0.0,
+    "disgust": 0.0909
+   },
+   "dur": 3.637,
+   "sha256": "d6f9ea52368fef8f070c70ae11a5851b12691f6e42ad0bd6baac4741a1ae4b12"
+  },
+  {
+   "clip": "1002_IOM_NEU_XX",
+   "actor": "1002",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "neutral": 9,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.9,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.336,
+   "sha256": "92650c2866fb0ab72e9d555393a14371d72cd5b0c4b79283770b93655c866bf7"
+  },
+  {
+   "clip": "1036_DFA_DIS_XX",
+   "actor": "1036",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "neutral": 1,
+    "anger": 8,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.502,
+   "sha256": "f767963d8246fa843173e4294114cc29485bcd3c2c5f2886aaa82da93306cd58"
+  },
+  {
+   "clip": "1043_WSI_FEA_XX",
+   "actor": "1043",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 7,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.302,
+   "sha256": "abe3018615b95bdca94a64c80b24198aef34ea9041b7b581c346d5ad0230aaba"
+  },
+  {
+   "clip": "1036_DFA_HAP_XX",
+   "actor": "1036",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 8,
+    "anger": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.8,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.035,
+   "sha256": "065d928c1a1d3923485abd8f2753324518a88ac1cc9491a83770c29572dbf58f"
+  },
+  {
+   "clip": "1019_IWW_HAP_XX",
+   "actor": "1019",
+   "group": "CALM",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 4,
+    "happy": 4,
+    "fear": 2
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.4,
+    "happy": 0.4,
+    "disgust": 0.0
+   },
+   "dur": 2.603,
+   "sha256": "6fa5cf021c94b1122dea20fd68402775007ffcca71be962b17dcd35e0494b0f8"
+  },
+  {
+   "clip": "1009_IWW_DIS_XX",
+   "actor": "1009",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 8,
+   "intended": "disgust",
+   "votes": {
+    "fear": 7,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.875,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.125,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.57,
+   "sha256": "c9f726bd74e1cf33cf9076b21b85139dedbaa0574a261cefa55395d0df8db2df"
+  },
+  {
+   "clip": "1082_IEO_FEA_HI",
+   "actor": "1082",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 3,
+    "disgust": 1,
+    "neutral": 2,
+    "sad": 4
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.4,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.276,
+   "sha256": "cc97e4a3ac0559701af4cd95468664f55289f5d7a2d2fca0db80a8b4920a42bf"
+  },
+  {
+   "clip": "1023_IEO_DIS_HI",
+   "actor": "1023",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "fear": 6,
+    "neutral": 3,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.569,
+   "sha256": "924fcd6f3f4a6a50022860d6e8dfd7c91475a304337d908ff0313dc8b85c373d"
+  },
+  {
+   "clip": "1080_TIE_SAD_XX",
+   "actor": "1080",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 6,
+    "neutral": 2,
+    "fear": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.6,
+    "anger": 0.1,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.971,
+   "sha256": "5de06fb4ace9ff835972eade9ddac455a7e3474593cab274cf0a67e3934cd7f7"
+  },
+  {
+   "clip": "1087_WSI_DIS_XX",
+   "actor": "1087",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "disgust": 2,
+    "neutral": 1,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 3.403,
+   "sha256": "52c4a72fd2d1a51e14ee2de9675e618e8e22273a9abff5bc072ecce302934f20"
+  },
+  {
+   "clip": "1067_WSI_ANG_XX",
+   "actor": "1067",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 8,
+    "neutral": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.237,
+   "sha256": "2b500548971fb044e07b998af4281ff3e3f05d36609570f54b1ae5a087a97efa"
+  },
+  {
+   "clip": "1072_IEO_ANG_HI",
+   "actor": "1072",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.302,
+   "sha256": "0be5b9cff9faa7afce70c4ac438f97ae4a08b910817faf9f3454f160991b61ba"
+  },
+  {
+   "clip": "1010_TSI_FEA_XX",
+   "actor": "1010",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "anger": 1,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.202,
+   "sha256": "fd7b17d929d733aec04a22ee6278cbb7d967686b2cf2b99bc25af9321f881d33"
+  },
+  {
+   "clip": "1005_ITH_FEA_XX",
+   "actor": "1005",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 6,
+    "sad": 3,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.17,
+   "sha256": "8a21d2615e9c6fc3b3c7e46341dd294383105534ba170e197e312a4ee2ad5e7d"
+  },
+  {
+   "clip": "1003_IWW_FEA_XX",
+   "actor": "1003",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.236,
+   "sha256": "47ac6654eb3ad4befdf1c62a77badb2c2458887854b48f91f81e8d644368201b"
+  },
+  {
+   "clip": "1010_IEO_FEA_HI",
+   "actor": "1010",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "anger": 2,
+    "fear": 8
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.2,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.07,
+   "sha256": "f5e2f138dd1c95b9bb23865db7d3ba615451fd44c506fa37338da04d7deac030"
+  },
+  {
+   "clip": "1020_IWW_HAP_XX",
+   "actor": "1020",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "disgust": 1,
+    "happy": 1,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.7,
+    "happy": 0.1,
+    "disgust": 0.1
+   },
+   "dur": 1.702,
+   "sha256": "00a1b96d47eb7d75f5a87bb46a07a17f520de527345fe4493d74cf2250cb0c9c"
+  },
+  {
+   "clip": "1059_IEO_HAP_LO",
+   "actor": "1059",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 6,
+    "sad": 2,
+    "happy": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.6,
+    "happy": 0.1,
+    "disgust": 0.1
+   },
+   "dur": 2.436,
+   "sha256": "1e4e0b8e2f03b0a6e2c76f2b4ed23338e314ff5644e3b31b0575140da7332c8a"
+  },
+  {
+   "clip": "1051_IEO_ANG_HI",
+   "actor": "1051",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 1.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.768,
+   "sha256": "781e6deb7faeeb3f50a2b53e6d360dbf7fac2db8fb1a447ec6356683fa8db4ed"
+  },
+  {
+   "clip": "1038_IWW_FEA_XX",
+   "actor": "1038",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "disgust": 1,
+    "neutral": 2,
+    "fear": 7
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.536,
+   "sha256": "4a946082981c47a6c5d93cad17d83421d26e16fec971510fd6c8ea8be9311d08"
+  },
+  {
+   "clip": "1059_TIE_SAD_XX",
+   "actor": "1059",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "disgust": 1,
+    "sad": 4,
+    "anger": 1,
+    "fear": 4
+   },
+   "shares": {
+    "fear": 0.4,
+    "sad": 0.4,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.804,
+   "sha256": "f870a326264e3bd776a1a8a21f3781c9ec703f8315febbbb0ed9be3922302e12"
+  },
+  {
+   "clip": "1007_WSI_NEU_XX",
+   "actor": "1007",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "neutral",
+   "votes": {
+    "anger": 8,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.8,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 4.371,
+   "sha256": "31de807dd689b1ef15cf600b2481711c2197e100cc2be5df3080797dfc50584a"
+  },
+  {
+   "clip": "1041_IWW_HAP_XX",
+   "actor": "1041",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 7,
+    "fear": 2,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.7,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 1.668,
+   "sha256": "8a3a1e4585c313cade3ede1155eb0d84e0cab369b31d5203d2b27aaa83ab66f6"
+  },
+  {
+   "clip": "1042_IWW_FEA_XX",
+   "actor": "1042",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 1.835,
+   "sha256": "1ab894529e135136d1810312559d4b99c01ef90c6244b3e2966d15137e07293c"
+  },
+  {
+   "clip": "1085_IWL_FEA_XX",
+   "actor": "1085",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 6,
+    "happy": 1,
+    "sad": 2,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 3.737,
+   "sha256": "f2b8f73c075a05f168da295ab963d25fda4e12441affb5a647a940db2d38c4b1"
+  },
+  {
+   "clip": "1004_WSI_ANG_XX",
+   "actor": "1004",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "disgust": 2,
+    "anger": 7
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7778,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2222
+   },
+   "dur": 3.003,
+   "sha256": "2dba419c4b5509c84e547a3de19fdf1211285a459d4a2299f8096d889225738c"
+  },
+  {
+   "clip": "1043_TIE_ANG_XX",
+   "actor": "1043",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "disgust": 3
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.3
+   },
+   "dur": 2.669,
+   "sha256": "e63c28a55b26ccc4a8bbe4bbf925829a7359c87876942b910d56053c997530cd"
+  },
+  {
+   "clip": "1087_IEO_SAD_MD",
+   "actor": "1087",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 5,
+    "fear": 2,
+    "neutral": 2,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.2,
+    "sad": 0.5,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.836,
+   "sha256": "71b60566430f884507a748e3b329d64f5dab1d4756083673f57bb9fabae5f770"
+  },
+  {
+   "clip": "1052_TIE_FEA_XX",
+   "actor": "1052",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 6,
+    "neutral": 1,
+    "sad": 2,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.237,
+   "sha256": "8190ee785a708b4e0b35e47aa35bac52d6bce229fa7a990c8249b885ad8c5bec"
+  },
+  {
+   "clip": "1043_IWW_FEA_XX",
+   "actor": "1043",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 8
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.283,
+   "sha256": "da8cfb4cb32fd8aefab1a8a4f669a2d1c02a425c9f5b7a6d56399130a8817682"
+  },
+  {
+   "clip": "1083_ITS_DIS_XX",
+   "actor": "1083",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 8,
+   "intended": "disgust",
+   "votes": {
+    "fear": 5,
+    "disgust": 1,
+    "neutral": 1,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.625,
+    "sad": 0.125,
+    "anger": 0.0,
+    "neutral": 0.125,
+    "happy": 0.0,
+    "disgust": 0.125
+   },
+   "dur": 3.971,
+   "sha256": "6a2e4d6a19eb6687f2b2f1b586ff19ea0cd06aa0dc9f4da4d6372dd100b78ad5"
+  },
+  {
+   "clip": "1075_TSI_SAD_XX",
+   "actor": "1075",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 3,
+    "sad": 4,
+    "fear": 3
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.4,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.436,
+   "sha256": "d7d3ffdbd6e3f1b6dfb3c9e86c17dd26093f0fef72d13ab18ef15492d90da773"
+  },
+  {
+   "clip": "1063_TIE_ANG_XX",
+   "actor": "1063",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.669,
+   "sha256": "11bdc8445dc310bedf32fc6dde1dc5895e8110f21e13f4c11d76c5d42941957c"
+  },
+  {
+   "clip": "1023_IEO_FEA_HI",
+   "actor": "1023",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.169,
+   "sha256": "4cd6452e8b809e6df4ee6f501c98a0fddc78f69c1a93a8df0cb2b0d3097a8db2"
+  },
+  {
+   "clip": "1040_IEO_FEA_HI",
+   "actor": "1040",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.002,
+   "sha256": "b43f58de3ddd6dce4038279c7cf27f5103d953f0d556d98c5358806089302244"
+  },
+  {
+   "clip": "1051_MTI_FEA_XX",
+   "actor": "1051",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "neutral": 2,
+    "happy": 1
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "69c5ba7ac0b8f54b2a54b7f46d083ae875d622f2307db77293f848bdbdf7b325"
+  },
+  {
+   "clip": "1071_IOM_ANG_XX",
+   "actor": "1071",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.87,
+   "sha256": "94b760677f9db59da9039d58b13a97367a9e5c10e80f036e5371122b75040391"
+  },
+  {
+   "clip": "1024_ITH_SAD_XX",
+   "actor": "1024",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "sad",
+   "votes": {
+    "fear": 2,
+    "sad": 6,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.2222,
+    "sad": 0.6667,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.469,
+   "sha256": "8922b8fafa9cc9b0225a9055035cd49af1f5cd85feee3b1353308dc4999b6280"
+  },
+  {
+   "clip": "1045_MTI_SAD_XX",
+   "actor": "1045",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 6,
+    "fear": 3,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.3,
+    "sad": 0.6,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.469,
+   "sha256": "92b23a3025417e69ac3b8cbba0a2d327def8dd0f5784f66a1fab80db84e5c984"
+  },
+  {
+   "clip": "1012_TAI_HAP_XX",
+   "actor": "1012",
+   "group": "CALM",
+   "split": "heldout",
+   "n_votes": 11,
+   "intended": "happy",
+   "votes": {
+    "neutral": 9,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1818,
+    "anger": 0.0,
+    "neutral": 0.8182,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "be88cbd76de9149963ebc7a0b3f71291d719f53fc6a4505e63981edfabb2af3d"
+  },
+  {
+   "clip": "1087_IEO_FEA_HI",
+   "actor": "1087",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "neutral": 3
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.402,
+   "sha256": "a5ed7b29f30044da29b90f02c65be02d1e90991f04579cd6f03ef695b9e7abc2"
+  },
+  {
+   "clip": "1030_IEO_FEA_HI",
+   "actor": "1030",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 4,
+    "fear": 5,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.5,
+    "sad": 0.4,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.002,
+   "sha256": "8bab12f9e1a96e60251292b346507b9cc12d316daddcef0f3a3611b68fdc22dc"
+  },
+  {
+   "clip": "1017_WSI_DIS_XX",
+   "actor": "1017",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "disgust",
+   "votes": {
+    "anger": 7,
+    "sad": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.1111,
+    "anger": 0.7778,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1111
+   },
+   "dur": 2.169,
+   "sha256": "d7047132d67dcd756df66f82323e389ece25157d6ce0795ebe13834059cc6e64"
+  },
+  {
+   "clip": "1046_IEO_FEA_HI",
+   "actor": "1046",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "fear": 5,
+    "happy": 1,
+    "neutral": 1,
+    "sad": 2
+   },
+   "shares": {
+    "fear": 0.5556,
+    "sad": 0.2222,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.1111,
+    "disgust": 0.0
+   },
+   "dur": 1.735,
+   "sha256": "10c227b4b0c23c4081c78cf16ee14e90a842e3d5107a72ccddf8b83a89c4fbc9"
+  },
+  {
+   "clip": "1015_TIE_ANG_XX",
+   "actor": "1015",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "disgust": 2,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.2
+   },
+   "dur": 3.036,
+   "sha256": "bbf8312239a8ba6d048006ece2a86e28cca5087264b59b3b00dd49e97e9972eb"
+  },
+  {
+   "clip": "1082_IEO_SAD_MD",
+   "actor": "1082",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 10
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 1.0,
+    "anger": 0.0,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.276,
+   "sha256": "3f936ed014776b793e050095a33bd5fafe9ae5761f5bf601eb23f172fd7e583e"
+  },
+  {
+   "clip": "1076_TSI_FEA_XX",
+   "actor": "1076",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "fear",
+   "votes": {
+    "fear": 8,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.8889,
+    "sad": 0.0,
+    "anger": 0.1111,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 1.935,
+   "sha256": "92f57afbb94f7b2bb6d0b8e0465667d87179889e1310361956c8a39930f1be6a"
+  },
+  {
+   "clip": "1030_IWW_FEA_XX",
+   "actor": "1030",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 8
+   },
+   "shares": {
+    "fear": 0.8,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "13fb6c2edfc62d462cb001732f8b25953b5245a1bc6ab3e5d4f7965db2f8aaa9"
+  },
+  {
+   "clip": "1020_WSI_ANG_XX",
+   "actor": "1020",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "anger": 9,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.9,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 3.003,
+   "sha256": "a0f68486100e447f54521b037f790777868f067e2d22098f09731e10b9c3a438"
+  },
+  {
+   "clip": "1084_IWW_FEA_XX",
+   "actor": "1084",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "sad": 2,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.2,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 3.203,
+   "sha256": "723dd1dc43b92a448f50672066267c0ca946a1dcb86c896ac109d4f2645a9b76"
+  },
+  {
+   "clip": "1075_MTI_SAD_XX",
+   "actor": "1075",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 2,
+    "sad": 7,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "2cdf664ad97ed123d90aaefc2f18bdb4a23f5ee11f6c72a64fb23f55d5a976bf"
+  },
+  {
+   "clip": "1035_WSI_FEA_XX",
+   "actor": "1035",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "neutral": 2,
+    "fear": 7,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.0,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.903,
+   "sha256": "3a5c4fa09797d474dbf3ef1bc8f17c41dddfb721eacf3c4691360dc5f26afa74"
+  },
+  {
+   "clip": "1027_IEO_HAP_HI",
+   "actor": "1027",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "happy",
+   "votes": {
+    "neutral": 1,
+    "fear": 4,
+    "sad": 3,
+    "happy": 2
+   },
+   "shares": {
+    "fear": 0.4,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.2,
+    "disgust": 0.0
+   },
+   "dur": 2.869,
+   "sha256": "ae181e705c18e471e658fa080cecd9865f1f80b6197d20417be6c03d868a9d38"
+  },
+  {
+   "clip": "1038_ITH_FEA_XX",
+   "actor": "1038",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.703,
+   "sha256": "374573c617368c687b0cc3e795cbaacd386b7c6156b1753c3d43251f6bc7cb0a"
+  },
+  {
+   "clip": "1024_IEO_FEA_MD",
+   "actor": "1024",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "sad": 7,
+    "neutral": 1,
+    "fear": 1,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 2.903,
+   "sha256": "b55feaf9f3b30b0425c8a76ef58cb414ce9f09c671b64437df858f75c643a7be"
+  },
+  {
+   "clip": "1001_ITH_FEA_XX",
+   "actor": "1001",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 9,
+    "anger": 1
+   },
+   "shares": {
+    "fear": 0.9,
+    "sad": 0.0,
+    "anger": 0.1,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.102,
+   "sha256": "5bac6e3da2a88792b4eaf599ad430660aec6dadf019e32047e6b1d443ed364f0"
+  },
+  {
+   "clip": "1038_IWL_ANG_XX",
+   "actor": "1038",
+   "group": "ANGRY",
+   "split": "dev",
+   "n_votes": 9,
+   "intended": "anger",
+   "votes": {
+    "anger": 7,
+    "disgust": 2
+   },
+   "shares": {
+    "fear": 0.0,
+    "sad": 0.0,
+    "anger": 0.7778,
+    "neutral": 0.0,
+    "happy": 0.0,
+    "disgust": 0.2222
+   },
+   "dur": 2.769,
+   "sha256": "18b2b438adc483c167dff0aa928201b343f6bcff3a8dee30ab713e3e46a80d7c"
+  },
+  {
+   "clip": "1017_ITS_DIS_XX",
+   "actor": "1017",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "disgust",
+   "votes": {
+    "fear": 6,
+    "sad": 3,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.3,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.169,
+   "sha256": "256afd43b4f34d05f5f0c98056adb85d82fe7f79738b9f08511da513691c0725"
+  },
+  {
+   "clip": "1014_TAI_SAD_XX",
+   "actor": "1014",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "neutral": 3,
+    "sad": 6,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.6,
+    "anger": 0.0,
+    "neutral": 0.3,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.236,
+   "sha256": "2e539b3f41d91c649cdb99443bba35378e9652345fd6b3dd8b50d69125c7a43d"
+  },
+  {
+   "clip": "1017_IWW_FEA_XX",
+   "actor": "1017",
+   "group": "DISTRESSED",
+   "split": "dev",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 6,
+    "sad": 1,
+    "neutral": 2,
+    "disgust": 1
+   },
+   "shares": {
+    "fear": 0.6,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.1
+   },
+   "dur": 1.969,
+   "sha256": "0de0a7bfcfa6ba20462506e78d85348b6643502a48ebc89b4bd5ec69ecbee50a"
+  },
+  {
+   "clip": "1074_IEO_SAD_HI",
+   "actor": "1074",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "sad",
+   "votes": {
+    "sad": 7,
+    "neutral": 2,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.7,
+    "anger": 0.0,
+    "neutral": 0.2,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.002,
+   "sha256": "cf2e6ba8d18831eac9cbb79a0aae3eda87a79dc32ece9054331ffa87f78a386e"
+  },
+  {
+   "clip": "1067_IEO_DIS_HI",
+   "actor": "1067",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 9,
+   "intended": "disgust",
+   "votes": {
+    "sad": 6,
+    "fear": 2,
+    "neutral": 1
+   },
+   "shares": {
+    "fear": 0.2222,
+    "sad": 0.6667,
+    "anger": 0.0,
+    "neutral": 0.1111,
+    "happy": 0.0,
+    "disgust": 0.0
+   },
+   "dur": 2.502,
+   "sha256": "47639006cf0478623574ede369cc99c7eee398665626267e71f59ea371799212"
+  },
+  {
+   "clip": "1068_IEO_FEA_HI",
+   "actor": "1068",
+   "group": "DISTRESSED",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "fear",
+   "votes": {
+    "fear": 7,
+    "neutral": 1,
+    "happy": 1,
+    "sad": 1
+   },
+   "shares": {
+    "fear": 0.7,
+    "sad": 0.1,
+    "anger": 0.0,
+    "neutral": 0.1,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.536,
+   "sha256": "208d5a53f11624e58b97ec1878bf5d6120699de145adb9fa405e8176d5af1980"
+  },
+  {
+   "clip": "1032_IEO_ANG_HI",
+   "actor": "1032",
+   "group": "ANGRY",
+   "split": "heldout",
+   "n_votes": 10,
+   "intended": "anger",
+   "votes": {
+    "neutral": 1,
+    "anger": 7,
+    "happy": 1,
+    "fear": 1
+   },
+   "shares": {
+    "fear": 0.1,
+    "sad": 0.0,
+    "anger": 0.7,
+    "neutral": 0.1,
+    "happy": 0.1,
+    "disgust": 0.0
+   },
+   "dur": 2.769,
+   "sha256": "1e2b520f1ab441ecc0f6e964fcf82818b5dbb540f67bedfa5f797f7468fefaaf"
+  }
+ ]
+}

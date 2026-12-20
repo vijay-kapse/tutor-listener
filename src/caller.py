@@ -63,3 +63,26 @@ def signals(resp):
             "raised": a["raised"]["noul"], "deliberate": a["deliberate"]["noul"],
             "tone": a["tone"]["probabilities"], "tokens": resp["received"]["input_tokens"],
             "latency": resp["_meta"]["latency_s"]}
+
+
+# ---- Question set V2 (PREREG step 6): the six V1 questions unchanged, then four about distress.
+CALLER_V2 = OrderedDict(list(CALLER_V1.items()) + [
+    ("distressed", {
+        "type": "score",
+        "instructions": "How distressed does the speaker sound?",
+        "criteria": ["Not at all", "2", "3", "4", "Extremely"],
+    }),
+    ("tearful", {"type": "noul", "instructions": "Does the speaker sound tearful or close to crying?"}),
+    ("frightened", {"type": "noul", "instructions": "Does the speaker sound frightened?"}),
+    ("urgent", {"type": "noul", "instructions": "Does the speaker sound like they urgently need help?"}),
+])
+CONTEXT_HELPLINE = "Speaker: A caller talking to an automated customer helpline."
+
+
+def signals2(resp):
+    s = signals(resp)
+    a = resp["answers"]
+    p = a["distressed"]["probabilities"]
+    s.update({"distressed": a["distressed"]["score"], "distressed_probs": [p[str(i)] for i in range(5)],
+              "tearful": a["tearful"]["noul"], "frightened": a["frightened"]["noul"], "urgent": a["urgent"]["noul"]})
+    return s
