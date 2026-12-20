@@ -1,0 +1,952 @@
+{
+"seed": 762,
+"cuts": [
+6.4,
+8.6
+],
+"rule": "40 low / 50 mid / 40 high by expert accuracy mean; half >=5 s where supply allows; <=3 per speaker; >=3 s",
+"clips": [
+{
+"utt": "004570106",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0457/004570106.WAV",
+"text": "HE WILL WEAR AN ELECTRONIC MONITOR",
+"dur": 3.51,
+"spk": "0457"
+},
+{
+"utt": "010390341",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1039/010390341.WAV",
+"text": "THEY HAVE ARRESTED YOU ON A CHARGE OF MURDER",
+"dur": 3.24,
+"spk": "1039"
+},
+{
+"utt": "020160371",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2016/020160371.WAV",
+"text": "NOW THAT I SAW IT ALL AT ONCE MYSELF",
+"dur": 4.029,
+"spk": "2016"
+},
+{
+"utt": "000240323",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0024/000240323.WAV",
+"text": "THEY MAY MAKE ME MORE UNHAPPY THAN I AM",
+"dur": 3.91,
+"spk": "0024"
+},
+{
+"utt": "028970052",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2897/028970052.WAV",
+"text": "THE STORM HIT ABOUT AN HOUR LATER",
+"dur": 3.2,
+"spk": "2897"
+},
+{
+"utt": "029170309",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2917/029170309.WAV",
+"text": "HE HAD NEVER HAD AN ATTENDANT FOR HIS OWN PERSON",
+"dur": 4.948,
+"spk": "2917"
+},
+{
+"utt": "027400077",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2740/027400077.WAV",
+"text": "I THINK WE NEED THAT TYPE OF PERSON",
+"dur": 3.407,
+"spk": "2740"
+},
+{
+"utt": "096080022",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9608/096080022.WAV",
+"text": "HE REACHED FOR HER HAND SHE LET HIM TAKE IT",
+"dur": 9.142,
+"spk": "9608"
+},
+{
+"utt": "012280173",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1228/012280173.WAV",
+"text": "ALREADY OFF TO A GREAT DAY",
+"dur": 3.51,
+"spk": "1228"
+},
+{
+"utt": "011090320",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1109/011090320.WAV",
+"text": "SHE PUT HER ARMS AROUND HIM AND WANTED KISS HIM",
+"dur": 6.25,
+"spk": "1109"
+},
+{
+"utt": "020160068",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2016/020160068.WAV",
+"text": "SHE SHOULD BE MORE CONCERNED ABOUT ORGANIZED WORKERS",
+"dur": 4.844,
+"spk": "2016"
+},
+{
+"utt": "008110286",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0811/008110286.WAV",
+"text": "EVERYTHING IS STARTING TO FALL INTO PLACE PERFECTLY",
+"dur": 4.47,
+"spk": "0811"
+},
+{
+"utt": "096170022",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9617/096170022.WAV",
+"text": "AND EVEN AFTER THAT IT IS NOT MUCH BETTER",
+"dur": 5.013,
+"spk": "9617"
+},
+{
+"utt": "021120135",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2112/021120135.WAV",
+"text": "REMEMBER THE CHARITY STREAM IS TOMORROW",
+"dur": 4.493,
+"spk": "2112"
+},
+{
+"utt": "009810230",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0981/009810230.WAV",
+"text": "GREAT THAT YOU ARE SO NICE TO YOUR FANS",
+"dur": 3.764,
+"spk": "0981"
+},
+{
+"utt": "023550002",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2355/023550002.WAV",
+"text": "THAT'S THE MINIMUM THAT WOULD BE ACCEPTABLE TO ME PERSONALLY",
+"dur": 5.218,
+"spk": "2355"
+},
+{
+"utt": "009810204",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0981/009810204.WAV",
+"text": "ASH MAKES IT DIFFICULT TO RETURN TO WORK AFTER LUNCH",
+"dur": 5.37,
+"spk": "0981"
+},
+{
+"utt": "023270161",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2327/023270161.WAV",
+"text": "LET GOD TAKE CARE OF THE REST",
+"dur": 3.36,
+"spk": "2327"
+},
+{
+"utt": "003060259",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0306/003060259.WAV",
+"text": "END OF THE ROAD FOR SOME PLAYERS",
+"dur": 3.79,
+"spk": "0306"
+},
+{
+"utt": "096010021",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9601/096010021.WAV",
+"text": "HE SHRUGGED ME OFF LIKE I WAS NOTHING",
+"dur": 6.748,
+"spk": "9601"
+},
+{
+"utt": "096400028",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9640/096400028.WAV",
+"text": "IT'S ALMOST PAST YOUR BED TIME",
+"dur": 4.202,
+"spk": "9640"
+},
+{
+"utt": "010300003",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1030/010300003.WAV",
+"text": "THE RESULT WAS AN UPSET",
+"dur": 3.133,
+"spk": "1030"
+},
+{
+"utt": "096220011",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9622/096220011.WAV",
+"text": "THEN THEY WERE AT THE SAME THING AGAIN",
+"dur": 8.575,
+"spk": "9622"
+},
+{
+"utt": "023270364",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2327/023270364.WAV",
+"text": "I WANT TO DO SOMETHING GOOD WITH IT",
+"dur": 3.077,
+"spk": "2327"
+},
+{
+"utt": "096230020",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9623/096230020.WAV",
+"text": "HE PUT HIS HAND ON THE KNOB AND OPENED IT",
+"dur": 12.229,
+"spk": "9623"
+},
+{
+"utt": "011560320",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1156/011560320.WAV",
+"text": "THEY WERE GOING TO MEET AS USUAL",
+"dur": 3.055,
+"spk": "1156"
+},
+{
+"utt": "096010015",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9601/096010015.WAV",
+"text": "I TAKE THE TIME TO LOOK THE DOG OVER",
+"dur": 5.209,
+"spk": "9601"
+},
+{
+"utt": "096170006",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9617/096170006.WAV",
+"text": "BUT NOW FOR THE FIRST TIME SOMETHING HAD MESSED UP",
+"dur": 5.88,
+"spk": "9617"
+},
+{
+"utt": "096470017",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9647/096470017.WAV",
+"text": "AN AREA FILLED WITH OTHER FAMILY MEMBERS",
+"dur": 6.417,
+"spk": "9647"
+},
+{
+"utt": "011860256",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1186/011860256.WAV",
+"text": "THANKFUL FOR SO MANY OF YOU",
+"dur": 5.28,
+"spk": "1186"
+},
+{
+"utt": "024410322",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2441/024410322.WAV",
+"text": "AND FOR THIS HE IS PUT TO SHAME",
+"dur": 3.507,
+"spk": "2441"
+},
+{
+"utt": "014200229",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1420/014200229.WAV",
+"text": "DO YOU WANT TO DO AND BRING DOWN THE HOUSE",
+"dur": 3.07,
+"spk": "1420"
+},
+{
+"utt": "023270315",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2327/023270315.WAV",
+"text": "SHE FOLLOWED HIM WITH HER EYES",
+"dur": 3.19,
+"spk": "2327"
+},
+{
+"utt": "096080014",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9608/096080014.WAV",
+"text": "IT WAS SOMETHING MORE THAN THAT",
+"dur": 5.08,
+"spk": "9608"
+},
+{
+"utt": "008110107",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0811/008110107.WAV",
+"text": "I WAS TURNED AROUND TO GET THE PLANE THAT FIRED",
+"dur": 3.913,
+"spk": "0811"
+},
+{
+"utt": "004570306",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0457/004570306.WAV",
+"text": "THERE IS NO END TO PREVENTION",
+"dur": 4.245,
+"spk": "0457"
+},
+{
+"utt": "022520067",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2252/022520067.WAV",
+"text": "WHO ELSE WOULD YOU WANT OUT THERE",
+"dur": 3.058,
+"spk": "2252"
+},
+{
+"utt": "024480028",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2448/024480028.WAV",
+"text": "I LOVED HER WITH ALL MY HEART",
+"dur": 3.08,
+"spk": "2448"
+},
+{
+"utt": "011560100",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1156/011560100.WAV",
+"text": "SHE WAS PLACED HER UNDER HOUSE ARREST THE NEXT DAY",
+"dur": 5.418,
+"spk": "1156"
+},
+{
+"utt": "023550003",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2355/023550003.WAV",
+"text": "SPEAKER AFTER SPEAKER CALLED FOR AN END TO MILITARY RULE",
+"dur": 5.144,
+"spk": "2355"
+},
+{
+"utt": "096330005",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9633/096330005.WAV",
+"text": "I WILL FIND THEM FOR YOU",
+"dur": 4.781,
+"spk": "9633"
+},
+{
+"utt": "011090333",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1109/011090333.WAV",
+"text": "BEFORE ALL ELSE YOU WILL ANSWER ME A QUESTION",
+"dur": 5.734,
+"spk": "1109"
+},
+{
+"utt": "096220014",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9622/096220014.WAV",
+"text": "NO NO HE WAS TOO GOOD A WORKMAN FOR THAT",
+"dur": 10.59,
+"spk": "9622"
+},
+{
+"utt": "024480127",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2448/024480127.WAV",
+"text": "WOULD IT BE POSSIBLE FOR US TO DO AN INTERVIEW",
+"dur": 4.211,
+"spk": "2448"
+},
+{
+"utt": "096170009",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9617/096170009.WAV",
+"text": "THEY ALL GIVE THEM TO HIM",
+"dur": 4.226,
+"spk": "9617"
+},
+{
+"utt": "005670147",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0567/005670147.WAV",
+"text": "BELIEF IS THE DEATH OF REASON",
+"dur": 3.76,
+"spk": "0567"
+},
+{
+"utt": "096120008",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9612/096120008.WAV",
+"text": "I LOOKED OVER AT THEM",
+"dur": 3.115,
+"spk": "9612"
+},
+{
+"utt": "096330008",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9633/096330008.WAV",
+"text": "YOU NEED TO COME WITH ME",
+"dur": 5.335,
+"spk": "9633"
+},
+{
+"utt": "021120309",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2112/021120309.WAV",
+"text": "THE FATHER OF HER CHILD WAS NOT EIGHTEEN YEARS OLD",
+"dur": 5.339,
+"spk": "2112"
+},
+{
+"utt": "024880303",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2488/024880303.WAV",
+"text": "AND IT MEANS THE WORLD TO ME",
+"dur": 3.08,
+"spk": "2488"
+},
+{
+"utt": "021160120",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2116/021160120.WAV",
+"text": "GOING TO COME BACK AND TRY TO CLEAN UP SOMETHING",
+"dur": 5.121,
+"spk": "2116"
+},
+{
+"utt": "007650036",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0765/007650036.WAV",
+"text": "HOWEVER MARKET CONDITIONS HAVE LEFT US WITH NO OTHER CHOICE",
+"dur": 7.8,
+"spk": "0765"
+},
+{
+"utt": "029370230",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2937/029370230.WAV",
+"text": "MY THOUGHTS AND PRAYERS ARE WITH FRIENDS TODAY",
+"dur": 3.478,
+"spk": "2937"
+},
+{
+"utt": "005670113",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0567/005670113.WAV",
+"text": "SOME WONDER IF THEY EVER WILL",
+"dur": 3.579,
+"spk": "0567"
+},
+{
+"utt": "096120004",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9612/096120004.WAV",
+"text": "AND THEN SOMETHING KNOCKED ME OUT OF THE WAY",
+"dur": 6.007,
+"spk": "9612"
+},
+{
+"utt": "020020208",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2002/020020208.WAV",
+"text": "HALF THE COUNTRY WAS TRYING TO TELL YOU",
+"dur": 3.718,
+"spk": "2002"
+},
+{
+"utt": "011090359",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1109/011090359.WAV",
+"text": "HE IS BETTER OFF NOW THAN BEFORE HAVING A SAW",
+"dur": 5.13,
+"spk": "1109"
+},
+{
+"utt": "004610239",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0461/004610239.WAV",
+"text": "THAT WAS HEAD TO SAY",
+"dur": 4.59,
+"spk": "0461"
+},
+{
+"utt": "096350024",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9635/096350024.WAV",
+"text": "IT WAS NOT HER PLACE TO SAY ANYTHING",
+"dur": 5.698,
+"spk": "9635"
+},
+{
+"utt": "001570212",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0157/001570212.WAV",
+"text": "I WANT TO BUY A NEW COMPUTER",
+"dur": 3.0,
+"spk": "0157"
+},
+{
+"utt": "011810067",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1181/011810067.WAV",
+"text": "IF I DO THAT I KNOW WILL MAKE THE TRICK",
+"dur": 4.12,
+"spk": "1181"
+},
+{
+"utt": "000240073",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0024/000240073.WAV",
+"text": "MOSTLY THE AMERICAN COMMUNITY IN EUROPE FOLLOWS THE GAME",
+"dur": 5.52,
+"spk": "0024"
+},
+{
+"utt": "024380142",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2438/024380142.WAV",
+"text": "PARADISE MAY BE AROUND THE CORNER",
+"dur": 3.243,
+"spk": "2438"
+},
+{
+"utt": "007360305",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0736/007360305.WAV",
+"text": "NOW THERE'S A SPECIAL MAGICAL",
+"dur": 4.07,
+"spk": "0736"
+},
+{
+"utt": "020020185",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2002/020020185.WAV",
+"text": "THAT WOULD BE A MORE INTERESTING SHOW",
+"dur": 3.306,
+"spk": "2002"
+},
+{
+"utt": "024410098",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2441/024410098.WAV",
+"text": "HE IS ALSO AMONG THOSE TRYING TO LEARN HOW",
+"dur": 3.68,
+"spk": "2441"
+},
+{
+"utt": "022520203",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2252/022520203.WAV",
+"text": "RUNNING ON THE STREETS NOT SO MUCH",
+"dur": 3.874,
+"spk": "2252"
+},
+{
+"utt": "096290010",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9629/096290010.WAV",
+"text": "I WALKED UP TO MY ROOM",
+"dur": 4.91,
+"spk": "9629"
+},
+{
+"utt": "096100011",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9610/096100011.WAV",
+"text": "I MADE UP MY MIND TO GO AT ONCE",
+"dur": 7.02,
+"spk": "9610"
+},
+{
+"utt": "024880210",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2488/024880210.WAV",
+"text": "HE HAD TO GET OUT OF THE CARE CAR",
+"dur": 3.6,
+"spk": "2488"
+},
+{
+"utt": "014080361",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1408/014080361.WAV",
+"text": "I BEG THAT YOU WILL WRITING TO ME AT ONCE",
+"dur": 5.012,
+"spk": "1408"
+},
+{
+"utt": "010990291",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1099/010990291.WAV",
+"text": "SHE TELL IT LIKE IT IS",
+"dur": 3.25,
+"spk": "1099"
+},
+{
+"utt": "096180004",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9618/096180004.WAV",
+"text": "THEY WERE ON MY SIDE OF THE STREAM NOW",
+"dur": 4.603,
+"spk": "9618"
+},
+{
+"utt": "022520012",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2252/022520012.WAV",
+"text": "I LOST MY JACKET IN THE SECOND GAME",
+"dur": 3.936,
+"spk": "2252"
+},
+{
+"utt": "003060107",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0306/003060107.WAV",
+"text": "THE BALL IS IN THEIR COURT NOW",
+"dur": 3.7,
+"spk": "0306"
+},
+{
+"utt": "096230014",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9623/096230014.WAV",
+"text": "THERE WAS NOTHING IN IT FROM SIDE TO SIDE",
+"dur": 9.974,
+"spk": "9623"
+},
+{
+"utt": "096310007",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9631/096310007.WAV",
+"text": "BUT THE EYES WERE RIGHT",
+"dur": 3.208,
+"spk": "9631"
+},
+{
+"utt": "001570030",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0157/001570030.WAV",
+"text": "THEREFORE THE PICTURE WAS RATED ACCEPTABLE BY THE SOCIETY",
+"dur": 5.19,
+"spk": "0157"
+},
+{
+"utt": "028970016",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2897/028970016.WAV",
+"text": "HE MAY COME BACK TOMORROW WITH ANOTHER OFFER WHO KNOWS",
+"dur": 4.57,
+"spk": "2897"
+},
+{
+"utt": "007650337",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0765/007650337.WAV",
+"text": "I SEE THAT NOW IT IS TOO NIGHT",
+"dur": 3.487,
+"spk": "0765"
+},
+{
+"utt": "007360055",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0736/007360055.WAV",
+"text": "WE LOOK FORWARD TO HAVING THEM CAME ON",
+"dur": 3.88,
+"spk": "0736"
+},
+{
+"utt": "005670125",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0567/005670125.WAV",
+"text": "UNLUCKY LOOKS LIKE WE WERE THE BETTER TEAM",
+"dur": 4.92,
+"spk": "0567"
+},
+{
+"utt": "021120321",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2112/021120321.WAV",
+"text": "WHAT IF BUSINESS MAN SHOULD ACT IN THIS MANNER",
+"dur": 6.104,
+"spk": "2112"
+},
+{
+"utt": "005630122",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0563/005630122.WAV",
+"text": "YOUR THE REASON I MAKE IT THROUGH THE DAY",
+"dur": 3.72,
+"spk": "0563"
+},
+{
+"utt": "007360108",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0736/007360108.WAV",
+"text": "THE CRIME RATE IS HIGH",
+"dur": 3.29,
+"spk": "0736"
+},
+{
+"utt": "011350116",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1135/011350116.WAV",
+"text": "LOOKING TO GET IN TOUCH WITH YOUR MARKETING CREW",
+"dur": 5.23,
+"spk": "1135"
+},
+{
+"utt": "028970245",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2897/028970245.WAV",
+"text": "HELLO RICH I AM SORRY TO HEAR THIS",
+"dur": 3.303,
+"spk": "2897"
+},
+{
+"utt": "010300316",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1030/010300316.WAV",
+"text": "HERE IS MY PHONE NUMBER IF YOU EVER NEED ANYTHING",
+"dur": 4.073,
+"spk": "1030"
+},
+{
+"utt": "029170043",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2917/029170043.WAV",
+"text": "I BELIEVE I'M THE RIGHT PERSON FOR THE JOB",
+"dur": 4.065,
+"spk": "2917"
+},
+{
+"utt": "024510247",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2451/024510247.WAV",
+"text": "BE THE MIRACLE YOU WANT TO SEE IN THE WORLD",
+"dur": 4.245,
+"spk": "2451"
+},
+{
+"utt": "029370108",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2937/029370108.WAV",
+"text": "HE CALLED FOR EDUCATION CAMPAIGN TARGETING THE ISSUE OF WEAPONS",
+"dur": 5.51,
+"spk": "2937"
+},
+{
+"utt": "096310002",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9631/096310002.WAV",
+"text": "SHE SMILED FOR THE FIRST TIME THAT DAY",
+"dur": 5.064,
+"spk": "9631"
+},
+{
+"utt": "096400002",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9640/096400002.WAV",
+"text": "NOT A LIVING CREATURE WAS VISIBLE",
+"dur": 6.785,
+"spk": "9640"
+},
+{
+"utt": "096290015",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9629/096290015.WAV",
+"text": "SHE ASKED LOOKING UP AT ME",
+"dur": 6.705,
+"spk": "9629"
+},
+{
+"utt": "029370210",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2937/029370210.WAV",
+"text": "I REALLY LIKE THE LOOK OF IT THOUGHTS",
+"dur": 3.33,
+"spk": "2937"
+},
+{
+"utt": "004610037",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0461/004610037.WAV",
+"text": "BUT THAT'S ANOTHER STORY ALTOGETHER",
+"dur": 5.269,
+"spk": "0461"
+},
+{
+"utt": "004610151",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0461/004610151.WAV",
+"text": "TIME FOR A BIT OF HONOR",
+"dur": 3.249,
+"spk": "0461"
+},
+{
+"utt": "096010006",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9601/096010006.WAV",
+"text": "I WONDER THAT WE WERE STILL SO LONG",
+"dur": 7.853,
+"spk": "9601"
+},
+{
+"utt": "096260002",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9626/096260002.WAV",
+"text": "I LOOKED OVER AT HIM",
+"dur": 4.311,
+"spk": "9626"
+},
+{
+"utt": "011860308",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1186/011860308.WAV",
+"text": "I WANTED TO SEE THE MAN AFTER HEARING ALL THIS",
+"dur": 5.445,
+"spk": "1186"
+},
+{
+"utt": "001200103",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0120/001200103.WAV",
+"text": "AT MY AGE YOU HAVE TO BE MORE CAREFUL",
+"dur": 3.66,
+"spk": "0120"
+},
+{
+"utt": "011560068",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1156/011560068.WAV",
+"text": "BUT IF THEY COOPERATE THEY MAY BENEFIT FROM THE SITUATION",
+"dur": 6.232,
+"spk": "1156"
+},
+{
+"utt": "020160128",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2016/020160128.WAV",
+"text": "BE WITH SOMEONE WHO TAKES CARE OF YOU",
+"dur": 3.569,
+"spk": "2016"
+},
+{
+"utt": "096100005",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9610/096100005.WAV",
+"text": "SHOULD I KNOW HER AGAIN IF I SAW HER",
+"dur": 7.002,
+"spk": "9610"
+},
+{
+"utt": "025380277",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2538/025380277.WAV",
+"text": "YES IT WAS AN EARTHQUAKE",
+"dur": 3.223,
+"spk": "2538"
+},
+{
+"utt": "021160198",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2116/021160198.WAV",
+"text": "WE NEED MORE AND MORE AND MORE",
+"dur": 3.816,
+"spk": "2116"
+},
+{
+"utt": "096400012",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9640/096400012.WAV",
+"text": "TOO LONG TOO SHORT TOO BORING",
+"dur": 3.548,
+"spk": "9640"
+},
+{
+"utt": "027400372",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2740/027400372.WAV",
+"text": "SPRING AND THE BIRDS ARE COURTING",
+"dur": 3.048,
+"spk": "2740"
+},
+{
+"utt": "021160310",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2116/021160310.WAV",
+"text": "SHE WAS ABOUT TO GET LUCKY SHE COULD JUST TELL",
+"dur": 5.346,
+"spk": "2116"
+},
+{
+"utt": "096260016",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9626/096260016.WAV",
+"text": "I HAD TO FIND A DIFFERENT BACK DOOR",
+"dur": 8.202,
+"spk": "9626"
+},
+{
+"utt": "096080009",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9608/096080009.WAV",
+"text": "BUT STILL I WOULD DO MY BEST",
+"dur": 4.43,
+"spk": "9608"
+},
+{
+"utt": "096310003",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9631/096310003.WAV",
+"text": "THERE WAS SOMETHING IN FRONT OF HER",
+"dur": 4.38,
+"spk": "9631"
+},
+{
+"utt": "023550230",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2355/023550230.WAV",
+"text": "ANGER IS SOMETHING THAT CAN BE REALLY HARD TO CONTROL",
+"dur": 4.2,
+"spk": "2355"
+},
+{
+"utt": "011860292",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1186/011860292.WAV",
+"text": "ALL THAT CAN BE VERY COSTLY",
+"dur": 4.58,
+"spk": "1186"
+},
+{
+"utt": "096100010",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9610/096100010.WAV",
+"text": "SHE JUST NEVER WANTED TO TALK ABOUT IT EVEN NOW",
+"dur": 8.059,
+"spk": "9610"
+},
+{
+"utt": "005630315",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0563/005630315.WAV",
+"text": "EVERYBODY NOWADAYS MUST SUFFER BECAUSE THEY DO NOT KNOW THEMSELVES",
+"dur": 6.215,
+"spk": "0563"
+},
+{
+"utt": "096330013",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9633/096330013.WAV",
+"text": "BUT HOW CAN SHE TELL WHO IT WAS",
+"dur": 6.15,
+"spk": "9633"
+},
+{
+"utt": "008110049",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0811/008110049.WAV",
+"text": "WE FEEL THE PUBLIC IS BEING USED",
+"dur": 3.146,
+"spk": "0811"
+},
+{
+"utt": "024510070",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2451/024510070.WAV",
+"text": "IT'S ALL PART AND PARCEL OF NEW MANAGEMENT STYLE",
+"dur": 5.35,
+"spk": "2451"
+},
+{
+"utt": "096290012",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9629/096290012.WAV",
+"text": "THE BOY LOOKED FROM THE HAND TO HER",
+"dur": 7.08,
+"spk": "9629"
+},
+{
+"utt": "020020295",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2002/020020295.WAV",
+"text": "I FEEL LIKE IT WAS MORE THAN JUST MONEY",
+"dur": 3.796,
+"spk": "2002"
+},
+{
+"utt": "028920321",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2892/028920321.WAV",
+"text": "WHAT COULD HAVE MADE HIM",
+"dur": 3.012,
+"spk": "2892"
+},
+{
+"utt": "029170161",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2917/029170161.WAV",
+"text": "SO IF YOU HAVE ANY QUESTIONS LET ME KNOW",
+"dur": 4.098,
+"spk": "2917"
+},
+{
+"utt": "024510215",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2451/024510215.WAV",
+"text": "JUST CAUGHT A GLIMPSE OF MYSELF IN THE MIRROR",
+"dur": 5.588,
+"spk": "2451"
+},
+{
+"utt": "024410092",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2441/024410092.WAV",
+"text": "I THINK HE CAN LEAD US TO VICTORY AGAINST ANYBODY",
+"dur": 5.18,
+"spk": "2441"
+},
+{
+"utt": "096230009",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9623/096230009.WAV",
+"text": "I COULD NOW SEE INTO HIS FACE",
+"dur": 7.324,
+"spk": "9623"
+},
+{
+"utt": "011350190",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1135/011350190.WAV",
+"text": "WHAT DO YOU THINK OF BUD LIGHT'S NEW DESIGN",
+"dur": 5.29,
+"spk": "1135"
+},
+{
+"utt": "010300123",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1030/010300123.WAV",
+"text": "SHOW WILL NEVER BE THE SAME",
+"dur": 3.197,
+"spk": "1030"
+},
+{
+"utt": "010370099",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1037/010370099.WAV",
+"text": "I NOW KNOW THE ANSWERS TO THOSE QUESTIONS",
+"dur": 3.381,
+"spk": "1037"
+},
+{
+"utt": "007650116",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0765/007650116.WAV",
+"text": "MONEY IS THE REASON FOR SUCCESS",
+"dur": 3.36,
+"spk": "0765"
+}
+],
+"repeat30": [
+"010390341",
+"000240073",
+"096400002",
+"007650116",
+"096100005",
+"010300003",
+"029170161",
+"010300123",
+"028970052",
+"022520067",
+"024380142",
+"020160128",
+"005670147",
+"005670125",
+"004610239",
+"027400372",
+"096220011",
+"028920321",
+"021160198",
+"020160371",
+"024880210",
+"029370230",
+"021120321",
+"024510215",
+"012280173",
+"096310007",
+"020020208",
+"009810204",
+"003060107",
+"023550003"
+]
+}

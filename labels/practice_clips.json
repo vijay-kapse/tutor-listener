@@ -1,0 +1,40 @@
+{
+"clips": [
+{
+"utt": "096240003",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9624/096240003.WAV",
+"text": "HE JUST TURNED AND LEFT",
+"dur": 4.444
+},
+{
+"utt": "096150027",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9615/096150027.WAV",
+"text": "HE WAS EVER THE SAME TO ME",
+"dur": 6.521
+},
+{
+"utt": "021680169",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2168/021680169.WAV",
+"text": "I WILL BE AT WORK TOMORROW",
+"dur": 3.012
+},
+{
+"utt": "009600129",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0960/009600129.WAV",
+"text": "NEED TO INVEST IN YOUR FUTURE",
+"dur": 4.182
+},
+{
+"utt": "020590376",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2059/020590376.WAV",
+"text": "THE REBELS HAD COME UPON HIS LAND",
+"dur": 4.639
+},
+{
+"utt": "020360089",
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2036/020360089.WAV",
+"text": "DOCTORS HAVE NOT SET A DATE FOR HIS DISCHARGE",
+"dur": 4.962
+}
+]
+}
