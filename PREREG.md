@@ -67,3 +67,28 @@ This file is committed before each step it describes. The commit history is the 
 **What is reported, whichever way it falls.** AUC of each system with and without the script, and the differences (Hume without script minus Azure without script; each system's loss from losing the script), with speaker-clustered intervals. 300 clips is chosen to stay inside the free speech-scoring quota, not for power; a small difference will not be detectable.
 
 **Limit stated now.** These are read sentences judged without their script. That is a stand-in for free speech, not free speech.
+
+## Step 4: change of use case, and its kill test (written 20 December 2026, before any real-caller clip is scored)
+
+**Why the change.** The speaking-practice result above is a tie with a purpose-built scorer, on a buyer whose audio volume is small. The new question is one a company running an AI phone agent pays for on every call: should this caller stay with the agent or go to a person, and which finished calls should a person listen to. The claim to test is that how the caller sounds carries this and the words do not.
+
+**Data.** LEGOv2: real callers to the CMU Let's Go bus information phone system, November 2006, 8 kHz. One listener tagged each caller turn as neutral, slightly angry, angry or very angry (or "garbage": no usable speech). Three listeners scored each exchange 1 to 5 for how the call was going from the caller's side. The corpus also holds what the phone system itself knew at each turn: its recogniser's words and confidence, and running counts of re-prompts and rejections. The labels are under a research-only licence, so nothing from the corpus is committed here and results stay private. Adult callers only. Calls are split once by a hash of the call id into development (81 calls) and test (177 calls); the test calls are not scored until the questions and rule are frozen.
+
+**What I already saw before writing this.** A probe on synthetic speech (`src/tts_probe.py`): ten sentences generated in four requested deliveries. The generated takes differed little in loudness and pitch; the upset answer moved the right way on 37 of 40 same-sentence pairs but by a small amount, and the words moved it more than the delivery did. That probe says nothing about real callers. No real-caller clip has been sent to Hume.
+
+**Kill test.** Development clips of 1 second or more, chosen with seed 762: 20 tagged neutral and 20 slightly angry (at most two per call), and 20 angry or very angry. Counting the labels before any scoring showed that hot anger sits in few calls: only 9 of the 81 development calls contain an angry or very angry turn of 1 second or more, and two of those calls hold 105 of the 122 such turns. So the angry group takes at most four turns per call, and a fourth group is added: up to two neutral turns from each of those same 9 calls, so an angry turn can be compared with a calm turn by the same caller. One request per clip with question set `CALLER_V1` in `src/caller.py` and the context line there.
+
+Compared on the same clips:
+- Hume: the score on "How upset does the speaker sound?"
+- What the phone system knew: its count of re-prompts so far, its count of rejections so far, and one minus its recogniser confidence.
+- A transcript judge: Claude Opus 5.5 given a modern transcript of the turn (Azure speech-to-text), asked for the chance a listener would tag the caller as angry. Run twice: with the turn's words only, and with the words plus the whole dialogue so far (the system's prompts and the words its recogniser heard).
+- Loudness and length of the clip, measured.
+
+**Pass or stop, decided now.**
+- K1: Hume's AUC for angry or very angry against neutral is 0.80 or more. If not, this use case is dropped on this data.
+- K2: that AUC is above the best comparison that does not hear the audio (system counters, transcript judge). If K1 passes and K2 fails, the audio adds nothing over the transcript here, and I say so.
+- K3: the mean upset score rises from neutral to slightly angry to angry.
+- K4: inside the same call, the angry turns score above that caller's own neutral turns (mean of each, per call) in most calls. This guards against the model telling callers apart instead of telling moods apart.
+With 20 clips a group the intervals are wide; this decides whether to go on, nothing more.
+
+**Known limits, stated now.** The anger tag is one listener's. Only 17 test calls contain a hot-anger turn of 1 second or more, so any test-set figure for hot anger rests on 17 callers and must be resampled by call; the slightly angry tag (71 test calls) and the three listeners' scores carry more weight. The calls are to a 2006 touch-tone-era system about bus times, not to a modern AI agent and not about money. Turns are short (median 1.2 s) and clips under 1 s cannot be scored at all.
