@@ -123,3 +123,39 @@ Written after the kill test and before any test call is scored. The Azure speech
 ### Change 3, 20 December 2026: the rule's output gains a line for the AI agent (presentation only)
 
 Each decision now also carries `agent_note`, the sentence that would be put into the AI phone agent's context for its next reply (commit 057bebb). It is fixed text chosen by the action. No threshold and no decision changed: the rule was run over all 1,437 development turns before and after, and every action and reason is identical. Made before the 120 held-back test turns were scored and before any call-level test result was computed.
+
+## Step 6, 20 December 2026: a second route for callers who sound distressed (written before any distress question is scored)
+
+Why: a helpline has two kinds of caller a person should take first. Steps 4 and 5 cover the caller who sounds angry. This step adds the caller who sounds frightened, tearful or in urgent need (example: stranded after a breakdown, or reporting a crash). The frozen hand-off rule of step 5 is not changed. The distress route is a separate, additional rule with its own evidence, reported separately.
+
+What the data can and cannot show. The real calls (LEGO) have anger tags only: no turn is tagged sad, frightened or urgent. No public set of real, labelled, distressed telephone speech with a usable licence was found (notes: distress_audio_datasets.md). So the evidence has two halves and will be described as such everywhere:
+- Catch side, ACTED audio: CREMA-D (ODbL), 91 adult actors saying the same 12 sentences in six ways, with about ten listeners' votes per clip in a voice-only condition (queryType 1).
+- False-alarm side, REAL calls: how often the route fires on the development LEGO turns, by listener tag.
+This is weaker than the anger evidence, and the claim is "sounds distressed", never "is in an emergency".
+
+Question set CALLER_V2 = the six CALLER_V1 questions in the same order, then four more:
+- distressed (score): "How distressed does the speaker sound?" Not at all, 2, 3, 4, Extremely.
+- tearful (yes/no): "Does the speaker sound tearful or close to crying?"
+- frightened (yes/no): "Does the speaker sound frightened?"
+- urgent (yes/no): "Does the speaker sound like they urgently need help?"
+
+Clips (chosen by rule before scoring, from listener votes only):
+- For each CREMA-D clip, from the voice-only votes: share choosing fear, sad, anger, neutral, happy. Clips with fewer than 6 voice-only votes are dropped.
+- DISTRESSED: fear share + sad share at least 0.7. CALM: neutral share + happy share at least 0.7, half of them intended happy where available (lively but not distressed). ANGRY: anger share at least 0.7.
+- Up to 120 DISTRESSED, 120 CALM, 60 ANGRY, spread as evenly as possible over actors, picked by sorted hash, not by hand.
+- Actors are split by sha1 hash of actor id: half development, half held out. No actor is in both.
+- Each clip is scored twice: as released (16 kHz), and band-limited to telephone quality (down to 8 kHz and back). The telephone version is the primary one, because the use is a phone line.
+- Context line for these clips: "Speaker: A caller talking to an automated customer helpline."
+
+Checks, in this order:
+1. Interference check (development LEGO turns, real calls, same context line as before): score with CALLER_V2 and compare the six shared answers with the stored CALLER_V1 answers. If the "upset" score moves by more than 0.15 on average (mean absolute difference) or the frozen rule's decision changes on more than 2% of turns, the distress questions go in a SEPARATE request in production and the anger rule keeps using CALLER_V1 alone. Either result is reported.
+2. Heat for distress = the "distressed" score (0 to 4), same construction as the anger heat. On development actors only, pick one line: the lowest line at which no more than 5% of real development LEGO turns tagged neutral fire, and no more than 10% of CALM development clips fire. Freeze it in caller_rule.json under a new key (distress_line) with a dated note.
+3. Held-out actors, telephone version: AUC of the distress heat for DISTRESSED against CALM, and against ANGRY (can it tell frightened or sad from angry); share of DISTRESSED caught and share of CALM and ANGRY fired at the frozen line; all with intervals from resampling actors. Same for the 16 kHz version, to show the telephone shift.
+4. Listener share: across all held-out clips, the model's P(frightened) against the share of listeners who chose fear, in five bins.
+5. Comparisons: loudness alone; and the transcript, which by construction cannot separate these clips because every actor says the same 12 sentences (stated, not scored).
+
+What would count against the route: held-out AUC for DISTRESSED against CALM below 0.80 on the telephone version; or, at the frozen line, fewer than half of DISTRESSED clips caught; or no line exists that meets the two false-alarm limits in check 2 while catching at least half of development DISTRESSED clips. If any of these happens, the route is reported as not ready and is shown in the app as "experimental", or dropped.
+
+What the route does when it fires: action "handoff", marked priority, reason "sounds distressed (x of 4, line y)", and the agent is told: "The caller sounds distressed. Stop the task, tell them you are getting a person now, and transfer with priority and a summary of what has been collected." A turn can fire either route; if both fire, the distress wording is shown.
+
+Held-back test clips: none of the 120 LEGO test clips awaiting Vijay's labels is sent anywhere in this step. LEGO test calls are not used in this step at all.
