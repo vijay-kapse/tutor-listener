@@ -1,0 +1,71 @@
+"""The hand-off rule for a caller talking to an automated phone agent.
+
+Two signals do two different jobs. The phone system's own re-prompt count says the system is
+struggling. Hume's answer to "How upset does the speaker sound?" says the caller is audibly
+upset. The rule hands the caller to a person when the caller sounds upset now, or sounds
+irritated while the system keeps struggling or for two scored turns running. It runs turn by
+turn and only looks backwards, so it can run live.
+
+    state = new_state()
+    out = decide(hume_signals, n_reprompts, state, P)     # for each caller turn, in order
+
+`hume_signals` is caller.signals(response), or None for a turn too short to score (under 1 s).
+"""
+ACTIONS = ("keep", "watch", "handoff", "ignore")
+
+
+def new_state():
+    return {"prev_warm": False, "handed": False, "handed_turn": None, "scored": 0}
+
+
+def decide(h, n_reprompts, state, P, turn=None):
+    n = int(n_reprompts or 0)
+    if h is None:                                   # too short to score: nothing changes
+        return {"action": "keep", "why": "turn under one second, not scored", "heat": None}
+    if h["to_system"] < P["sys_lo"]:                # no usable speech: do not let it count
+        return {"action": "ignore", "why": "no speech to the system heard", "heat": round(h["upset"], 2)}
+    heat = h["upset"]
+    state["scored"] += 1
+    if heat >= P["hot"]:
+        action, why = "handoff", f"sounds upset now ({heat:.2f} of 4, line {P['hot']:.2f})"
+    elif heat >= P["warm"] and n >= P["strikes"]:
+        action, why = "handoff", f"sounds irritated ({heat:.2f}) and the system has re-asked {n} times (line {P['strikes']})"
+    elif heat >= P["warm"] and state["prev_warm"]:
+        action, why = "handoff", f"sounds irritated on two scored turns running ({heat:.2f}, line {P['warm']:.2f})"
+    elif heat >= P["warm"]:
+        action, why = "watch", f"sounds irritated ({heat:.2f}); one more like this hands off"
+    else:
+        action, why = "keep", f"sounds calm ({heat:.2f})" + (f", although the system has re-asked {n} times" if n >= P["strikes"] else "")
+    state["prev_warm"] = heat >= P["warm"]
+    if action == "handoff" and not state["handed"]:
+        state["handed"], state["handed_turn"] = True, turn
+    return {"action": action, "why": why, "heat": round(heat, 2)}
+
+
+def run_call(turns, P, hume_of):
+    """turns: index rows of one call in order. hume_of: clip -> signals (missing = not scored).
+    Returns per-turn outputs and the call summary used by the review queue."""
+    st = new_state()
+    outs = []
+    for t in turns:
+        outs.append(dict(decide(hume_of.get(t["clip"]), t["n_reprompts"], st, P, turn=t["turn"]), clip=t["clip"], turn=t["turn"]))
+    heats = sorted((o["heat"] for o in outs if o["heat"] is not None and o["action"] != "ignore"), reverse=True)
+    top2 = sum(heats[:2]) / len(heats[:2]) if heats else 0.0
+    return outs, {"handed": st["handed"], "handed_turn": st["handed_turn"], "scored": st["scored"],
+                  "peak": heats[0] if heats else None, "queue_score": round(top2, 3)}
+
+
+# The comparison rules: what a phone system can do without hearing the caller.
+def run_counter_rule(turns, N):
+    for t in turns:
+        if (t["n_reprompts"] or 0) >= N:
+            return t["turn"]
+    return None
+
+
+def run_score_rule(turns, score_of, thr):
+    for t in turns:
+        s = score_of.get(t["clip"])
+        if s is not None and s >= thr:
+            return t["turn"]
+    return None
