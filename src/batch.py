@@ -1,6 +1,6 @@
 """Run Hume, Azure and the acoustic baseline over a list of clips. Everything is cached.
 
-Usage: batch.py <name> <n|all> [dev|test]   e.g.  batch.py dev400 400 dev
+Usage: batch.py <name> <n|all> [dev|test] [--skip-labeled | --only-labeled]
 Writes results/private/<name>.json: one flat row per clip.
 """
 import json
@@ -53,12 +53,24 @@ def one(c, use_azure=True):
             az = azure.assess(ROOT / c["wav"], c["text"])
         except Exception as e:
             print("azure error", c["utt"], str(e)[:120], flush=True)
-    return flat(c, out, az)
+    row = flat(c, out, az)
+    if use_azure:
+        try:
+            row.update({"stt_" + k: v for k, v in azure.word_errors(c["text"], azure.transcribe(ROOT / c["wav"])).items()})
+        except Exception as e:
+            print("stt error", c["utt"], str(e)[:120], flush=True)
+    return row
 
 
 def main():
     name, n, split = sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else "dev")
     rows = [r for r in json.load(open(ROOT / "data" / "index.json")) if r["split"] == split]
+    if "--skip-labeled" in sys.argv:
+        held = {c["utt"] for c in json.load(open(ROOT / "labels" / "test_clips.json"))["clips"]}
+        rows = [r for r in rows if r["utt"] not in held]
+    if "--only-labeled" in sys.argv:
+        held = {c["utt"] for c in json.load(open(ROOT / "labels" / "test_clips.json"))["clips"]}
+        rows = [r for r in rows if r["utt"] in held]
     if n != "all":
         rng = random.Random(762)
         rng.shuffle(rows)
