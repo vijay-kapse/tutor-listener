@@ -24,7 +24,7 @@ def flat(c, out, az):
                              "accuracy_mean", "fluency_mean", "prosodic_mean", "total_mean")}
     row.update(acoustic.features(ROOT / c["wav"], c["n_words"]))
     row.update({
-        "h_clear": a["clear_recording"]["noul"],
+        "h_noise": a["noise"]["noul"],
         "h_understand": a["understand"]["score"],
         "h_understand_probs": [a["understand"]["probabilities"][str(i)] for i in range(5)],
         "h_words_clear": a["words_clear"]["noul"],
@@ -46,7 +46,7 @@ def flat(c, out, az):
 
 
 def one(c, use_azure=True):
-    out, _ = hume.ask(ROOT / c["wav"], questions.V0, questions.context_for(c["text"]), tag="batch")
+    out, _ = hume.ask(ROOT / c["wav"], questions.V1, questions.context_for(c["text"]), tag="batch")
     az = None
     if use_azure:
         try:

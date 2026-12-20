@@ -51,3 +51,13 @@ def context_for(script):
     s = script.strip().lower()
     s = s[:1].upper() + s[1:]
     return f"Script: {s}\nSpeaker: An adult practising spoken English by reading the script aloud."
+
+
+# V1: the "clear enough to judge" wording fell more for an inserted pause than for real noise
+# (results/private/interventions.json), so it is replaced by a direct question about noise.
+V1 = OrderedDict([
+    ("noise", {
+        "type": "noul",
+        "instructions": "Is there background noise or hiss over the speech?",
+    }),
+] + [(k, v) for k, v in V0.items() if k != "clear_recording"])

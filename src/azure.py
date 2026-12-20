@@ -71,3 +71,48 @@ def summary(r):
             "accuracy": pa.get("AccuracyScore"), "fluency": pa.get("FluencyScore"),
             "completeness": pa.get("CompletenessScore"), "prosody": pa.get("ProsodyScore"),
             "pron": pa.get("PronScore"), "words": words, "latency_s": r.get("_latency_s")}
+
+
+def transcribe(wav_path, allow_call=True):
+    """Plain speech-to-text with no script supplied: the transcript a text-only system would see."""
+    audio = Path(wav_path).read_bytes()
+    cp = CACHE / ("stt_" + hashlib.sha256(audio).hexdigest()[:32] + ".json")
+    if cp.exists():
+        return json.loads(cp.read_text())
+    if not allow_call:
+        raise RuntimeError("azure stt: not cached")
+    url = (f"https://{REGION}.stt.speech.microsoft.com/speech/recognition/conversation/"
+           "cognitiveservices/v1?language=en-US&format=detailed")
+    last = None
+    for attempt in range(5):
+        req = urllib.request.Request(url, data=audio, method="POST", headers={
+            "Ocp-Apim-Subscription-Key": _key(), "Accept": "application/json",
+            "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000"})
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=60))
+            CACHE.mkdir(parents=True, exist_ok=True)
+            cp.write_text(json.dumps(r))
+            return r
+        except urllib.error.HTTPError as e:
+            last = e
+            time.sleep(3 * (attempt + 1) if e.code == 429 else 1.5)
+        except Exception as e:
+            last = e
+            time.sleep(2)
+    raise RuntimeError(f"azure stt failed for {wav_path}: {last}")
+
+
+def word_errors(script, stt):
+    """Word error rate of the transcript against the script, plus the recogniser's own confidence."""
+    import re
+    norm = lambda s: re.sub(r"[^a-z' ]", " ", s.lower()).split()
+    ref = norm(script)
+    nb = (stt.get("NBest") or [{}])[0]
+    hyp = norm(nb.get("Lexical") or stt.get("DisplayText") or "")
+    d = list(range(len(hyp) + 1))
+    for i in range(1, len(ref) + 1):
+        prev, d[0] = d[0], i
+        for j in range(1, len(hyp) + 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (ref[i - 1] != hyp[j - 1]))
+    return {"wer": d[len(hyp)] / max(1, len(ref)), "exact": ref == hyp, "hyp": " ".join(hyp),
+            "confidence": nb.get("Confidence")}
