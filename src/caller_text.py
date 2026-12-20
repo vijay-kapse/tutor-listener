@@ -1,7 +1,9 @@
 """Transcript judge on development clips with a cheaper model (PREREG step 4).
 
   caller_text.py dev     text_turn_haiku and text_hist_haiku for every clip with a transcript
-Refuses any split other than dev.
+  caller_text.py test    the same for test clips, into results/private/caller_test_text.json
+                         (a separate file, so it cannot collide with the Hume run). Refused until
+                         the rule is frozen in caller_rule.json.
 """
 import json
 import sys
@@ -43,9 +45,46 @@ def one(r, by_call):
     return a, b
 
 
+def main_test():
+    if not (ROOT / "caller_rule.json").exists():
+        sys.exit("test clips stay untouched until caller_rule.json is frozen and committed")
+    path = ROOT / "results" / "private" / "caller_test_text.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
+    idx = {r["clip"]: r for r in caller.adults()}
+    scribe = json.loads((ROOT / "results" / "private" / "caller_test_scribe.json").read_text())
+    by_call = defaultdict(list)
+    for r in caller.index():
+        by_call[r["call"]].append(r)
+    for v in by_call.values():
+        v.sort(key=lambda t: t["turn"])
+    todo = [dict(idx[c], stt=(t or "").strip()) for c, t in scribe.items() if c not in out and idx[c]["split"] == "test"]
+    print(len(todo), "test clips to judge with", MODEL)
+    tin = tout = fails = 0
+    for s in range(0, len(todo), 100):
+        with ThreadPoolExecutor(6) as ex:
+            futs = [(r, ex.submit(one, r, by_call)) for r in todo[s:s + 100]]
+            for r, f in futs:
+                try:
+                    a, b = f.result()
+                except Exception as e:
+                    fails += 1
+                    if fails <= 3:
+                        print("failed", r["clip"], str(e)[:120])
+                    continue
+                tin += a["in"] + b["in"]
+                tout += a["out"] + b["out"]
+                out[r["clip"]] = {"text_turn_haiku": a["p"], "text_hist_haiku": b["p"]}
+        path.write_text(json.dumps(out))
+        print("saved", min(s + 100, len(todo)), "of", len(todo), flush=True)
+    print(f"test: {len(out)} of {len(scribe)} judged | tokens in {tin} out {tout} | failures {fails} | unparsed",
+          sum(1 for o in out.values() if o["text_turn_haiku"] is None or o["text_hist_haiku"] is None))
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "test":
+        return main_test()
     if len(sys.argv) < 2 or sys.argv[1] != "dev":
-        sys.exit("only the development split is allowed")
+        sys.exit("say dev or test")
     path = ROOT / "results" / "private" / "caller_dev.json"
     out = {r["clip"]: r for r in json.loads(path.read_text())}
     idx = {r["clip"]: r for r in caller.adults()}
