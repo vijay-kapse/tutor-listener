@@ -10,6 +10,9 @@
  "cost_waste": 1,
  "fitted_on": "81 development calls (9 with hot anger, 44 with none, 28 with slight anger only), question set CALLER_V1",
  "note": "The cost-minimising setting on development calls was hot 2.1, warm 1.6, strikes 10 (cost 1), but it sits on a cliff: warm 1.7 costs 16. Frozen instead: the setting whose worst neighbour (hot and warm 0.1 either way) is cheapest. Development cost 2.",
+ "distress_line": 0.7,
+ "distress_watch": 0.5,
+ "distress_note": "Added 20 December 2026 (PREREG step 6, change 4). Separate route on max(P(frightened), P(tearful)); fitted on 150 acted development clips and 81 real development calls. The anger keys above are unchanged.",
  "actions": {
   "keep": "Stay with the phone agent.",
   "watch": "Stay with the phone agent for now. One more irritated-sounding turn hands the caller to a person.",
@@ -21,6 +24,10 @@
   "watch": "The caller is starting to sound irritated. Acknowledge it in a few words, confirm what you already have, and offer a person if they would prefer one.",
   "handoff": "The caller sounds upset. Stop the task, apologise once, and transfer to a person now with a summary of what has been collected.",
   "ignore": "No speech to the system was heard on that turn. Do not count it as a failed attempt. Ask the question once more."
+ },
+ "distress_notes": {
+  "handoff": "The caller sounds distressed. Stop the task, tell them you are getting a person now, and transfer with priority and a summary of what has been collected.",
+  "watch": "The caller is starting to sound distressed. Slow down, reassure them in a few words, confirm what you already have, and offer a person."
  },
  "cost": {
   "person_contact_usd": 13.5,

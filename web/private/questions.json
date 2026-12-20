@@ -1,5 +1,5 @@
 {
- "set": "CALLER_V1",
+ "set": "CALLER_V2",
  "questions": {
   "to_system": {
    "type": "noul",
@@ -49,6 +49,29 @@
      "name": "Unsure"
     }
    ]
+  },
+  "distressed": {
+   "type": "score",
+   "instructions": "How distressed does the speaker sound?",
+   "criteria": [
+    "Not at all",
+    "2",
+    "3",
+    "4",
+    "Extremely"
+   ]
+  },
+  "tearful": {
+   "type": "noul",
+   "instructions": "Does the speaker sound tearful or close to crying?"
+  },
+  "frightened": {
+   "type": "noul",
+   "instructions": "Does the speaker sound frightened?"
+  },
+  "urgent": {
+   "type": "noul",
+   "instructions": "Does the speaker sound like they urgently need help?"
   }
  },
  "context": "Speaker: A caller talking to an automated bus information phone line."

@@ -72,6 +72,51 @@ export function runCall(turns, p, humeOf) {
                             peak: heats.length ? heats[0] : null, queue_score: round(top2, 3) } };
 }
 
+// ---- The second route (PREREG step 6, change 4): a caller who sounds frightened or tearful.
+// Ported from decide2 in src/caller_rule.py. Without h.frightened and h.tearful it returns decide()'s decision.
+export const DISTRESS_NOTES = {
+  handoff: "The caller sounds distressed. Stop the task, tell them you are getting a person now, and transfer with priority and a summary of what has been collected.",
+  watch: "The caller is starting to sound distressed. Slow down, reassure them in a few words, confirm what you already have, and offer a person.",
+};
+
+export function newState2() {
+  return { ...newState(), d_run: 0 };
+}
+
+export function decide2(h, nReprompts, state, p = P, turn = null) {
+  const out = { ...decide(h, nReprompts, state, p, turn) };
+  const anger = out.action === "watch" || out.action === "handoff";
+  out.route = anger ? "anger" : null; out.priority = false; out.kind_heat = null;
+  if (h === null || h === undefined || h.frightened === undefined || h.tearful === undefined) return out;
+  if (h.to_system < p.sys_lo) { state.d_run = 0; return out; }
+  const k = Math.max(h.frightened, h.tearful);
+  out.kind_heat = round(k, 2);
+  const run = k >= p.distress_watch ? (state.d_run || 0) + 1 : 0;
+  state.d_run = run;
+  let action, why;
+  if (k >= p.distress_line) {
+    action = "handoff"; why = `sounds frightened or tearful now (${fixed(k, 2)}, line ${fixed(p.distress_line, 2)})`;
+  } else if (run >= 2) {
+    action = "handoff"; why = `sounds frightened or tearful, two scored turns running (${fixed(k, 2)}, line ${fixed(p.distress_watch, 2)})`;
+  } else if (run === 1) {
+    action = "watch"; why = `sounds frightened or tearful (${fixed(k, 2)}); one more like this hands off`;
+  } else return out;
+  if (action === "watch" && out.action === "handoff") return out;
+  Object.assign(out, { action, why, agent_note: DISTRESS_NOTES[action], route: anger ? "both" : "distress", priority: action === "handoff" });
+  if (action === "handoff" && !state.handed) { state.handed = true; state.handed_turn = turn; }
+  return out;
+}
+
+export function runCall2(turns, p, humeOf) {
+  const st = newState2(), outs = [];
+  for (const t of turns) outs.push({ ...decide2(humeOf[t.clip] ?? null, t.n_reprompts, st, p, t.turn), clip: t.clip, turn: t.turn });
+  const heats = outs.filter((o) => o.heat !== null && o.action !== "ignore").map((o) => o.heat).sort((a, b) => b - a);
+  const top = heats.slice(0, 2);
+  const top2 = top.length ? top.reduce((a, b) => a + b, 0) / top.length : 0.0;
+  return { outs, summary: { handed: st.handed, handed_turn: st.handed_turn, scored: st.scored,
+                            peak: heats.length ? heats[0] : null, queue_score: round(top2, 3), priority: outs.some((o) => o.priority) } };
+}
+
 // What a phone system can do without hearing the caller: hand off at N re-prompts.
 export function runCounterRule(turns, N) {
   for (const t of turns) if ((t.n_reprompts || 0) >= N) return t.turn;
@@ -82,5 +127,7 @@ export function runCounterRule(turns, N) {
 export function humeToSignals(a) {
   const p = a.upset.probabilities;
   return { to_system: a.to_system.noul, upset: a.upset.score, upset_probs: [0, 1, 2, 3, 4].map((i) => p[String(i)] ?? 0),
-           frustrated: a.frustrated.noul, raised: a.raised.noul, deliberate: a.deliberate.noul, tone: a.tone.probabilities };
+           frustrated: a.frustrated.noul, raised: a.raised.noul, deliberate: a.deliberate.noul, tone: a.tone.probabilities,
+           ...(a.frightened && a.tearful ? { distressed: a.distressed?.score ?? null,
+             distressed_probs: [0, 1, 2, 3, 4].map((i) => a.distressed?.probabilities?.[String(i)] ?? 0), tearful: a.tearful.noul, frightened: a.frightened.noul, urgent: a.urgent?.noul ?? null } : {}) };
 }

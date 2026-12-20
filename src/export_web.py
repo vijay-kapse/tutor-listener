@@ -23,7 +23,8 @@ ACTIONS = {
 COST = {"person_contact_usd": 13.50, "self_service_usd": 1.84, "needless_handoff_usd": 11.66, "missed_caller_usd": 58.0,
         "source": "PREREG.md, step 5. Assumptions, not measurements."}
 
-(out / "questions.json").write_text(json.dumps({"set": "CALLER_V1", "questions": caller.CALLER_V1, "context": caller.CONTEXT}, indent=1))
+# CALLER_V2 (PREREG step 6): the six CALLER_V1 questions in the same order, then four about distress. The app sends and shows this one set.
+(out / "questions.json").write_text(json.dumps({"set": "CALLER_V2", "questions": caller.CALLER_V2, "context": caller.CONTEXT}, indent=1))
 rule = json.loads((ROOT / "caller_rule.json").read_text())
-(out / "rule.json").write_text(json.dumps({**rule, "actions": ACTIONS, "agent_notes": cr.AGENT_NOTES, "cost": COST}, indent=1))
+(out / "rule.json").write_text(json.dumps({**rule, "actions": ACTIONS, "agent_notes": cr.AGENT_NOTES, "distress_notes": cr.DISTRESS_NOTES, "cost": COST}, indent=1))
 print("exported", sorted(p.name for p in out.glob("*.json")))

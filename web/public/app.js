@@ -14,7 +14,7 @@ const S = { tab: "try", D: null, res: null, busy: false, err: null, sample: null
 const FLAGS = ["upset, counters never tripped", "upset before the counters", "system struggled, caller stayed calm"];
 const ACT_WORD = { keep: "Stay with the agent", watch: "Stay, and watch", handoff: "Hand off to a person", ignore: "Not counted" };
 const ACT_SHORT = { keep: "Keep", watch: "Watch", handoff: "Hand off", ignore: "Ignore" };
-// What each of the six answers does. Only the first two drive the rule.
+// What each of the ten answers does. Two drive the anger route, and two drive the frightened-or-tearful route.
 const USED = {
   to_system: "Drives the rule: a turn below the line does not count",
   upset: "Drives the rule: the heat that every line is drawn on",
@@ -22,7 +22,13 @@ const USED = {
   raised: "Supporting evidence in the review queue only",
   deliberate: "Supporting evidence in the review queue only",
   tone: "Supporting evidence in the review queue only",
+  distressed: "Shown for the person listening; drives nothing",
+  tearful: "Drives the second route, together with frightened",
+  frightened: "Drives the second route, together with tearful",
+  urgent: "Shown for the person listening; drives nothing",
 };
+const DISTRESS_IDS = ["distressed", "tearful", "frightened", "urgent"];
+const ROUTE_WORD = { anger: "Angry route", distress: "Frightened-or-tearful route", both: "Both routes" };
 const CHANGES = {
   to_system: "Turns where this is below the line are ignored: they do not count as scored and change nothing.",
   upset: "Everything. Hand off when it reaches the upset line, or the irritated line together with re-asks or a second irritated turn.",
@@ -30,6 +36,10 @@ const CHANGES = {
   raised: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
   deliberate: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
   tone: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
+  distressed: "Nothing in the rule. Shown beside the turn; the general distress score cannot tell frightened from angry.",
+  tearful: "Second route. The larger of this and the frightened answer is the heat that the two second-route lines are drawn on.",
+  frightened: "Second route. The larger of this and the tearful answer is the heat that the two second-route lines are drawn on.",
+  urgent: "Nothing in the rule. Shown beside the turn.",
 };
 
 async function api(path, opts) {
@@ -65,18 +75,29 @@ function bars(items) {
 // h: the signals the rule reads (to_system, upset, upset_probs, frustrated, raised, deliberate, tone)
 function answerBlock(id, q, h, n) {
   let items, sum = "";
-  if (id === "upset") {
-    items = q.criteria.map((label, i) => ({ label, p: h.upset_probs[i] || 0 })).reverse();
-    sum = `mean ${h.upset.toFixed(2)} of 4`;
+  if (q.type === "score") {   // "upset" and "distressed": five steps, mean shown
+    items = q.criteria.map((label, i) => ({ label, p: h[id + "_probs"][i] || 0 })).reverse();
+    sum = `mean ${h[id].toFixed(2)} of 4`;
   } else if (id === "tone") items = q.criteria.map((c) => ({ label: c.name, p: h.tone[c.name] || 0 }));
   else items = [{ label: "Yes", p: h[id] }, { label: "No", p: 1 - h[id] }];
   return `<div class="q"><div class="q-h"><span class="q-t">${n}. ${esc(q.instructions)}</span><span class="q-u">${esc(USED[id] || "")}</span></div>${bars(items)}${sum ? `<div class="small faint num" style="margin-top:3px">${sum}</div>` : ""}</div>`;
 }
 function answers(h) {
-  const Q = S.D.questions.questions;
-  return Object.keys(Q).map((id, i) => answerBlock(id, Q[id], h, i + 1)).join("");
+  const Q = S.D.questions.questions, ids = Object.keys(Q), R = S.D.rule;
+  const main = ids.filter((id) => !DISTRESS_IDS.includes(id)).map((id) => answerBlock(id, Q[id], h, ids.indexOf(id) + 1)).join("");
+  if (h.frightened === undefined) {
+    return main + `<div class="sect"><h3>Not just angry: does the caller sound frightened or tearful?</h3><div class="note">This stored turn was scored with the first six questions only, before the four below were added. Upload a clip to see them.</div></div>`;
+  }
+  const k = Math.max(h.frightened, h.tearful);
+  return main + `<div class="sect"><h3>Not just angry: does the caller sound frightened or tearful?</h3>
+    <p class="small muted" style="margin-top:6px">Two of these four answers drive a second route: the larger of "frightened" and "tearful" is its heat, now <b class="num">${k.toFixed(2)}</b>.
+      At ${R.distress_line.toFixed(2)} or more the caller is handed to a person with priority; at ${R.distress_watch.toFixed(2)} or more the agent is told to slow down and reassure, and a second scored turn running hands off.
+      The other two, "distressed" and "urgent", are shown and drive nothing.</p>
+    ${DISTRESS_IDS.map((id) => answerBlock(id, Q[id], h, ids.indexOf(id) + 1)).join("")}</div>`;
 }
 function verdict(d, extra = "") {
+  const flags = (d.priority ? `<span class="chip priority">Priority</span> ` : "") + (d.route ? `<span class="chip plain">${ROUTE_WORD[d.route]}</span>` : "");
+  extra = flags + (flags && extra ? " " : "") + extra;
   return `<div class="verdict"><div style="flex:1">
       <div class="big tone-${d.action}">${ACT_WORD[d.action]}</div>
       <div class="why">${esc(d.why[0].toUpperCase() + d.why.slice(1))}.</div>
@@ -100,14 +121,19 @@ function gate() {
 }
 
 // ------------------------------------------------------------------ view 1: upload & ask
-const sampleResult = (s) => ({ source: "sample", audio: s.audio, prompt: s.prompt, transcript: s.transcript, signals: s.h, decision: s.decision,
+const sampleResult = (s) => ({ source: "sample", acted: !!s.acted, audio: s.audio, prompt: s.prompt, transcript: s.transcript, signals: s.h, decision: s.decision,
   n_reprompts: s.n_reprompts, prev_irritated: s.prev_irritated, hume: { tokens: s.tokens, latency_ms: s.latency_ms, cost_usd: s.tokens * S.D.price_per_m / 1e6 } });
+
+const sampleBtn = (s, i) => `<button class="sample${S.sample === i ? " on" : ""}" data-sample="${i}"><span class="t">${esc(s.label)}<small>${s.acted ? "acted, not a real caller" : `${rp(s.n_reprompts)} so far`}</small></span><span class="d num">${s.dur.toFixed(1)} s</span></button>`;
 
 function tryView() {
   const sm = S.D.samples, fixed = S.res && S.res.source === "sample";
   const left = `<div class="card"><h3>1. Pick a turn</h3>
-      <div class="samples">${sm.map((s, i) => `<button class="sample${S.sample === i ? " on" : ""}" data-sample="${i}"><span class="t">${esc(s.label)}<small>${rp(s.n_reprompts)} so far</small></span><span class="d num">${s.dur.toFixed(1)} s</span></button>`).join("")}</div>
-      <p class="small faint" style="margin-top:8px">Six caller turns, chosen by rule to cover each action. Their answers are stored, so opening them costs nothing.</p>
+      <div class="samples">${sm.map((s, i) => s.acted ? "" : sampleBtn(s, i)).join("")}</div>
+      <p class="small faint" style="margin-top:8px">Six real caller turns, chosen by rule to cover each action. Their answers are stored, so opening them costs nothing.</p>
+      ${sm.some((s) => s.acted) ? `<h3 style="margin-top:16px">Acted recordings</h3><div class="samples">${sm.map((s, i) => s.acted ? sampleBtn(s, i) : "").join("")}</div>
+      <p class="small faint" style="margin-top:8px">Four acted recordings (CREMA-D), not real callers: actors read set sentences in different ways, converted to telephone quality. Chosen by rule: the two with the highest frightened-or-tearful heat among the distressed ones, then one calm and one angry. Answers are stored; opening them costs nothing.</p>
+      <p class="small faint" style="margin-top:4px">CREMA-D: Cao, Cooper, Keutmann, Gur, Nenkova and Verma (2014), used under the Open Database License (ODbL).</p>` : ""}
       <div class="or">or use your own</div>
       <div class="field row">
         <button class="btn ghost${S.rec ? " rec-on" : ""}" id="rec">${S.rec ? "Stop" : "Record"}</button>
@@ -124,16 +150,16 @@ function tryView() {
     </div>`;
   let right;
   const r = S.res;
-  if (!r) right = `<div class="card empty">Pick one of the six turns, or record or upload one, to see what listeners would say and what the rule does with it.</div>`;
+  if (!r) right = `<div class="card empty">Pick one of the stored turns, or record or upload one, to see what listeners would say and what the rule does with it.</div>`;
   else {
     right = `<div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:14px;align-items:flex-start">
-        <div style="flex:1;min-width:0">${r.prompt ? `<div class="say"><span>The phone system had just said</span>${esc(r.prompt)}</div>` : `<span class="faint small">${rp(r.n_reprompts)} so far, previous turn ${r.prev_irritated ? "sounded irritated" : "did not sound irritated"}</span>`}
+        <div style="flex:1;min-width:0">${r.prompt ? `<div class="say"><span>The phone system had just said</span>${esc(r.prompt)}</div>` : r.acted ? `<span class="faint small">Acted recording (CREMA-D), telephone quality. An actor, not a real caller, and no phone system was involved.</span>` : `<span class="faint small">${rp(r.n_reprompts)} so far, previous turn ${r.prev_irritated ? "sounded irritated" : "did not sound irritated"}</span>`}
           ${r.transcript ? `<div class="say"><span>A modern transcript of the caller</span>${esc(r.transcript)}</div>` : ""}</div>
         ${r.audio ? `<button class="play" data-play="${esc(r.audio)}" style="margin-left:14px">Play</button>` : ""}</div>
       ${verdict(r.decision)}
       <div class="sect"><h3>What listeners would say</h3>
-        ${r.signals ? `<p class="small muted" style="margin-top:6px">Each bar is the share of listeners expected to give that answer. All six are answered in one call.</p>${answers(r.signals)}`
+        ${r.signals ? `<p class="small muted" style="margin-top:6px">Each bar is the share of listeners expected to give that answer. All ten are answered in one call.</p>${answers(r.signals)}`
                     : `<div class="note">The listener model did not answer (${esc(r.hume_error || "unknown")}). The caller still got an action, from the phone system's own re-prompt count alone, and the turn is marked as a fallback.</div>`}
       </div>
       <div class="sect"><h3>This run</h3><div class="kv num">
@@ -142,7 +168,7 @@ function tryView() {
         <div><b>${r.source === "sample" ? "Stored" : "Live"}</b><span>${r.source === "sample" ? "scored once, replayed" : "scored just now"}</span></div></div></div>
     </div>`;
   }
-  view.innerHTML = `<h2>Upload &amp; ask</h2><p class="lead">One caller turn in. Six listener judgments out as probabilities, and the one thing the rule says to do: stay with the phone agent or hand the caller to a person.</p><div class="grid2">${left}${right}</div>`;
+  view.innerHTML = `<h2>Upload &amp; ask</h2><p class="lead">One caller turn in. Ten listener judgments out as probabilities, and the one thing the rule says to do: stay with the phone agent or hand the caller to a person.</p><div class="grid2">${left}${right}</div>`;
   $("#rp").oninput = (e) => { S.reprompts = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)); };
   $("#pv").onchange = (e) => { S.prevIrr = e.target.value === "1"; };
   $("#file").onchange = (e) => { const f = e.target.files[0]; if (!f) return; S.blob = f; S.blobName = f.name; S.sample = null; S.res = S.err = null; render(); };
@@ -347,7 +373,7 @@ function agreeView() {
 function howView() {
   const R = S.D.rule, Q = S.D.questions.questions, C = R.cost;
   const usd = (x) => `$${x.toFixed(2)}`;
-  view.innerHTML = `<h2>How it decides</h2><p class="lead">One rule, plain arithmetic, no second model. It runs turn by turn and only looks backwards, so it can run while the call is live. The lines were fitted on development calls and frozen in a commit before any held-out call was scored.</p>
+  view.innerHTML = `<h2>How it decides</h2><p class="lead">One rule with two routes, plain arithmetic, no second model. It runs turn by turn and only looks backwards, so it can run while the call is live. The lines were fitted on development calls and frozen in a commit before any held-out call was scored.</p>
     <div class="card"><h3>The rule, for each caller turn in order</h3><ol class="steps">
       <li><b>Too short to score.</b> A turn under one second is not scored. The action is keep and nothing changes.</li>
       <li><b>No speech to the system.</b> If the answer to "talking to the phone system" is under ${pct(R.sys_lo)}, the turn is ignored: it does not count as scored and does not move the irritated memory.</li>
@@ -362,20 +388,28 @@ function howView() {
         <li>If the listener model is slow or down (no answer in 4 seconds), uploads fall back to the comparison rule and are marked as a fallback.</li></ul></div>
     <div class="card"><h3>How the answer reaches the AI agent</h3>
       <p style="margin-top:8px">The model's answer is a fast listener judgment: how upset the caller sounds, and whether they are talking to the system at all. The rule turns that judgment into one of four actions. The note shown with each action is how it reaches the language model that writes the AI agent's next reply: one line added to its context, so the agent can change its wording before the next turn. A person only gets involved on a hand-off.</p></div>
+    <div class="card"><h3>A second route: a caller who sounds frightened or tearful</h3>
+      <p style="margin-top:8px">The angry route does not catch every caller a person should take first. This second route listens for a different sound. Its heat is the larger of the "frightened" and "tearful" answers, on turns that pass the same "talking to the phone system" gate. At ${R.distress_line.toFixed(2)} or more the caller is handed to a person now, marked priority, and the agent is told to stop the task and say a person is coming. At ${R.distress_watch.toFixed(2)} or more the agent is told to slow down, reassure and offer a person, and a second scored turn running at that level hands off. A turn can fire either route; if both fire, the second route's wording is shown. The angry route's lines and behaviour are exactly as above.</p>
+      <ul class="reasons" style="margin-top:12px">
+        <li><b>The angry route was tested on real calls.</b> The Let's Go corpus has real callers, with listeners' tags for anger on each turn, and the angry route's lines were fitted against those tags.</li>
+        <li><b>The frightened-or-tearful route was tested on acted recordings plus false alarms measured on real calls.</b> No public recordings of real distressed callers exist, so the catch side comes from actors (CREMA-D, with the actors used for scoring kept apart from those used for choosing the lines) and the false-alarm side from real calls where nobody sounded frightened.</li>
+        <li>That is weaker evidence than the angry route has. Treat the second route as a way to put a caller in front of a person sooner, with priority, not as a finding about anyone.</li>
+        <li>The app says how a caller sounds. It never says that a caller is in an emergency.</li></ul>
+      <p class="small faint" style="margin-top:10px">Acted recordings: CREMA-D, Cao, Cooper, Keutmann, Gur, Nenkova and Verma (2014), used under the Open Database License (ODbL). The actors read set sentences in different ways; they are not callers.</p></div>
     <div class="card"><h3>The cost assumption, and where the lines come from</h3>
       <p style="margin-top:8px">The lines were chosen by pricing two mistakes. A needless hand-off costs about <b class="num">${usd(C.needless_handoff_usd)}</b>: ${usd(C.person_contact_usd)} for a contact a person handles, against ${usd(C.self_service_usd)} for self-service. A missed upset caller is priced at ${R.cost_miss} needless hand-offs, about <b class="num">${usd(C.missed_caller_usd)}</b>. Both figures are assumptions made for this demonstration, not measurements. They are the buyer's numbers to replace: change the ratio and the lines move, and nothing else in the rule does.</p>
       <p class="small faint" style="margin-top:10px">${esc(C.source)} Fitted on ${esc(R.fitted_on)}. ${esc(R.note)}</p></div>
-    <div class="card"><h3>The six questions, in the order they are always asked</h3>
+    <div class="card"><h3>The ten questions, in the order they are always asked</h3>
       <table style="margin-top:8px"><tr><th>#</th><th>Question</th><th>Answers</th><th>What it changes in the rule</th></tr>
       ${Object.entries(Q).map(([id, q], i) => `<tr><td class="num">${i + 1}</td><td>${esc(q.instructions)}</td><td class="muted">${q.type === "noul" ? "Yes / No" : q.type === "score" ? `${esc(q.criteria[0])} … ${esc(q.criteria[q.criteria.length - 1])} (${q.criteria.length} steps)` : q.criteria.map((c) => esc(c.name)).join(" / ")}</td><td>${esc(CHANGES[id])}</td></tr>`).join("")}</table>
-      <p class="small faint" style="margin-top:10px">Only "upset" and "talking to the phone system" drive the rule. The other four are not used by it; they are shown beside each turn in the review queue as supporting evidence for the person listening. Each question asks what a listener would hear. None asks what the caller feels.</p></div>
+      <p class="small faint" style="margin-top:10px">"Upset" and "talking to the phone system" drive the angry route. "Tearful" and "frightened" drive the second route, below. The other four are not used by the rule; they are shown beside each turn as supporting evidence for the person listening. Each question asks what a listener would hear. None asks what the caller feels.</p></div>
     <div class="card"><h3>What the rule does not do</h3><ul class="reasons" style="margin-top:8px">
       <li>It does not score turns under one second. They are shown in the queue as not scored.</li>
       <li>It never scores or describes the person who takes the call, only the caller's side of it.</li>
       <li>It says how a caller sounds, not what the caller feels. A hand-off is a suggestion to a person, not a finding about someone.</li>
       <li>It does not read the words. The transcripts in the queue are there for the reviewer; the rule never sees them, nor the listener tags beside them.</li>
       <li>It looks backwards only, so it can be late by one turn and cannot see how a call ends.</li></ul></div>
-    <div class="card"><h3>This demo's own budget</h3><p style="margin-top:8px" class="num">${S.D.spend.calls} live calls and ${S.D.spend.tokens.toLocaleString()} input tokens so far, against a cap of ${S.D.spend.cap.toLocaleString()}. Past the cap, uploads get the fallback path. The six stored turns and the other views never call the model.</p></div>`;
+    <div class="card"><h3>This demo's own budget</h3><p style="margin-top:8px" class="num">${S.D.spend.calls} live calls and ${S.D.spend.tokens.toLocaleString()} input tokens so far, against a cap of ${S.D.spend.cap.toLocaleString()}. Past the cap, uploads get the fallback path. The stored turns and the other views never call the model.</p></div>`;
 }
 
 // ------------------------------------------------------------------ shell

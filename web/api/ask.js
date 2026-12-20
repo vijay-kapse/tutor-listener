@@ -1,6 +1,6 @@
 import { waitUntil } from "@vercel/functions";
 import { authed, unauthorized, json, canSpend, addSpend, PRICE_PER_M } from "./_lib/core.js";
-import { decide, newState, humeToSignals, PARAMS } from "./_lib/rule.js";
+import { decide2, newState2, humeToSignals, PARAMS } from "./_lib/rule.js";
 import Q from "../private/questions.json" with { type: "json" };
 
 const HUME_URL = "https://api.cloud.hume.ai/v0/decisions/file";
@@ -44,10 +44,11 @@ async function askHume(bytes, info) {
 function fallback(n) {
   const hand = n >= PARAMS.counter_N;
   // No listener judgment was made, so no line is injected for the agent (agent_note null).
-  return { action: hand ? "handoff" : "keep", heat: null, fallback: true, agent_note: null,
+  return { action: hand ? "handoff" : "keep", heat: null, fallback: true, agent_note: null, route: null, priority: false, kind_heat: null,
            why: `listener model unavailable: decided on the phone system's own count alone (${n} re-prompts, line ${PARAMS.counter_N})` };
 }
 
+// The ten questions of CALLER_V2 go in one request (private/questions.json; PREREG step 6, check 1). The rule is decide2.
 // POST multipart: file (WAV or MP3, 1 to 30 s), reprompts (integer, default 0), prev_irritated (true/false, default false)
 export async function POST(req) {
   if (!authed(req)) return unauthorized();
@@ -75,7 +76,7 @@ export async function POST(req) {
   }
   if (h.error) decision = fallback(n);
   else {
-    decision = decide(signals, n, { ...newState(), prev_warm: prevIrritated }, PARAMS);
+    decision = decide2(signals, n, { ...newState2(), prev_warm: prevIrritated }, PARAMS);
     waitUntil(addSpend(h.tokens));
   }
   return json({

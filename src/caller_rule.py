@@ -71,6 +71,66 @@ def run_call(turns, P, hume_of):
                   "peak": heats[0] if heats else None, "queue_score": round(top2, 3)}
 
 
+
+# ---- The second route (PREREG step 6, change 4): a caller who sounds frightened or tearful.
+# decide() above is not touched. decide2() calls it first, then applies this route on top. The route needs the
+# CALLER_V2 answers `frightened` and `tearful` in h; without them decide2 returns decide()'s decision unchanged.
+DISTRESS_NOTES = {
+    "handoff": "The caller sounds distressed. Stop the task, tell them you are getting a person now, and transfer with priority and a summary of what has been collected.",
+    "watch": "The caller is starting to sound distressed. Slow down, reassure them in a few words, confirm what you already have, and offer a person.",
+}
+
+
+def new_state2():
+    s = new_state()
+    s["d_run"] = 0          # scored turns running with kind heat at or over distress_watch (kept apart from prev_warm)
+    return s
+
+
+def decide2(h, n_reprompts, state, P, turn=None):
+    out = dict(decide(h, n_reprompts, state, P, turn=turn))
+    anger = out["action"] if out["action"] in ("watch", "handoff") else None
+    out.update({"route": "anger" if anger else None, "priority": False, "kind_heat": None})
+    if h is None or "frightened" not in h or "tearful" not in h:
+        return out                                  # unscored turn, or no distress answers: nothing changes
+    if h["to_system"] < P["sys_lo"]:
+        state["d_run"] = 0                          # a gated-out turn breaks the run
+        return out
+    k = max(h["frightened"], h["tearful"])
+    out["kind_heat"] = round(k, 2)
+    run = state.get("d_run", 0) + 1 if k >= P["distress_watch"] else 0
+    state["d_run"] = run
+    if k >= P["distress_line"]:
+        action, why = "handoff", f"sounds frightened or tearful now ({k:.2f}, line {P['distress_line']:.2f})"
+    elif run >= 2:
+        action, why = "handoff", f"sounds frightened or tearful, two scored turns running ({k:.2f}, line {P['distress_watch']:.2f})"
+    elif run == 1:
+        action, why = "watch", f"sounds frightened or tearful ({k:.2f}); one more like this hands off"
+    else:
+        return out
+    if action == "watch" and out["action"] == "handoff":
+        return out                                  # the anger route already hands off; its wording stands
+    d_note = DISTRESS_NOTES[action]
+    out.update({"action": action, "why": why, "agent_note": d_note, "route": "both" if anger else "distress",
+                "priority": action == "handoff"})
+    if action == "handoff" and not state["handed"]:
+        state["handed"], state["handed_turn"] = True, turn
+    return out
+
+
+def run_call2(turns, P, hume_of):
+    """run_call with decide2. hume_of must hold CALLER_V2 signals for the distress route to act."""
+    st = new_state2()
+    outs = []
+    for t in turns:
+        outs.append(dict(decide2(hume_of.get(t["clip"]), t["n_reprompts"], st, P, turn=t["turn"]), clip=t["clip"], turn=t["turn"]))
+    heats = sorted((o["heat"] for o in outs if o["heat"] is not None and o["action"] != "ignore"), reverse=True)
+    top2 = sum(heats[:2]) / len(heats[:2]) if heats else 0.0
+    return outs, {"handed": st["handed"], "handed_turn": st["handed_turn"], "scored": st["scored"],
+                  "peak": heats[0] if heats else None, "queue_score": round(top2, 3),
+                  "priority": any(o["priority"] for o in outs)}
+
+
 # The comparison rules: what a phone system can do without hearing the caller.
 def run_counter_rule(turns, N):
     for t in turns:

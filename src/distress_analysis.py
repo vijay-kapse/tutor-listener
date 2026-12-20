@@ -2,7 +2,8 @@
 
   distress_analysis.py interfere   check 1: does adding the four distress questions move the V1 answers or the frozen rule?
   distress_analysis.py fit         check 2: table of candidate lines, the lowest line meeting the limits (does NOT write caller_rule.json)
-  distress_analysis.py heldout     checks 3, 4, 5 on held-out actors (needs distress_line in caller_rule.json)
+  distress_analysis.py heldout     Change 4 tests a to d and the three "counts against" tests, step-6 checks 4 and 5, on held-out actors
+  distress_analysis.py calls       hand-offs on the 81 real development calls: anger rule alone, distress route alone, either
   distress_analysis.py --selftest  all three parts on synthetic random signals in a scratch directory (no API call)
 
 Reports: results/private/distress_report_<part>.txt and .json. Intervals: 2,000 resamples of ACTORS (seed 762,
@@ -195,91 +196,183 @@ def fmt_ci(t):
     return f"{cda.fmt(t[0])} [{cda.fmt(t[1])}, {cda.fmt(t[2])}]"
 
 
+def auc(score, y):
+    """Rank-based AUC, ties counted half: P(score of a random positive > score of a random negative)."""
+    return cda.fast_auc(np.asarray(score, float), np.asarray(y))
+
+
+def auc_selfcheck():
+    assert auc([1, 2, 3, 4], [0, 0, 1, 1]) == 1.0, "perfectly separated must be 1.0"
+    assert auc([4, 3, 2, 1], [0, 0, 1, 1]) == 0.0, "reversed must be 0.0"
+    assert auc([1, 1, 1, 1], [0, 0, 1, 1]) == 0.5, "all tied must be 0.5"
+    assert abs(auc([1, 3, 2, 4], [0, 1, 0, 1]) - 1.0) < 1e-12 and abs(auc([1, 3, 2, 3], [0, 1, 1, 0]) - 0.625) < 1e-12
+    p("AUC self-check on toy data: separated 1.0, reversed 0.0, all tied 0.5 (asserted)")
+
+
+def kind_heat(s):
+    return max(s["frightened"], s["tearful"])
+
+
 def heldout(line=None, held_path=None, dev_path=None, v1_path=V1_PATH, v2_path=PRIV / "caller_dev_v2.json"):
-    if line is None:
-        rule = json.loads((ROOT / "caller_rule.json").read_text())
-        if "distress_line" not in rule:
-            sys.exit("caller_rule.json has no distress_line yet: freeze it first (PREREG step 6)")
-        line = float(rule["distress_line"])
+    """PREREG step 6 as changed by Change 4. Held-out actors only."""
+    rule = json.loads((ROOT / "caller_rule.json").read_text())
+    if "distress_line" not in rule or "distress_watch" not in rule:
+        sys.exit("caller_rule.json has no distress_line / distress_watch yet")
+    line, watch, hot = float(rule["distress_line"]), float(rule["distress_watch"]), float(rule["hot"])
     H = cremad("heldout", held_path)
     n_act = len({r["actor"] for r in H})
     grp = np.array([r["group"] for r in H])
-    p(f"CHECKS 3 to 5, held-out actors: {len(H)} clips from {n_act} actors; "
-      + ", ".join(f"{k} {int((grp == k).sum())}" for k in ("DISTRESSED", "CALM", "ANGRY")) + f"; frozen line {line:.2f}; intervals: 2,000 resamples of actors")
-    R = {"line": line, "n_clips": len(H), "n_actors": n_act}
+    fearshare = np.array([r["shares"]["fear"] for r in H])
+    sadshare = np.array([r["shares"]["sad"] for r in H])
+    p(f"HELD-OUT ACTORS (PREREG step 6, Change 4): {len(H)} clips from {n_act} actors; "
+      + ", ".join(f"{k} {int((grp == k).sum())}" for k in ("DISTRESSED", "CALM", "ANGRY"))
+      + f"; kind heat k = max(P(frightened), P(tearful)); lines {line:.2f} (hand off) and {watch:.2f} (watch); intervals: 2,000 resamples of actors")
+    auc_selfcheck()
+    R = {"line": line, "watch": watch, "n_clips": len(H), "n_actors": n_act}
     answers = {"distressed": lambda s: s["distressed"], "tearful": lambda s: s["tearful"], "frightened": lambda s: s["frightened"],
-               "urgent": lambda s: s["urgent"], "old 'upset'": lambda s: s["upset"]}
+               "urgent": lambda s: s["urgent"], "upset": lambda s: s["upset"], "frustrated": lambda s: s["frustrated"],
+               "raised": lambda s: s["raised"], "k = max(frightened, tearful)": kind_heat}
 
-    def sub(a, b):
-        return [i for i, r in enumerate(H) if r["group"] in (a, b)]
+    def ix(*groups):
+        return [i for i in range(len(H)) if grp[i] in groups]
 
+    def share(mask_idx, fired):
+        """Share of the clips in mask_idx that fired, with an actor-resampled interval. Returns (point, lo, hi, count, n)."""
+        rows_ = [H[i] for i in mask_idx]
+        f = fired[mask_idx].astype(float)
+        t = boot_stat(rows_, lambda i, f=f: float(f[i].mean()) if len(i) else float("nan"))
+        return (*t, int(f.sum()), len(mask_idx))
+
+    def fmt_share(t):
+        return f"{fmt_ci(t[:3])}  ({t[3]} of {t[4]})"
+
+    def auc_vs(vals, other):
+        idx = ix("DISTRESSED", other)
+        y = (grp[idx] == "DISTRESSED").astype(int)
+        return boot_stat([H[i] for i in idx], lambda i, v=vals[idx], y=y: auc(v[i], y[i]))
+
+    lead = ix("DISTRESSED")
+    fear_led = np.array([i for i in lead if fearshare[i] >= sadshare[i]], int)
+    sad_led = np.array([i for i in lead if fearshare[i] < sadshare[i]], int)
     for ver in ("tel", "wide"):
-        p(f"\n=== {'TELEPHONE version (primary)' if ver == 'tel' else '16 kHz as released'} ===")
-        heat = np.array([r[ver]["distressed"] for r in H])
-        loud = np.array([rms_dbfs(ROOT / "data" / "cremad" / ("tel" if ver == "tel" else "wav") / f"{r['clip']}.wav") for r in H])
+        p(f"\n=== {'TELEPHONE version (primary)' if ver == 'tel' else '16 kHz as released (alongside, to show the telephone shift)'} ===")
+        k = np.array([kind_heat(r[ver]) for r in H])
         out = {}
-        # check 3: AUC of the distress heat, and shares at the frozen line
+        p("a. Ranking measure (AUC) of k, point [95% interval over actors]")
         for other in ("CALM", "ANGRY"):
-            idx = sub("DISTRESSED", other)
-            rows_ = [H[i] for i in idx]
-            y = (grp[idx] == "DISTRESSED").astype(int)
-            out[f"auc_heat_vs_{other}"] = boot_stat(rows_, lambda i, h=heat[idx], y=y: cda.fast_auc(h[i], y[i]))
-            p(f"AUC distress heat, DISTRESSED vs {other}: {fmt_ci(out[f'auc_heat_vs_{other}'])}  (n {len(idx)})")
+            out[f"auc_k_vs_{other}"] = auc_vs(k, other)
+            p(f"   DISTRESSED vs {other}: {fmt_ci(out[f'auc_k_vs_{other}'])}  (n {len(ix('DISTRESSED', other))})")
+        p(f"b. Share of clips with k at or over the hand-off line {line:.2f}, and at or over the watch line {watch:.2f} (watched or handed off)")
         for g_ in ("DISTRESSED", "CALM", "ANGRY"):
-            idx = [i for i in range(len(H)) if grp[i] == g_]
-            rows_ = [H[i] for i in idx]
-            fired = (heat[idx] >= line - 1e-9).astype(float)
-            out[f"fire_{g_}"] = boot_stat(rows_, lambda i, f=fired: float(f[i].mean()))
-            p(f"share of {g_} at or above the line: {fmt_ci(out[f'fire_{g_}'])}  ({int(fired.sum())} of {len(idx)})")
-        # check 5: each new answer, the old upset score, and loudness
-        p("AUC by answer (higher answer = more DISTRESSED), point [95% interval over actors]:")
-        p(f"  {'':16s} {'DISTRESSED vs CALM':>30s} {'DISTRESSED vs ANGRY':>30s}")
+            idx = np.array(ix(g_), int)
+            out[f"hand_{g_}"], out[f"watch_{g_}"] = share(idx, k >= line - 1e-9), share(idx, k >= watch - 1e-9)
+            p(f"   {g_:10s} at or over {line:.2f}: {fmt_share(out[f'hand_{g_}'])}   at or over {watch:.2f}: {fmt_share(out[f'watch_{g_}'])}")
+        p("c. For comparison")
+        dis = np.array([r[ver]["distressed"] for r in H])
+        for other in ("CALM", "ANGRY"):
+            out[f"auc_distressed_vs_{other}"] = auc_vs(dis, other)
+            p(f"   'distressed' score, AUC DISTRESSED vs {other}: {fmt_ci(out[f'auc_distressed_vs_{other}'])}")
+        for g_ in ("DISTRESSED", "CALM", "ANGRY"):
+            idx = np.array(ix(g_), int)
+            out[f"dist17_{g_}"] = share(idx, dis >= 1.7 - 1e-9)
+            out[f"anger_{g_}"] = share(idx, np.array([r[ver]["upset"] for r in H]) >= hot - 1e-9)
+            p(f"   {g_:10s} 'distressed' at or over 1.7: {fmt_share(out[f'dist17_{g_}'])}   frozen anger line alone (upset at or over {hot:.1f}): {fmt_share(out[f'anger_{g_}'])}")
+        p("d. Fear-led (fear share >= sad share) and sad-led DISTRESSED clips, caught by k")
+        for name, idx in (("fear-led", fear_led), ("sad-led", sad_led)):
+            out[f"hand_{name}"], out[f"watch_{name}"] = share(idx, k >= line - 1e-9), share(idx, k >= watch - 1e-9)
+            p(f"   {name:8s} {len(idx):3d} clips ({len({H[i]['actor'] for i in idx})} actors)  at or over {line:.2f}: {fmt_share(out[f'hand_{name}'])}   at or over {watch:.2f}: {fmt_share(out[f'watch_{name}'])}")
+        # AUC of every single answer
+        p("AUC by single answer (higher answer = more DISTRESSED), point [95% interval over actors]:")
+        p(f"   {'':30s} {'DISTRESSED vs CALM':>28s} {'DISTRESSED vs ANGRY':>28s}")
         out["auc"] = {}
-        scorers = {k: np.array([f(r[ver]) for r in H]) for k, f in answers.items()}
-        scorers["loudness (RMS dBFS)"] = loud
+        loud = np.array([rms_dbfs(ROOT / "data" / "cremad" / ("tel" if ver == "tel" else "wav") / f"{r['clip']}.wav") for r in H])
+        scorers = {n: np.array([f(r[ver]) for r in H]) for n, f in answers.items()}
+        scorers["loudness alone (RMS dBFS)"] = loud
         for name, vals in scorers.items():
             cells = []
             for other in ("CALM", "ANGRY"):
-                idx = sub("DISTRESSED", other)
-                y = (grp[idx] == "DISTRESSED").astype(int)
-                t = boot_stat([H[i] for i in idx], lambda i, v=vals[idx], y=y: cda.fast_auc(v[i], y[i]))
+                t = auc_vs(vals, other)
                 out["auc"][f"{name}|{other}"] = t
                 cells.append(fmt_ci(t))
-            p(f"  {name:20s} {cells[0]:>30s} {cells[1]:>30s}")
-        # check 4: P(frightened) against listeners' fear share in five bins
+            p(f"   {name:30s} {cells[0]:>28s} {cells[1]:>28s}")
+        p(f"   (5. loudness baseline: the last row. A loudness AUC below 0.5 means DISTRESSED clips are quieter than the comparison group.)")
+        # step 6 check 4: P(frightened) against the listeners' fear share, five bins, all held-out clips
         pf = np.array([r[ver]["frightened"] for r in H])
-        fear = np.array([r["shares"]["fear"] for r in H])
         edges = [0, .2, .4, .6, .8, 1.0 + 1e-9]
         bins = []
-        p("P(frightened) against the share of listeners who chose fear (voice only), five bins:")
-        p(f"  {'fear share':>12s} {'clips':>6s} {'mean listener fear':>19s} {'mean P(frightened)':>19s}")
+        p("4. P(frightened) against the share of listeners who chose fear (voice only), five bins, all held-out clips:")
+        p(f"   {'fear share':>10s} {'clips':>6s} {'mean listener fear':>19s} {'mean P(frightened)':>19s}")
         for lo, hi in zip(edges[:-1], edges[1:]):
-            m = (fear >= lo) & (fear < hi)
-            row = {"bin": f"{lo:.1f}-{min(hi, 1):.1f}", "n": int(m.sum()), "listener_fear": float(fear[m].mean()) if m.any() else None,
+            m = (fearshare >= lo) & (fearshare < hi)
+            row = {"bin": f"{lo:.1f}-{min(hi, 1):.1f}", "n": int(m.sum()), "listener_fear": float(fearshare[m].mean()) if m.any() else None,
                    "p_frightened": float(pf[m].mean()) if m.any() else None}
             bins.append(row)
-            p(f"  {row['bin']:>12s} {row['n']:6d} {cda.fmt(row['listener_fear'] if m.any() else None):>19s} {cda.fmt(row['p_frightened'] if m.any() else None):>19s}")
-        rho = float(spearmanr(pf, fear)[0]) if len(set(fear)) > 1 and len(set(pf)) > 1 else None
+            p(f"   {row['bin']:>10s} {row['n']:6d} {cda.fmt(row['listener_fear']):>19s} {cda.fmt(row['p_frightened']):>19s}")
+        rho = float(spearmanr(pf, fearshare)[0]) if len(set(fearshare)) > 1 and len(set(pf)) > 1 else None
         out["frightened_bins"], out["spearman_frightened_fear"] = bins, rho
-        p(f"  Spearman (all {len(H)} held-out clips): {cda.fmt(rho)}")
+        p(f"   Spearman rank correlation, all {len(H)} clips: {cda.fmt(rho)}")
         R[ver] = out
 
-    # the three tests that count against the route
-    a = R["tel"]["auc_heat_vs_CALM"][0]
-    c = R["tel"]["fire_DISTRESSED"][0]
-    f = fit(v1_path, v2_path, dev_path, quiet=True)
-    t1, t2, t3 = a >= 0.80, c >= 0.5, bool(f["line_exists_catching_half"])
-    p("\n=== COUNTS AGAINST THE ROUTE (PASS = does not count against it) ===")
-    p(f"1. held-out AUC DISTRESSED vs CALM, telephone, at least 0.80: {a:.3f} -> {'PASS' if t1 else 'FAIL'}")
-    p(f"2. at the frozen line {line:.2f}, at least half of held-out DISTRESSED caught (telephone): {c:.3f} -> {'PASS' if t2 else 'FAIL'}")
-    p(f"3. a line exists meeting both false-alarm limits on development data while catching half of development DISTRESSED: "
-      f"{'yes' if t3 else 'no'} -> {'PASS' if t3 else 'FAIL'}")
-    p("Verdict: " + ("none of the three counts against the route." if t1 and t2 and t3 else "the route is NOT READY (experimental in the app, or dropped)."))
-    p("Transcript comparison: stated, not scored. Every actor says the same 12 sentences, so a transcript cannot separate these clips by construction.")
-    R["dev_line_search"] = {k: f[k] for k in ("lowest_line", "dev_distressed_caught_at_line", "line_exists_catching_half")}
-    R["tests"] = {"auc_ok": t1, "caught_half": t2, "line_exists": t3}
+        p("\n   COUNTS AGAINST THE ROUTE (PASS = does not count against it), " + ("telephone version" if ver == "tel" else "16 kHz version"))
+        tests = [
+            (f"AUC of k, DISTRESSED vs CALM, at least 0.80: {out['auc_k_vs_CALM'][0]:.3f}", out["auc_k_vs_CALM"][0] >= 0.80),
+            (f"at least half of DISTRESSED at or over {watch:.2f}: {out['watch_DISTRESSED'][0]:.3f}", out["watch_DISTRESSED"][0] >= 0.5),
+            (f"at most 20% of ANGRY at or over {line:.2f}: {out['hand_ANGRY'][0]:.3f}", out["hand_ANGRY"][0] <= 0.20),
+        ]
+        for n_, (txt, ok) in enumerate(tests, 1):
+            p(f"   {n_}. {txt} -> {'PASS' if ok else 'FAIL'}")
+        out["tests"] = [bool(ok) for _, ok in tests]
+        p("   Verdict: " + ("none of the three counts against the route." if all(out["tests"]) else "the route is NOT READY (experimental in the app, or dropped)."))
+    p("\nTranscript comparison: stated, not scored. Every actor says the same 12 sentences, so a transcript cannot separate these clips by construction.")
+    p("A single acted clip cannot test the 'two turns running' path; its false-alarm side is measured on real calls only (part: calls).")
     REPORT["heldout"] = R
     save("heldout")
+
+
+# ---------------------------------------------------------------- real development calls
+def calls(v2_path=PRIV / "caller_dev_v2.json"):
+    """Hand-offs on the 81 development calls: anger rule alone (stored V1 answers, as caller_fit.build() runs it), the distress
+    route alone (V2 answers, two levels, gated by sys_lo), and either. HOT / CLEAN / GREY as in caller_fit.build()."""
+    import caller_fit as cf
+    P = json.loads((ROOT / "caller_rule.json").read_text())
+    _, by_call, call_ids, kind, _, hume_of, _, _ = cf.build()
+    v2 = json.loads(Path(v2_path).read_text())
+    res = {c: {"anger": None, "distress": None} for c in call_ids}
+    n_missing = 0
+    for c in call_ids:
+        _, summ = cr.run_call(by_call[c], P, hume_of)
+        res[c]["anger"] = summ["handed_turn"] if summ["handed"] else None
+        run, hit = 0, None
+        for t in by_call[c]:
+            h = v2.get(t["clip"])
+            if h is None:
+                n_missing += 1
+                continue                                   # unscored turn: the run is unchanged
+            if h["to_system"] < P["sys_lo"]:
+                run = 0                                    # gated out: the run is reset
+                continue
+            k = kind_heat(h)
+            run = run + 1 if k >= P["distress_watch"] else 0
+            if k >= P["distress_line"] or run >= 2:
+                hit = t["turn"]
+                break
+        res[c]["distress"] = hit
+    p(f"CALLS: the {len(call_ids)} real development calls; anger rule on stored V1 answers (hot {P['hot']}, warm {P['warm']}, strikes {P['strikes']}); "
+      f"distress route on V2 answers (lines {P['distress_line']} and {P['distress_watch']}, gate {P['sys_lo']}); {n_missing} turns without a V2 answer left the state unchanged")
+    p(f"{'kind':6s} {'calls':>5s} {'anger alone':>12s} {'distress alone':>15s} {'either':>7s} {'both':>5s}")
+    table = {}
+    for kd in ("HOT", "CLEAN", "GREY"):
+        cs = [c for c in call_ids if kind[c] == kd]
+        a = sum(res[c]["anger"] is not None for c in cs)
+        d = sum(res[c]["distress"] is not None for c in cs)
+        e = sum(res[c]["anger"] is not None or res[c]["distress"] is not None for c in cs)
+        b = sum(res[c]["anger"] is not None and res[c]["distress"] is not None for c in cs)
+        table[kd] = {"calls": len(cs), "anger": a, "distress": d, "either": e, "both": b}
+        p(f"{kd:6s} {len(cs):5d} {a:12d} {d:15d} {e:7d} {b:5d}")
+    extra = [c for c in call_ids if res[c]["distress"] is not None and res[c]["anger"] is None]
+    p("calls handed off by the distress route only: " + (", ".join(f"{c} ({kind[c]}, turn {res[c]['distress']})" for c in extra) or "none"))
+    REPORT["calls"] = {"table": table, "distress_only": extra, "per_call": res}
+    save("calls")
 
 
 # ---------------------------------------------------------------- selftest
@@ -327,7 +420,7 @@ def selftest():
         (scratch / f"distress_{split}.json").write_text(json.dumps(res))
     for part, fn in (("interfere", lambda: interfere(scratch / "caller_dev.json", scratch / "caller_dev_v2.json")),
                      ("fit", lambda: fit(scratch / "caller_dev.json", scratch / "caller_dev_v2.json", scratch / "distress_dev.json")),
-                     ("heldout", lambda: heldout(1.5, scratch / "distress_heldout.json", scratch / "distress_dev.json",
+                     ("heldout", lambda: heldout(None, scratch / "distress_heldout.json", scratch / "distress_dev.json",
                                                  scratch / "caller_dev.json", scratch / "caller_dev_v2.json"))):
         OUT = io.StringIO()
         REPORT.clear()
@@ -341,9 +434,9 @@ def main():
     a = sys.argv[1:]
     if a == ["--selftest"]:
         return selftest()
-    if len(a) != 1 or a[0] not in ("interfere", "fit", "heldout"):
+    if len(a) != 1 or a[0] not in ("interfere", "fit", "heldout", "calls"):
         sys.exit(__doc__)
-    {"interfere": interfere, "fit": fit, "heldout": heldout}[a[0]]()
+    {"interfere": interfere, "fit": fit, "heldout": heldout, "calls": calls}[a[0]]()
 
 
 if __name__ == "__main__":
