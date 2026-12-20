@@ -157,6 +157,33 @@ def main():
     rep["flags"] = dict(collections.Counter(f for d in D for f in d["flags"]))
     print("   decisions", rep["decisions"], "| fixes", rep["fixes"], "| flags", rep["flags"])
 
+    # Added after the plan (20 December): a slow, halting attempt is also a long clip, so clip
+    # length alone separates good from weak attempts. Compare the systems inside length bands.
+    print("\nextra. Clip length")
+    dur = np.array([r["dur"] for r in R])
+    nw = np.array([r["n_words"] for r in R], float)
+
+    def banded(s, i):
+        tot = w = 0.0
+        for lo_, hi_ in ((0, 3), (3, 4), (4, 5), (5, 7), (7, 99)):
+            m = (dur[i] >= lo_) & (dur[i] < hi_)
+            yy = y[i][m]
+            pairs = yy.sum() * (len(yy) - yy.sum())
+            if pairs:
+                tot += auc(s[i][m], yy) * pairs
+                w += pairs
+        return tot / w if w else np.nan
+    allc = np.arange(len(y))
+    rep["length"] = {"auc_clip_length": auc(-dur, y), "auc_word_count": auc(-nw, y), "within_band": {}}
+    print(f"   AUC from clip length alone {auc(-dur, y):.3f}; from word count alone {auc(-nw, y):.3f}")
+    for label, s_ in (("hume", pe), ("azure", az)):
+        lo, hi = boot(lambda i: banded(s_, i), spk, rng)
+        rep["length"]["within_band"][label] = [banded(s_, allc), float(lo), float(hi)]
+        print(f"   AUC inside five length bands, {label}: {fmt(banded(s_, allc), lo, hi)}")
+    lo, hi = boot(lambda i: banded(pe, i) - banded(az, i), spk, rng)
+    rep["length"]["within_band"]["hume minus azure"] = [banded(pe, allc) - banded(az, allc), float(lo), float(hi)]
+    print(f"   hume minus azure inside bands: {fmt(banded(pe, allc) - banded(az, allc), lo, hi)}")
+
     # speed and cost
     lat = np.array([r["h_latency"] for r in R]) * 1000
     tok = np.array([r["h_tokens"] for r in R])
