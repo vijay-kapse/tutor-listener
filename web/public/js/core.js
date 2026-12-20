@@ -10,6 +10,16 @@ export const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matc
 
 // ---------------------------------------------------------------- numbers (all from data)
 export const pct = (x) => `${Math.round(x * 100)}%`;
+// A share of listeners, never printed as 0% or 100%: the model gives an estimate, not a head count.
+export const share = (x) => (x > 0.95 ? "more than 95%" : x < 0.05 ? "less than 5%" : pct(x));
+// What the phone system said, as logged: drop the space before punctuation and the doubled stop after "p.m.",
+// and set all-capital place names in ordinary case (words of three or more letters, no digits).
+export function cleanPrompt(s) {
+  return String(s || "").replace(/\s+([.,?!;:])/g, "$1").replace(/\.\.(\s|$)/g, ".$1")
+    .replace(/\b([A-Z][A-Z']{2,})\b/g, (w) => w[0] + w.slice(1).toLowerCase()).replace(/\s{2,}/g, " ").trim();
+}
+// Usual reading of Cohen's kappa.
+export const kappaWord = (k) => (k < 0 ? "worse than chance" : k < 0.2 ? "slight agreement" : k < 0.4 ? "fair agreement" : k < 0.6 ? "moderate agreement" : k < 0.8 ? "substantial agreement" : "almost perfect agreement");
 export const ofn = (k, n) => `<span class="num">${k}</span> of <span class="num">${n}</span>`;
 export const secs = (x) => `${x < 10 ? x.toFixed(1) : Math.round(x)} s`;
 export const usd = (x, d = 2) => `$${x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -167,7 +177,7 @@ export function fearMeter(value, { compact = false } = {}) {
   const off = value === null || value === undefined;
   const v = off ? 0 : value, col = v >= R.distress_line ? "var(--prio)" : v >= R.distress_watch ? "var(--watch)" : "var(--keep)";
   return `<div class="meter${compact ? " compact" : ""}${off ? " off" : ""}" role="meter" aria-label="Frightened or tearful" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${off ? 0 : v.toFixed(2)}">
-    <div class="lab"><b>Frightened or tearful</b><span class="num">${off ? "Not asked on this turn" : `${pct(v)} of listeners`}</span></div>
+    <div class="lab"><b>Frightened or tearful</b><span class="num">${off ? "Not asked on this turn" : `${share(v)} of listeners`}</span></div>
     <div class="trk">
       <span class="fill" style="background:${col};opacity:.22" data-w="${off ? 0 : at(v)}"></span>
       <span class="mk" style="left:${at(R.distress_watch)}%"></span><span class="mkl" style="left:${at(R.distress_watch)}%">Watch</span>

@@ -22,6 +22,11 @@ import caller_rule as cr  # noqa: E402
 
 ROOT = caller.ROOT
 AUDIO = ROOT / "web" / "public" / "audio"
+# CREMA-D's twelve sentences, by the code in the clip name (from the dataset's documentation).
+SENTENCES = {"IEO": "It's eleven o'clock", "TIE": "That is exactly what happened", "IOM": "I'm on my way to the meeting",
+             "IWW": "I wonder what this is about", "TAI": "The airplane is almost full", "MTI": "Maybe tomorrow it will be cold",
+             "IWL": "I would like a new alarm clock", "ITH": "I think I have a doctor's appointment", "DFA": "Don't forget a jacket",
+             "ITS": "I think I've seen this before", "TSI": "The surface is slick", "WSI": "We'll stop in a couple of minutes"}
 LABELS = {"DISTRESSED": "Acted recording (CREMA-D), sounds distressed", "CALM": "Acted recording (CREMA-D), calm",
           "ANGRY": "Acted recording (CREMA-D), angry"}
 
@@ -46,7 +51,7 @@ def main():
         shutil.copyfile(src, dst)
         o = cr.decide2(h, 0, cr.new_state2(), P, turn=0)
         out.append({"kind": "acted_" + c["group"].lower(), "acted": True, "label": LABELS[c["group"]], "clip": c["clip"], "audio": f"/audio/cremad_{c['clip']}.wav",
-                    "dur": round(c["dur"], 2), "prompt": "", "transcript": None, "h": h, "n_reprompts": 0, "prev_irritated": False,
+                    "dur": round(c["dur"], 2), "prompt": "", "transcript": None, "sentence": SENTENCES.get(c["clip"].split("_")[1]), "h": h, "n_reprompts": 0, "prev_irritated": False,
                     "decision": {k: o[k] for k in ("action", "why", "heat", "agent_note", "route", "priority", "kind_heat")},
                     "tokens": h["tokens"], "latency_ms": round(h["latency"] * 1000)})
         print(c["group"], c["clip"], "k", round(max(h["frightened"], h["tearful"]), 2), "->", o["action"], o["route"], "|", o["why"])

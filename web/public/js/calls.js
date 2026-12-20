@@ -1,12 +1,12 @@
 // Calls (Decision queue): headline figures, the ranked list, and the call replay.
-import { $, $$, esc, S, IC, secs, int, times, playBtn, wave, upsetMeter, animate, play, stop, player, chip, kindOf, shortWhy, reduced, refreshAudioUI } from "./core.js";
+import { $, $$, esc, S, IC, cleanPrompt, secs, int, times, playBtn, wave, upsetMeter, animate, play, stop, player, chip, kindOf, shortWhy, reduced, refreshAudioUI } from "./core.js";
 import { header } from "./shell.js";
 
 const L = { filter: "all" };
 const FILTERS = [
   ["all", "All", () => true],
   ["handed", "Handed off", (c) => c.rule_turn !== null],
-  ["calm", "Counter would transfer, caller sounded calm", (c) => c.counter_turn !== null && c.rule_turn === null],
+  ["calm", "Re-ask rule transfers, caller calm", (c) => c.counter_turn !== null && c.rule_turn === null],
   ["both", "Both", (c) => c.rule_turn !== null && c.counter_turn !== null],
   ["neither", "Neither", (c) => c.rule_turn === null && c.counter_turn === null],
 ];
@@ -18,9 +18,9 @@ const calmAt = (t) => t && (t.action === "keep" || t.action === "ignore" || kind
 
 function counterLine(c) {
   const i = idx(c, c.counter_turn);
-  if (i < 0) return "Counter rule: never";
+  if (i < 0) return "Re-ask rule: never";
   const t = c.turns[i];
-  return `Counter rule: turn ${i + 1}${calmAt(t) ? ", caller still sounded calm" : t.action === "watch" ? ", caller starting to sound irritated" : ""}`;
+  return `Re-ask rule: turn ${i + 1}${calmAt(t) ? ", caller still sounded calm" : t.action === "watch" ? ", caller starting to sound irritated" : ""}`;
 }
 function ctrCell(c) {
   const i = idx(c, c.counter_turn), r = idx(c, c.rule_turn);
@@ -44,15 +44,16 @@ function figures() {
   const sm = S.D.summary;
   if (!sm || sm.status !== "ready") return `<div class="figs"><div class="fig"><p class="faint">Headline figures appear once the held-out analysis has run.</p></div></div>`;
   const v = sm.rules.voice, k = sm.rules.counter;
-  const cmp = (a, b, n, ca = "var(--ink)") => `<span style="display:grid;gap:6px;flex:1">
-      <span style="display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center"><span>Voice rule</span><span class="tbar"><span class="t"><i data-w="${(a / n * 100).toFixed(1)}" style="background:var(--ink)"></i></span></span><b class="num" style="color:var(--ink);font-weight:560;text-align:right">${a}</b></span>
-      <span style="display:grid;grid-template-columns:96px 1fr 28px;gap:8px;align-items:center"><span>Counter rule</span><span class="tbar"><span class="t"><i data-w="${(b / n * 100).toFixed(1)}"></i></span></span><b class="num" style="color:var(--ink-2);font-weight:560;text-align:right">${b}</b></span></span>`;
+  const cmp = (a, b, n) => `<span style="display:grid;gap:6px;flex:1">
+      <span class="cmprow"><span>Voice rule</span><span class="tbar"><span class="t"><i data-w="${(a / n * 100).toFixed(1)}" style="background:var(--ink)"></i></span></span><b class="num">${a}</b></span>
+      <span class="cmprow"><span>Re-ask rule</span><span class="tbar"><span class="t"><i data-w="${(b / n * 100).toFixed(1)}"></i></span></span><b class="num" style="color:var(--ink-2)">${b}</b></span></span>`;
+  const near = Math.abs(v.upset_handed - k.upset_handed) <= 2;
   return `<div class="figs">
-    <div class="fig"><div class="big num">${v.upset_handed}<small>of ${sm.upset_calls}</small></div><p>upset callers reached a person</p><div class="vs">${cmp(v.upset_handed, k.upset_handed, sm.upset_calls, "var(--keep)")}</div></div>
-    <div class="fig"><div class="big num">${v.calm_handed}<small>of ${sm.calm_calls}</small></div><p>calm callers transferred when they did not need to be</p><div class="vs">${cmp(v.calm_handed, k.calm_handed, sm.calm_calls, "var(--hand)")}</div></div>
-    <div class="fig"><div class="big num">${sm.top10.voice}<small>of 10</small></div><p>of the ten calls ranked first for review were upset callers</p><div class="vs">${cmp(sm.top10.voice, sm.top10.counter, 10, "var(--keep)")}</div></div>
+    <div class="fig lead"><div class="big num">${v.calm_handed}<small>of ${sm.calm_calls}</small></div><p>calm callers were transferred when they did not need to be. The re-ask rule transferred <span class="num">${k.calm_handed}</span>.</p><div class="vs">${cmp(v.calm_handed, k.calm_handed, sm.calm_calls)}</div></div>
+    <div class="fig"><div class="big num">${v.upset_handed}<small>of ${sm.upset_calls}</small></div><p>upset callers reached a person${near ? ", about the same as the re-ask rule" : ""}</p><div class="vs">${cmp(v.upset_handed, k.upset_handed, sm.upset_calls)}</div></div>
+    <div class="fig"><div class="big num">${sm.top10.voice}<small>of 10</small></div><p>of the ten calls ranked first for review were upset callers</p><div class="vs">${cmp(sm.top10.voice, sm.top10.counter, 10)}</div></div>
   </div>
-  <p class="figs-note">All ${sm.calls} held-out calls, which the rule had never seen when its lines were set. Upset and calm are as tagged by the listeners who annotated the original recordings. The counter rule transfers once the system has re-asked ${times(S.D.rule.counter_N)}; for review it ranks calls by how often the system re-asked.</p>`;
+  <p class="figs-note">All <span class="num">${sm.calls}</span> held-out calls, which the rule had never seen when its lines were set. Upset and calm are as tagged by the listeners who annotated the original recordings. For review, the re-ask rule ranks calls by how often the system re-asked.</p>`;
 }
 function rows(list) {
   if (!list.length) return `<div class="empty"><b>No calls match this filter</b><p>Try another filter, or show all calls.</p><p style="margin-top:12px"><button class="btn quiet sm" data-filter="all">Show all calls</button></p></div>`;
@@ -69,13 +70,14 @@ export function callsView(view, arg) {
   const Q = S.D.queue, ranked = Q.calls.map((c, i) => ({ c, rank: i + 1 }));
   const f = FILTERS.find((x) => x[0] === L.filter) || FILTERS[0];
   const list = ranked.filter((x) => f[2](x.c));
-  const top = Q.calls[0];
+  const top = Q.calls.find((c) => c.id === Q.featured_call) || Q.calls[0];
   view.innerHTML = `${header({ crumb: "Decision queue", title: "Calls", purpose: "Every held-out call, ranked by how upset the caller sounded at their two worst moments. The calls that need a person rise to the top.",
-      action: top ? `<a class="btn" href="#calls/${encodeURIComponent(top.id)}">Replay the top call</a>` : "" })}
+      action: top ? `<a class="btn" href="#calls/${encodeURIComponent(top.id)}">Watch a whole call</a>` : "" })}
+    <p class="defn">The comparison throughout is the <b>re-ask rule</b>: it transfers after the system has re-asked <span class="num">${S.D.rule.counter_N}</span> times, the way most phone systems decide today.</p>
     ${figures()}
     <div class="toolbar"><div class="pills" role="group" aria-label="Filter calls">${FILTERS.map(([k, l, fn]) => `<button class="pill" data-filter="${k}" aria-pressed="${k === L.filter}">${esc(l)} <span class="n num">${ranked.filter((x) => fn(x.c)).length}</span></button>`).join("")}</div>
       <div class="legend"><span><i class="cell-keep"></i>Keep</span><span><i class="cell-watch"></i>Watch</span><span><i class="cell-handoff"></i>Hand off</span><span><i class="cell-ignore"></i>Set aside</span><span><i class="cell-short"></i>Too short</span><span><i class="cell-after"></i>After hand-off</span></div></div>
-    <div class="table" role="list"><div class="thead"><span>Rank</span><span>Caller turns</span><span>What the voice rule did</span><span class="c-ctr">Counter rule</span><span style="text-align:right">Length</span><span></span></div>
+    <div class="table" role="list"><div class="thead"><span>Rank</span><span>Caller turns</span><span>What the voice rule did</span><span class="c-ctr">Re-ask rule</span><span style="text-align:right">Length</span><span></span></div>
       <div id="rows">${rows(list)}</div></div>`;
   animate(view);
   view.onclick = (e) => {
@@ -92,7 +94,7 @@ function verdictStrip(c) {
   const cell = (k, col, dash, v, s) => `<div><div class="k"><i style="background:${col};${dash}"></i>${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   return `<div class="verdicts">
     ${cell("The voice: this rule", "var(--hand)", "", ri >= 0 ? `Hands off at turn ${ri + 1}` : "Keeps the caller with the AI", ri >= 0 ? esc(shortWhy(c.rule_why || "")) : "The caller never sounded upset enough")}
-    ${cell("The log: counter rule", "var(--ink-2)", "", ci >= 0 ? `Transfers at turn ${ci + 1}` : "Never transfers", ci >= 0 ? `The system had re-asked ${times(S.D.rule.counter_N)}${calmAt(c.turns[ci]) ? "; the caller still sounded calm" : ""}` : "The system never re-asked enough")}
+    ${cell("The log: re-ask rule", "var(--ink-2)", "", ci >= 0 ? `Transfers at turn ${ci + 1}` : "Never transfers", ci >= 0 ? `The system had re-asked ${times(S.D.rule.counter_N)}${calmAt(c.turns[ci]) ? "; the caller still sounded calm" : ""}` : "The system never re-asked enough")}
     ${c.text !== undefined || c.text_turn !== undefined ? cell("The transcript: a language model", "var(--faint)", "", ti >= 0 ? `Transfers at turn ${ti + 1}` : "Never transfers", ti >= 0 ? "The words read as upset at this point" : "The words never read as upset enough") : ""}
   </div>`;
 }
@@ -132,11 +134,15 @@ function timeline(c, w) {
     s += `</g>`;
   });
   const nar = W < 560;
-  const marks = [[ri, "#BE123C", "", nar ? "Voice" : "Voice rule hands off"], [ci, "#475569", "5 3", nar ? "Counter" : "Counter rule transfers"], [ti, "#94A3B8", "2 3", nar ? "Transcript" : "Transcript rule transfers"]].filter((m) => m[0] >= 0);
+  const marks = [[ri, "#BE123C", "", nar ? "Voice" : "Voice rule hands off"], [ci, "#475569", "5 3", nar ? "Re-ask" : "Re-ask rule transfers"], [ti, "#94A3B8", "2 3", nar ? "Transcript" : "Transcript rule transfers"]].filter((m) => m[0] >= 0);
   const rows = [];
   marks.forEach((m) => { const px = x(m[0]); let r = 0; while ((rows[r] || []).some((q) => Math.abs(q - px) < (nar ? 80 : 170))) r++; (rows[r] = rows[r] || []).push(px); m.push(r); });
-  for (const [i, col, dash, label, row] of marks.slice().reverse()) {
-    const px = x(i), anchor = px > W - 90 ? "end" : px < 90 ? "start" : "middle";
+  const same = {};
+  for (const m of marks) same[m[0]] = (same[m[0]] || 0) + 1;
+  const seen = {};
+  for (const m of marks) { const k = same[m[0]]; const j = (seen[m[0]] = (seen[m[0]] || 0) + 1) - 1; m.push(k > 1 ? (j - (k - 1) / 2) * 5 : 0); }
+  for (const [i, col, dash, label, row, off] of marks.slice().reverse()) {
+    const px = x(i) + off, anchor = px > W - 90 ? "end" : px < 90 ? "start" : "middle";
     s += `<line x1="${px}" x2="${px}" y1="${y0}" y2="${yLab + 4 + row * 16}" stroke="${col}" stroke-width="2" stroke-dasharray="${dash}"/>
       <text x="${anchor === "start" ? px - 2 : anchor === "end" ? px + 2 : px}" y="${yLab + 16 + row * 16}" text-anchor="${anchor}" style="fill:${col};font-weight:600">${label}</text>`;
   }
@@ -153,14 +159,14 @@ function convo(c) {
     const k = kindOf(t), after = ri >= 0 && i > ri;
     h += `<div class="ex${after ? " after" : ""}${i === R.cur ? " cur" : ""}" id="turn-${i}" data-turn="${i}">
       <span class="n num">${i + 1}</span>
-      <div class="sys"><span>System</span>${t.prompt ? esc(t.prompt) : `<i class="faint">Nothing recorded</i>`}</div>
+      <div class="sys"><span>System</span>${t.prompt ? esc(cleanPrompt(t.prompt)) : `<i class="faint">Nothing recorded</i>`}</div>
       <div class="bub"><div class="top">${au ? (t.audio ? playBtn(t.audio, `turn ${i + 1}`, "sm") + wave(t.audio, { size: "sm" }) : `<span class="noaudio" style="flex:1">No audio for this turn</span>`) : `<span class="noaudio" style="flex:1">Caller · ${secs(t.dur)}</span>`}${chip(t)}</div>
         <p class="said${t.transcript ? "" : " none"}">${t.transcript ? esc(t.transcript) : "No transcript"}</p>
         <div class="meta">${k === "short" ? `<span class="w">Under one second, not scored</span><span></span>` : `<span class="w num">${t.heat === null ? "Not scored" : t.action === "ignore" ? "Not talking to the system" : t.heat >= S.D.rule.hot ? "Sounds upset" : t.heat >= S.D.rule.warm ? "Sounds irritated" : "Sounds calm"}</span>${t.heat !== null ? upsetMeter(t.heat, { compact: true }) : "<span></span>"}`}</div>
         ${t.agent_note ? `<div class="note">${IC.whisper}<span>${esc(t.agent_note)}</span></div>` : ""}</div></div>`;
     const div = (cls, txt) => `<div class="divider ${cls}"><span></span><div class="ln">${txt}</div></div>`;
     if (i === ti) h += div("text", "A transcript-reading rule would transfer here");
-    if (i === ci) h += div("counter", `Counter rule transfers here: re-asked ${times(S.D.rule.counter_N)}${calmAt(t) ? ", caller still sounded calm" : ""}`);
+    if (i === ci) h += div("counter", `Re-ask rule transfers here: re-asked ${times(S.D.rule.counter_N)}${calmAt(t) ? ", caller still sounded calm" : ""}`);
     if (i === ri) h += div("rule", `Handed to a person here: ${esc(shortWhy(c.rule_why || ""))}${i < c.turns.length - 1 ? ". The rest is shown for reference" : ""}`);
   });
   return h;
@@ -173,8 +179,8 @@ function replayView(view, id) {
   const prev = Q.calls[pos - 1], next = Q.calls[pos + 1];
   const title = ri >= 0 ? `Handed to a person at turn ${ri + 1}` : "Kept with the AI agent";
   view.innerHTML = `${header({ crumb: `<a href="#calls">Calls</a><span>/</span><span>Ranked ${pos + 1} of ${Q.calls.length}</span>`, title,
-      purpose: `${c.turns.length} caller ${c.turns.length === 1 ? "turn" : "turns"}${au ? `, ${mmss(callSecs(c))} of caller speech` : ""}. The call ${esc(c.outcome)}.`,
-      action: `${prev ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(prev.id)}" aria-label="Previous call">${IC.back}</a>` : ""}${next ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(next.id)}" aria-label="Next call">${IC.next}</a>` : ""}` })}
+      purpose: `${c.turns.length} caller ${c.turns.length === 1 ? "turn" : "turns"}${au ? `, ${mmss(callSecs(c))} of caller speech` : ""}.${c.outcome ? ` Outcome: ${esc(String(c.outcome).toLowerCase().replace(/^found out/, "the caller found out"))}.` : ""}`,
+      action: `${prev ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(prev.id)}" aria-label="Previous call in the queue">${IC.back} Previous call</a>` : ""}${next ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(next.id)}" aria-label="Next call in the queue">Next call ${IC.next}</a>` : ""}` })}
     <div class="replaybar" id="rbar"><div style="display:flex;align-items:center;gap:16px">
         <button class="btn" data-act="playcall" ${au ? "" : "disabled"}>${R.playing ? "Pause" : "Play call"}</button>
         ${au ? `<span id="rstrip" class="rstrip" style="width:${Math.min(280, c.turns.length * 12)}px">${strip(c, R.cur)}</span>` : ""}<span class="pos num" id="rpos">${au ? `Turn <b>${R.cur + 1}</b> of ${c.turns.length}` : "Audio is not included for this call. The text and the decisions are complete."}</span></div>

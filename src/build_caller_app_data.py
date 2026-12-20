@@ -271,7 +271,42 @@ def pick_pairs(by_call, hume_of, scribe, text, P, manifest, k=3, max_words=3, te
     return [{"phrase": ph, "gap": round(gap, 2), "keep": side(q), "handoff": side(h)} for gap, ph, q, h in best[:k]]
 
 
-def summary_block(split, ag):
+def call_kind(turns):
+    """HOT / GREY / CLEAN from the listeners' tags (same classes as the held-out analysis). Used for aggregates only."""
+    tags = {t["emotion"] for t in turns}
+    return "HOT" if tags & {"angry", "veryAngry"} else "GREY" if "slightlyAngry" in tags else "CLEAN"
+
+
+def needless_ci(calls, by_call, B=2000, seed=SEED):
+    """Bootstrap over held-out calls (B resamples of calls): the difference in the share of CLEAN calls handed off,
+    re-ask rule minus voice rule; 2.5th and 97.5th percentiles. Feeds the app's savings range."""
+    rows = [(call_kind(by_call[c["id"]]) == "CLEAN", c["counter_turn"] is not None, c["rule_turn"] is not None) for c in calls]
+    clean = np.array([r[0] for r in rows]); ctr = np.array([r[1] for r in rows]); voice = np.array([r[2] for r in rows])
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(B):
+        i = rng.integers(0, len(rows), len(rows))
+        m = clean[i]
+        if m.sum():
+            diffs.append((ctr[i][m].mean() - voice[i][m].mean()))
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    point = ctr[clean].mean() - voice[clean].mean()
+    return {"point": float(point), "lo": float(lo), "hi": float(hi), "resamples": B,
+            "check": {"clean": int(clean.sum()), "counter": int(ctr[clean].sum()), "voice": int(voice[clean].sum())}}
+
+
+def featured_call(calls):
+    """The call the replay opens by default, chosen by rule: the voice rule hands off, the re-ask rule transfers later
+    or never, the transcript rule has not transferred by that turn, audio is served; highest review rank among those."""
+    for c in calls:
+        r, k, t = c["rule_turn"], c["counter_turn"], c["text_turn"]
+        if r is None or (k is not None and k <= r) or (t is not None and t <= r) or not any(x["audio"] for x in c["turns"]):
+            continue
+        return c["id"]
+    return calls[0]["id"] if calls else None
+
+
+def summary_block(split, ag, calls=None, by_call=None):
     """Headline figures for the app, read from the analysis reports (nothing typed by hand)."""
     R = ROOT / "results" / "private"
     f = R / f"caller_{split}_report.json"
@@ -290,6 +325,11 @@ def summary_block(split, ag):
                      "transcript": q["max transcript judge"]["hot_in_10"]},
            "latency_median_s": A["speed_cost"]["latency_median"], "cost_per_1000_turns_usd": A["speed_cost"]["cost_per_1000_turns"],
            "turns_scored": A["speed_cost"]["n"], "calc_calls_per_month": CALC_CALLS_PER_MONTH}
+    if calls is not None:
+        ci = needless_ci(calls, by_call)
+        chk = ci.pop("check")
+        assert (chk["clean"], chk["counter"], chk["voice"]) == (out["calm_calls"], out["rules"]["counter"]["calm_handed"], out["rules"]["voice"]["calm_handed"]), chk
+        out["needless_share_diff"] = ci
     if ag.get("status") == "ready":
         out["agreement"] = {k: ag[k] for k in ("n", "handoff_rule", "handoff_counter")}
     d = R / "distress_report_heldout.json"
@@ -327,11 +367,12 @@ def main():
     summary = {"split": split, "calls": len(calls), "rule": sum(h), "counter": sum(k), "both": sum(a and b for a, b in zip(h, k)),
                "neither": sum(not a and not b for a, b in zip(h, k)), "with_audio": len(chosen)}
     pairs = pick_pairs(by_call, hume_of, scribe, text, P, manifest)
-    (PRIV / "queue.json").write_text(json.dumps({"summary": summary, "calls": calls, "pairs": pairs}, separators=(",", ":")))
+    summary["featured_call"] = featured_call(calls)
+    (PRIV / "queue.json").write_text(json.dumps({"summary": summary, "calls": calls, "pairs": pairs, "featured_call": summary["featured_call"]}, separators=(",", ":")))
     (PRIV / "samples.json").write_text(json.dumps(pick_samples(by_call, hume_of, scribe, P, manifest), indent=1))
     ag = agreement(split, calls, by_call, hume_of, scribe, P, manifest)
     (PRIV / "agreement.json").write_text(json.dumps(ag, indent=1))
-    (PRIV / "summary.json").write_text(json.dumps(summary_block(split, ag), indent=1))
+    (PRIV / "summary.json").write_text(json.dumps(summary_block(split, ag, calls, by_call), indent=1))
     for pr in pairs:
         print(f"pair '{pr['phrase']}': keep {pr['keep']['clip']} {pr['keep']['heat']} / hand off {pr['handoff']['clip']} {pr['handoff']['heat']}"
               f" (transcript judge {pr['keep']['text']} / {pr['handoff']['text']})")
