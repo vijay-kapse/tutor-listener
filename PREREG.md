@@ -159,3 +159,26 @@ What would count against the route: held-out AUC for DISTRESSED against CALM bel
 What the route does when it fires: action "handoff", marked priority, reason "sounds distressed (x of 4, line y)", and the agent is told: "The caller sounds distressed. Stop the task, tell them you are getting a person now, and transfer with priority and a summary of what has been collected." A turn can fire either route; if both fire, the distress wording is shown.
 
 Held-back test clips: none of the 120 LEGO test clips awaiting Vijay's labels is sent anywhere in this step. LEGO test calls are not used in this step at all.
+
+### Change 4, 20 December 2026: the distress route uses "frightened or tearful", not the "distressed" score (made on development data only, before any held-out actor is scored)
+
+What the development data showed (150 CREMA-D development clips, 938 real development turns; nothing held out was scored):
+- Check 1 passed: adding the four questions moved the "upset" score by 0.013 on average and changed 1.2% of the frozen rule's turn decisions, so all ten questions can go in one request.
+- The "distressed" score behaves like the "upset" score. It separates DISTRESSED from CALM clips but not from ANGRY ones (ranking measure about 0.5 on the telephone version). The line step 6 would have picked (1.7) fires on about three quarters of ANGRY clips. As a detector of "something is wrong" it adds nothing to the anger heat; it cannot say which kind.
+- The two specific answers do separate the kinds: P(frightened) and P(tearful) are high on DISTRESSED clips and low on both CALM and ANGRY clips.
+- A single-turn line low enough to catch most DISTRESSED clips (0.5) would wrongly fire somewhere in 5 of the 44 real development calls with no anger tag, which would undo the saving the anger rule makes. Callers on those calls were asking for bus times; any firing there is treated as a false alarm.
+
+So the route is changed, before held-out scoring, to mirror the anger rule's two levels:
+- kind heat k = the larger of P(frightened) and P(tearful), on turns that pass the same "talking to the system" gate as the anger rule.
+- k at least 0.7: hand off now, priority, reason "sounds frightened or tearful now".
+- k at least 0.5: "watch", and the agent is told to slow down, reassure and offer a person; a second scored turn running at 0.5 or more hands off.
+- Frozen in caller_rule.json as distress_line 0.7 and distress_watch 0.5. On the 81 development calls this adds no hand-off to the frozen anger rule's (still 9 of 9 calls with hot anger, 2 of 44 with none, 8 of 28 with slight anger only).
+- The "distressed" score and "urgent" stay in the request and on screen but drive nothing.
+
+Held-out tests (49 held-out actors, telephone version primary), replacing step 6 check 3 and its "counts against" list:
+a. Ranking measure of k for DISTRESSED against CALM and against ANGRY, with intervals from resampling actors.
+b. Share of DISTRESSED clips at or over 0.7 (handed off on that turn) and at or over 0.5 (watched or handed off); the same shares for CALM and ANGRY.
+c. For comparison, the measure step 6 first named (the "distressed" score at 1.7), and how many DISTRESSED clips the frozen anger line alone (upset at least 2.0) would already hand off.
+d. Fear-led and sad-led clips reported separately; development data suggests sad-led clips are caught much less often.
+Counts against the route: (a) for DISTRESSED against CALM below 0.80; fewer than half of DISTRESSED clips at or over 0.5; or more than 20% of ANGRY clips at or over 0.7 (it cannot tell frightened from angry). Checks 4 and 5 of step 6 stand.
+A single acted clip cannot test the "two turns running" path; that path's false-alarm side is measured on real calls only.
