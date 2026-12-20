@@ -1,0 +1,9 @@
+data/
+cache/
+results/private/
+*.key
+.env*
+__pycache__/
+.venv/
+node_modules/
+.DS_Store

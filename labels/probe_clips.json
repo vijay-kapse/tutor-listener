@@ -1,0 +1,3087 @@
+{
+"seed": 762,
+"tercile_cuts": [
+6.4,
+8.6
+],
+"clips": [
+{
+"utt": "096280020",
+"split": "dev",
+"spk": "9628",
+"age": 26,
+"gender": "m",
+"text": "I CAN TAKE THEM OFF IF YOU NEED ME TO",
+"n_words": 10,
+"dur": 10.06,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9628/096280020.WAV",
+"accuracy": [
+5.0,
+5.0,
+5.0,
+6.0,
+7.0
+],
+"accuracy_mean": 5.6,
+"fluency": [
+5.0,
+5.0,
+4.0,
+4.0,
+5.0
+],
+"fluency_mean": 4.6,
+"prosodic": [
+5.0,
+5.0,
+3.0,
+3.0,
+4.0
+],
+"prosodic_mean": 4.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+5.0,
+5.0,
+4.7,
+5.5,
+6.5
+],
+"total_mean": 5.34,
+"third": "bottom"
+},
+{
+"utt": "096000014",
+"split": "dev",
+"spk": "9600",
+"age": 28,
+"gender": "f",
+"text": "I MUST HAVE WALKED INTO IT",
+"n_words": 6,
+"dur": 5.501,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9600/096000014.WAV",
+"accuracy": [
+4.0,
+4.0,
+4.0,
+4.0,
+4.0
+],
+"accuracy_mean": 4.0,
+"fluency": [
+7.0,
+6.0,
+7.0,
+5.0,
+4.0
+],
+"fluency_mean": 5.8,
+"prosodic": [
+6.0,
+6.0,
+6.0,
+4.0,
+4.0
+],
+"prosodic_mean": 5.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+4.5,
+4.4,
+4.5,
+4.1,
+4.0
+],
+"total_mean": 4.3,
+"third": "bottom"
+},
+{
+"utt": "096060016",
+"split": "dev",
+"spk": "9606",
+"age": 21,
+"gender": "f",
+"text": "THIS IS WHEN ALL OF THE GUARDS BUT ONE LEFT",
+"n_words": 10,
+"dur": 8.975,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9606/096060016.WAV",
+"accuracy": [
+6.0,
+3.0,
+3.0,
+6.0,
+3.0
+],
+"accuracy_mean": 4.2,
+"fluency": [
+6.0,
+7.0,
+7.0,
+5.0,
+3.0
+],
+"fluency_mean": 5.6,
+"prosodic": [
+6.0,
+7.0,
+6.0,
+5.0,
+3.0
+],
+"prosodic_mean": 5.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.0,
+3.8,
+3.7,
+5.8,
+3.0
+],
+"total_mean": 4.46,
+"third": "bottom"
+},
+{
+"utt": "096150010",
+"split": "dev",
+"spk": "9615",
+"age": 21,
+"gender": "f",
+"text": "THE WOMAN TURNED HER HEAD TO LOOK OUT THE WINDOW",
+"n_words": 10,
+"dur": 10.987,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9615/096150010.WAV",
+"accuracy": [
+6.0,
+7.0,
+4.0,
+6.0,
+7.0
+],
+"accuracy_mean": 6.0,
+"fluency": [
+6.0,
+7.0,
+3.0,
+4.0,
+4.0
+],
+"fluency_mean": 4.8,
+"prosodic": [
+6.0,
+7.0,
+3.0,
+4.0,
+4.0
+],
+"prosodic_mean": 4.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.0,
+7.0,
+3.8,
+5.6,
+6.4
+],
+"total_mean": 5.76,
+"third": "bottom"
+},
+{
+"utt": "096140010",
+"split": "dev",
+"spk": "9614",
+"age": 28,
+"gender": "f",
+"text": "THEY WERE UP TO SOMETHING",
+"n_words": 5,
+"dur": 5.173,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9614/096140010.WAV",
+"accuracy": [
+5.0,
+7.0,
+7.0,
+6.0,
+6.0
+],
+"accuracy_mean": 6.2,
+"fluency": [
+6.0,
+7.0,
+7.0,
+4.0,
+5.0
+],
+"fluency_mean": 5.8,
+"prosodic": [
+6.0,
+7.0,
+6.0,
+4.0,
+5.0
+],
+"prosodic_mean": 5.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+5.2,
+7.0,
+6.9,
+5.6,
+5.8
+],
+"total_mean": 6.1,
+"third": "bottom"
+},
+{
+"utt": "096240021",
+"split": "dev",
+"spk": "9624",
+"age": 29,
+"gender": "m",
+"text": "SHE HAD MORE THAN ONCE TO REMIND HIM OF THIS",
+"n_words": 10,
+"dur": 7.89,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9624/096240021.WAV",
+"accuracy": [
+4.0,
+4.0,
+4.0,
+4.0,
+1.0
+],
+"accuracy_mean": 3.4,
+"fluency": [
+5.0,
+3.0,
+5.0,
+4.0,
+5.0
+],
+"fluency_mean": 4.4,
+"prosodic": [
+5.0,
+4.0,
+4.0,
+4.0,
+5.0
+],
+"prosodic_mean": 4.4,
+"completeness": [
+1.0,
+0.7,
+1.0,
+1.0,
+0.5
+],
+"completeness_mean": 0.84,
+"total": [
+4.2,
+2.94,
+4.1,
+4.0,
+1.4
+],
+"total_mean": 3.328,
+"third": "bottom"
+},
+{
+"utt": "096110017",
+"split": "dev",
+"spk": "9611",
+"age": 30,
+"gender": "f",
+"text": "HE SEEMED MADE TO LIVE WITH NO ONE BUT HIMSELF",
+"n_words": 10,
+"dur": 6.25,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9611/096110017.WAV",
+"accuracy": [
+3.0,
+3.0,
+3.0,
+3.0,
+3.0
+],
+"accuracy_mean": 3.0,
+"fluency": [
+5.0,
+5.0,
+7.0,
+4.0,
+3.0
+],
+"fluency_mean": 4.8,
+"prosodic": [
+5.0,
+5.0,
+6.0,
+4.0,
+3.0
+],
+"prosodic_mean": 4.6,
+"completeness": [
+1.0,
+0.9,
+1.0,
+1.0,
+0.9
+],
+"completeness_mean": 0.96,
+"total": [
+3.4,
+3.16,
+3.7,
+3.2,
+2.76
+],
+"total_mean": 3.244,
+"third": "bottom"
+},
+{
+"utt": "096250014",
+"split": "dev",
+"spk": "9625",
+"age": 25,
+"gender": "f",
+"text": "I KNOW YOU WANT TO GIVE ME A GOOD LIFE",
+"n_words": 10,
+"dur": 6.603,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9625/096250014.WAV",
+"accuracy": [
+3.0,
+3.0,
+6.0,
+3.0,
+6.0
+],
+"accuracy_mean": 4.2,
+"fluency": [
+6.0,
+7.0,
+6.0,
+5.0,
+5.0
+],
+"fluency_mean": 5.8,
+"prosodic": [
+6.0,
+7.0,
+6.0,
+4.0,
+5.0
+],
+"prosodic_mean": 5.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+0.9
+],
+"completeness_mean": 0.98,
+"total": [
+3.6,
+3.8,
+6.0,
+3.3,
+5.32
+],
+"total_mean": 4.404,
+"third": "bottom"
+},
+{
+"utt": "096340011",
+"split": "dev",
+"spk": "9634",
+"age": 32,
+"gender": "m",
+"text": "BUT HERE NOW HE REALLY WAS",
+"n_words": 6,
+"dur": 7.212,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9634/096340011.WAV",
+"accuracy": [
+4.0,
+5.0,
+4.0,
+5.0,
+4.0
+],
+"accuracy_mean": 4.4,
+"fluency": [
+4.0,
+4.0,
+2.0,
+1.0,
+4.0
+],
+"fluency_mean": 3.0,
+"prosodic": [
+4.0,
+3.0,
+3.0,
+1.0,
+4.0
+],
+"prosodic_mean": 3.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+0.83
+],
+"completeness_mean": 0.966,
+"total": [
+4.0,
+4.7,
+3.7,
+4.2,
+3.46
+],
+"total_mean": 4.012,
+"third": "bottom"
+},
+{
+"utt": "096090001",
+"split": "dev",
+"spk": "9609",
+"age": 27,
+"gender": "m",
+"text": "IF HE WAS CALLED UP AGAIN HE WOULD GO AGAIN",
+"n_words": 10,
+"dur": 11.945,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9609/096090001.WAV",
+"accuracy": [
+3.0,
+3.0,
+3.0,
+3.0,
+3.0
+],
+"accuracy_mean": 3.0,
+"fluency": [
+5.0,
+6.0,
+2.0,
+4.0,
+5.0
+],
+"fluency_mean": 4.4,
+"prosodic": [
+5.0,
+6.0,
+3.0,
+2.0,
+6.0
+],
+"prosodic_mean": 4.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+0.7
+],
+"completeness_mean": 0.94,
+"total": [
+3.4,
+3.6,
+2.9,
+3.0,
+2.78
+],
+"total_mean": 3.136,
+"third": "bottom"
+},
+{
+"utt": "096300017",
+"split": "dev",
+"spk": "9630",
+"age": 33,
+"gender": "f",
+"text": "AND IT JUST MIGHT BE",
+"n_words": 5,
+"dur": 4.057,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9630/096300017.WAV",
+"accuracy": [
+7.0,
+4.0,
+6.0,
+4.0,
+7.0
+],
+"accuracy_mean": 5.6,
+"fluency": [
+8.0,
+7.0,
+7.0,
+6.0,
+5.0
+],
+"fluency_mean": 6.6,
+"prosodic": [
+8.0,
+7.0,
+7.0,
+5.0,
+5.0
+],
+"prosodic_mean": 6.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+0.8
+],
+"completeness_mean": 0.96,
+"total": [
+7.2,
+4.6,
+6.2,
+4.3,
+5.48
+],
+"total_mean": 5.556,
+"third": "bottom"
+},
+{
+"utt": "096130011",
+"split": "dev",
+"spk": "9613",
+"age": 33,
+"gender": "f",
+"text": "I JUST NEED TO GO THERE",
+"n_words": 6,
+"dur": 3.929,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9613/096130011.WAV",
+"accuracy": [
+7.0,
+5.0,
+5.0,
+5.0,
+6.0
+],
+"accuracy_mean": 5.6,
+"fluency": [
+7.0,
+6.0,
+6.0,
+5.0,
+5.0
+],
+"fluency_mean": 5.8,
+"prosodic": [
+7.0,
+6.0,
+5.0,
+4.0,
+5.0
+],
+"prosodic_mean": 5.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.0,
+5.2,
+5.1,
+4.9,
+5.8
+],
+"total_mean": 5.6,
+"third": "bottom"
+},
+{
+"utt": "096390018",
+"split": "dev",
+"spk": "9639",
+"age": 22,
+"gender": "m",
+"text": "SHE TURNED AROUND AND WALKED TO THE DOOR",
+"n_words": 8,
+"dur": 4.224,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9639/096390018.WAV",
+"accuracy": [
+6.0,
+4.0,
+4.0,
+4.0,
+6.0
+],
+"accuracy_mean": 4.8,
+"fluency": [
+7.0,
+7.0,
+9.0,
+5.0,
+5.0
+],
+"fluency_mean": 6.6,
+"prosodic": [
+8.0,
+6.0,
+8.0,
+4.0,
+5.0
+],
+"prosodic_mean": 6.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.3,
+4.5,
+4.9,
+4.1,
+5.8
+],
+"total_mean": 5.12,
+"third": "bottom"
+},
+{
+"utt": "096490017",
+"split": "dev",
+"spk": "9649",
+"age": 20,
+"gender": "m",
+"text": "TWO BULLETS SHOT BUT MISSED",
+"n_words": 5,
+"dur": 3.778,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9649/096490017.WAV",
+"accuracy": [
+5.0,
+5.0,
+5.0,
+5.0,
+5.0
+],
+"accuracy_mean": 5.0,
+"fluency": [
+6.0,
+6.0,
+7.0,
+4.0,
+6.0
+],
+"fluency_mean": 5.8,
+"prosodic": [
+6.0,
+6.0,
+6.0,
+3.0,
+6.0
+],
+"prosodic_mean": 5.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+5.2,
+5.2,
+5.3,
+4.7,
+5.2
+],
+"total_mean": 5.12,
+"third": "bottom"
+},
+{
+"utt": "007390160",
+"split": "dev",
+"spk": "0739",
+"age": 20,
+"gender": "m",
+"text": "I'M MORE THAN WHAT THEM WANT TO BELIEVE",
+"n_words": 8,
+"dur": 4.708,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0739/007390160.WAV",
+"accuracy": [
+7.0,
+3.0,
+8.0,
+6.0,
+7.0
+],
+"accuracy_mean": 6.2,
+"fluency": [
+7.0,
+7.0,
+8.0,
+6.0,
+5.0
+],
+"fluency_mean": 6.6,
+"prosodic": [
+7.0,
+6.0,
+8.0,
+5.0,
+4.0
+],
+"prosodic_mean": 6.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.0,
+3.7,
+8.0,
+5.9,
+6.5
+],
+"total_mean": 6.22,
+"third": "bottom"
+},
+{
+"utt": "096460020",
+"split": "dev",
+"spk": "9646",
+"age": 21,
+"gender": "f",
+"text": "JUST WISHING EACH OTHER LUCK",
+"n_words": 5,
+"dur": 4.941,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9646/096460020.WAV",
+"accuracy": [
+3.0,
+3.0,
+3.0,
+3.0,
+3.0
+],
+"accuracy_mean": 3.0,
+"fluency": [
+7.0,
+3.0,
+2.0,
+5.0,
+5.0
+],
+"fluency_mean": 4.4,
+"prosodic": [
+7.0,
+3.0,
+3.0,
+5.0,
+5.0
+],
+"prosodic_mean": 4.6,
+"completeness": [
+1.0,
+1.0,
+0.8,
+1.0,
+0.8
+],
+"completeness_mean": 0.92,
+"total": [
+3.8,
+3.0,
+2.42,
+3.4,
+2.92
+],
+"total_mean": 3.108,
+"third": "bottom"
+},
+{
+"utt": "096450018",
+"split": "dev",
+"spk": "9645",
+"age": 20,
+"gender": "f",
+"text": "HIS FATHER CALLED DOWN BELOW",
+"n_words": 5,
+"dur": 4.214,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9645/096450018.WAV",
+"accuracy": [
+3.0,
+3.0,
+3.0,
+3.0,
+3.0
+],
+"accuracy_mean": 3.0,
+"fluency": [
+7.0,
+7.0,
+4.0,
+5.0,
+4.0
+],
+"fluency_mean": 5.4,
+"prosodic": [
+7.0,
+7.0,
+5.0,
+4.0,
+4.0
+],
+"prosodic_mean": 5.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+3.8,
+3.8,
+3.3,
+3.3,
+3.2
+],
+"total_mean": 3.48,
+"third": "bottom"
+},
+{
+"utt": "005940318",
+"split": "dev",
+"spk": "0594",
+"age": 21,
+"gender": "f",
+"text": "I FEEL JUST AS IF I WERE IN A BOOK",
+"n_words": 10,
+"dur": 3.623,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0594/005940318.WAV",
+"accuracy": [
+6.0,
+4.0,
+8.0,
+6.0,
+7.0
+],
+"accuracy_mean": 6.2,
+"fluency": [
+7.0,
+7.0,
+7.0,
+7.0,
+6.0
+],
+"fluency_mean": 6.8,
+"prosodic": [
+6.0,
+7.0,
+8.0,
+5.0,
+5.0
+],
+"prosodic_mean": 6.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.1,
+4.6,
+7.9,
+6.0,
+6.7
+],
+"total_mean": 6.26,
+"third": "bottom"
+},
+{
+"utt": "022820106",
+"split": "dev",
+"spk": "2282",
+"age": 21,
+"gender": "f",
+"text": "MANY OF THE TROOPS WERE BADLY BURNED",
+"n_words": 7,
+"dur": 3.922,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2282/022820106.WAV",
+"accuracy": [
+7.0,
+6.0,
+8.0,
+7.0,
+3.0
+],
+"accuracy_mean": 6.2,
+"fluency": [
+8.0,
+8.0,
+9.0,
+8.0,
+8.0
+],
+"fluency_mean": 8.2,
+"prosodic": [
+8.0,
+8.0,
+9.0,
+7.0,
+7.0
+],
+"prosodic_mean": 7.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.2,
+6.4,
+8.2,
+7.1,
+3.9
+],
+"total_mean": 6.56,
+"third": "bottom"
+},
+{
+"utt": "096070016",
+"split": "dev",
+"spk": "9607",
+"age": 21,
+"gender": "f",
+"text": "THAT WAS WHEN SHE SAW IT",
+"n_words": 6,
+"dur": 4.996,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9607/096070016.WAV",
+"accuracy": [
+4.0,
+4.0,
+4.0,
+4.0,
+4.0
+],
+"accuracy_mean": 4.0,
+"fluency": [
+7.0,
+7.0,
+8.0,
+4.0,
+4.0
+],
+"fluency_mean": 6.0,
+"prosodic": [
+7.0,
+7.0,
+7.0,
+5.0,
+4.0
+],
+"prosodic_mean": 6.0,
+"completeness": [
+1.0,
+0.83,
+1.0,
+0.83,
+1.0
+],
+"completeness_mean": 0.932,
+"total": [
+4.6,
+4.06,
+4.7,
+3.56,
+4.0
+],
+"total_mean": 4.184,
+"third": "bottom"
+},
+{
+"utt": "013620106",
+"split": "dev",
+"spk": "1362",
+"age": 21,
+"gender": "f",
+"text": "IF YOU MISS THERE'S A RARELY CONSEQUENCE",
+"n_words": 7,
+"dur": 5.57,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1362/013620106.WAV",
+"accuracy": [
+8.0,
+8.0,
+8.0,
+6.0,
+6.0
+],
+"accuracy_mean": 7.2,
+"fluency": [
+7.0,
+6.0,
+8.0,
+6.0,
+4.0
+],
+"fluency_mean": 6.2,
+"prosodic": [
+7.0,
+7.0,
+8.0,
+6.0,
+4.0
+],
+"prosodic_mean": 6.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.8,
+7.7,
+8.0,
+6.0,
+5.6
+],
+"total_mean": 7.02,
+"third": "middle"
+},
+{
+"utt": "009600335",
+"split": "dev",
+"spk": "0960",
+"age": 28,
+"gender": "m",
+"text": "AND THIS IS MY OPINION AND IT'S A FINAL ONE",
+"n_words": 10,
+"dur": 5.513,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0960/009600335.WAV",
+"accuracy": [
+8.0,
+3.0,
+8.0,
+6.0,
+7.0
+],
+"accuracy_mean": 6.4,
+"fluency": [
+8.0,
+7.0,
+9.0,
+6.0,
+6.0
+],
+"fluency_mean": 7.2,
+"prosodic": [
+8.0,
+6.0,
+8.0,
+6.0,
+5.0
+],
+"prosodic_mean": 6.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.0,
+3.7,
+8.1,
+6.0,
+6.7
+],
+"total_mean": 6.5,
+"third": "middle"
+},
+{
+"utt": "012600368",
+"split": "dev",
+"spk": "1260",
+"age": 25,
+"gender": "m",
+"text": "SHE'S ONE OF THESE WILD FELLOWS",
+"n_words": 6,
+"dur": 5.193,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1260/012600368.WAV",
+"accuracy": [
+8.0,
+7.0,
+8.0,
+6.0,
+8.0
+],
+"accuracy_mean": 7.4,
+"fluency": [
+8.0,
+8.0,
+7.0,
+6.0,
+6.0
+],
+"fluency_mean": 7.0,
+"prosodic": [
+8.0,
+7.0,
+7.0,
+5.0,
+6.0
+],
+"prosodic_mean": 6.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.0,
+7.1,
+7.8,
+5.9,
+7.6
+],
+"total_mean": 7.28,
+"third": "middle"
+},
+{
+"utt": "096070007",
+"split": "dev",
+"spk": "9607",
+"age": 21,
+"gender": "f",
+"text": "I AM NOT HAPPY WITH YOU RIGHT NOW",
+"n_words": 8,
+"dur": 6.109,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9607/096070007.WAV",
+"accuracy": [
+7.0,
+7.0,
+9.0,
+6.0,
+8.0
+],
+"accuracy_mean": 7.4,
+"fluency": [
+8.0,
+8.0,
+9.0,
+6.0,
+5.0
+],
+"fluency_mean": 7.2,
+"prosodic": [
+8.0,
+7.0,
+8.0,
+6.0,
+5.0
+],
+"prosodic_mean": 6.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.2,
+7.1,
+8.9,
+6.0,
+7.4
+],
+"total_mean": 7.32,
+"third": "middle"
+},
+{
+"utt": "096140009",
+"split": "dev",
+"spk": "9614",
+"age": 28,
+"gender": "f",
+"text": "NO I DO NOT OWN THEM",
+"n_words": 6,
+"dur": 6.923,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9614/096140009.WAV",
+"accuracy": [
+7.0,
+9.0,
+7.0,
+6.0,
+6.0
+],
+"accuracy_mean": 7.0,
+"fluency": [
+6.0,
+7.0,
+4.0,
+4.0,
+5.0
+],
+"fluency_mean": 5.2,
+"prosodic": [
+6.0,
+6.0,
+3.0,
+4.0,
+5.0
+],
+"prosodic_mean": 4.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.8,
+8.5,
+6.3,
+5.6,
+5.8
+],
+"total_mean": 6.6,
+"third": "middle"
+},
+{
+"utt": "010120059",
+"split": "dev",
+"spk": "1012",
+"age": 29,
+"gender": "m",
+"text": "HE ALLOWED FIVE WRONGS AND EIGHT HITS OVER FIVE INNINGS",
+"n_words": 10,
+"dur": 6.42,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1012/010120059.WAV",
+"accuracy": [
+9.0,
+7.0,
+8.0,
+7.0,
+10.0
+],
+"accuracy_mean": 8.2,
+"fluency": [
+8.0,
+9.0,
+9.0,
+6.0,
+9.0
+],
+"fluency_mean": 8.2,
+"prosodic": [
+9.0,
+8.0,
+8.0,
+6.0,
+9.0
+],
+"prosodic_mean": 8.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.9,
+7.3,
+8.1,
+6.8,
+9.8
+],
+"total_mean": 8.18,
+"third": "middle"
+},
+{
+"utt": "096150013",
+"split": "dev",
+"spk": "9615",
+"age": 21,
+"gender": "f",
+"text": "I HAVE TO GO SAY HI TO SOME MORE PEOPLE",
+"n_words": 10,
+"dur": 9.681,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9615/096150013.WAV",
+"accuracy": [
+6.0,
+9.0,
+4.0,
+7.0,
+8.0
+],
+"accuracy_mean": 6.8,
+"fluency": [
+6.0,
+6.0,
+3.0,
+5.0,
+4.0
+],
+"fluency_mean": 4.8,
+"prosodic": [
+6.0,
+6.0,
+3.0,
+4.0,
+4.0
+],
+"prosodic_mean": 4.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.0,
+8.4,
+3.8,
+6.5,
+7.2
+],
+"total_mean": 6.38,
+"third": "middle"
+},
+{
+"utt": "080020011",
+"split": "dev",
+"spk": "8002",
+"age": 23,
+"gender": "m",
+"text": "LOVING LIFE AND ALL THE PEOPLE IN MINE",
+"n_words": 8,
+"dur": 14.374,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER8002/080020011.WAV",
+"accuracy": [
+7.0,
+6.0,
+7.0,
+6.0,
+7.0
+],
+"accuracy_mean": 6.6,
+"fluency": [
+7.0,
+5.0,
+7.0,
+5.0,
+4.0
+],
+"fluency_mean": 5.6,
+"prosodic": [
+7.0,
+5.0,
+6.0,
+5.0,
+4.0
+],
+"prosodic_mean": 5.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.0,
+5.8,
+6.9,
+5.8,
+6.4
+],
+"total_mean": 6.38,
+"third": "middle"
+},
+{
+"utt": "096160012",
+"split": "dev",
+"spk": "9616",
+"age": 28,
+"gender": "f",
+"text": "IF YOU ARE GOING TO COME IN THEN COME IN",
+"n_words": 10,
+"dur": 6.107,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9616/096160012.WAV",
+"accuracy": [
+6.0,
+8.0,
+6.0,
+6.0,
+8.0
+],
+"accuracy_mean": 6.8,
+"fluency": [
+6.0,
+7.0,
+5.0,
+5.0,
+6.0
+],
+"fluency_mean": 5.8,
+"prosodic": [
+6.0,
+6.0,
+5.0,
+5.0,
+7.0
+],
+"prosodic_mean": 5.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.0,
+7.7,
+5.8,
+5.8,
+7.7
+],
+"total_mean": 6.6,
+"third": "middle"
+},
+{
+"utt": "096190002",
+"split": "dev",
+"spk": "9619",
+"age": 24,
+"gender": "m",
+"text": "BUT THERE WAS NO ONE",
+"n_words": 5,
+"dur": 5.557,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER9619/096190002.WAV",
+"accuracy": [
+7.0,
+3.0,
+9.0,
+7.0,
+8.0
+],
+"accuracy_mean": 6.8,
+"fluency": [
+7.0,
+7.0,
+8.0,
+5.0,
+5.0
+],
+"fluency_mean": 6.4,
+"prosodic": [
+8.0,
+6.0,
+8.0,
+5.0,
+5.0
+],
+"prosodic_mean": 6.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.1,
+3.7,
+8.8,
+6.6,
+7.4
+],
+"total_mean": 6.72,
+"third": "middle"
+},
+{
+"utt": "027990066",
+"split": "dev",
+"spk": "2799",
+"age": 20,
+"gender": "f",
+"text": "IT SHOW THE WEAKNESS OF THE MOVEMENTS",
+"n_words": 7,
+"dur": 3.072,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2799/027990066.WAV",
+"accuracy": [
+7.0,
+8.0,
+8.0,
+7.0,
+8.0
+],
+"accuracy_mean": 7.6,
+"fluency": [
+9.0,
+9.0,
+10.0,
+7.0,
+8.0
+],
+"fluency_mean": 8.6,
+"prosodic": [
+8.0,
+9.0,
+9.0,
+7.0,
+8.0
+],
+"prosodic_mean": 8.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.3,
+8.2,
+8.3,
+7.0,
+8.0
+],
+"total_mean": 7.76,
+"third": "middle"
+},
+{
+"utt": "013720082",
+"split": "dev",
+"spk": "1372",
+"age": 21,
+"gender": "f",
+"text": "THERE WAS NO REASON TO TAKE HIM OUT",
+"n_words": 8,
+"dur": 3.82,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1372/013720082.WAV",
+"accuracy": [
+9.0,
+8.0,
+9.0,
+8.0,
+7.0
+],
+"accuracy_mean": 8.2,
+"fluency": [
+8.0,
+9.0,
+10.0,
+8.0,
+7.0
+],
+"fluency_mean": 8.4,
+"prosodic": [
+8.0,
+8.0,
+9.0,
+7.0,
+6.0
+],
+"prosodic_mean": 7.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.8,
+8.1,
+9.1,
+7.9,
+6.9
+],
+"total_mean": 8.16,
+"third": "middle"
+},
+{
+"utt": "026210005",
+"split": "dev",
+"spk": "2621",
+"age": 19,
+"gender": "m",
+"text": "THANK YOU AND GOD BLESS YOU ALL",
+"n_words": 7,
+"dur": 3.196,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2621/026210005.WAV",
+"accuracy": [
+8.0,
+8.0,
+8.0,
+7.0,
+8.0
+],
+"accuracy_mean": 7.8,
+"fluency": [
+8.0,
+9.0,
+10.0,
+7.0,
+8.0
+],
+"fluency_mean": 8.4,
+"prosodic": [
+8.0,
+9.0,
+9.0,
+7.0,
+8.0
+],
+"prosodic_mean": 8.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.0,
+8.2,
+8.3,
+7.0,
+8.0
+],
+"total_mean": 7.9,
+"third": "middle"
+},
+{
+"utt": "005600268",
+"split": "dev",
+"spk": "0560",
+"age": 23,
+"gender": "m",
+"text": "I WANT A COUPLE OF WEEKS OFF",
+"n_words": 7,
+"dur": 3.818,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0560/005600268.WAV",
+"accuracy": [
+7.0,
+7.0,
+8.0,
+6.0,
+7.0
+],
+"accuracy_mean": 7.0,
+"fluency": [
+8.0,
+9.0,
+8.0,
+6.0,
+5.0
+],
+"fluency_mean": 7.2,
+"prosodic": [
+7.0,
+9.0,
+8.0,
+5.0,
+4.0
+],
+"prosodic_mean": 6.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+7.1,
+7.4,
+8.0,
+5.9,
+6.5
+],
+"total_mean": 6.98,
+"third": "middle"
+},
+{
+"utt": "024270057",
+"split": "dev",
+"spk": "2427",
+"age": 22,
+"gender": "f",
+"text": "EACH TEAM STARTS AT THE SAME TIME",
+"n_words": 7,
+"dur": 3.787,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2427/024270057.WAV",
+"accuracy": [
+10.0,
+8.0,
+8.0,
+7.0,
+8.0
+],
+"accuracy_mean": 8.2,
+"fluency": [
+10.0,
+8.0,
+10.0,
+7.0,
+7.0
+],
+"fluency_mean": 8.4,
+"prosodic": [
+9.0,
+8.0,
+10.0,
+7.0,
+7.0
+],
+"prosodic_mean": 8.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.9,
+8.0,
+8.4,
+7.0,
+7.8
+],
+"total_mean": 8.22,
+"third": "middle"
+},
+{
+"utt": "024500284",
+"split": "dev",
+"spk": "2450",
+"age": 19,
+"gender": "f",
+"text": "IT'S SUNDAY NIGHT NOT THE END OF THE WORLD",
+"n_words": 9,
+"dur": 4.204,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2450/024500284.WAV",
+"accuracy": [
+8.0,
+8.0,
+8.0,
+10.0,
+8.0
+],
+"accuracy_mean": 8.4,
+"fluency": [
+8.0,
+9.0,
+10.0,
+9.0,
+8.0
+],
+"fluency_mean": 8.8,
+"prosodic": [
+8.0,
+8.0,
+9.0,
+9.0,
+8.0
+],
+"prosodic_mean": 8.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.0,
+8.1,
+8.3,
+9.8,
+8.0
+],
+"total_mean": 8.44,
+"third": "middle"
+},
+{
+"utt": "022820293",
+"split": "dev",
+"spk": "2282",
+"age": 21,
+"gender": "f",
+"text": "EDGE OF TOMORROW IS GOOD TIME",
+"n_words": 6,
+"dur": 3.126,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2282/022820293.WAV",
+"accuracy": [
+9.0,
+7.0,
+8.0,
+8.0,
+8.0
+],
+"accuracy_mean": 8.0,
+"fluency": [
+10.0,
+8.0,
+10.0,
+7.0,
+8.0
+],
+"fluency_mean": 8.6,
+"prosodic": [
+10.0,
+8.0,
+9.0,
+7.0,
+8.0
+],
+"prosodic_mean": 8.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.2,
+7.2,
+8.3,
+7.8,
+8.0
+],
+"total_mean": 8.1,
+"third": "middle"
+},
+{
+"utt": "022420164",
+"split": "dev",
+"spk": "2242",
+"age": 20,
+"gender": "m",
+"text": "SURE IT COULD HAPPEN TO ANYONE",
+"n_words": 6,
+"dur": 3.221,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2242/022420164.WAV",
+"accuracy": [
+10.0,
+3.0,
+10.0,
+9.0,
+10.0
+],
+"accuracy_mean": 8.4,
+"fluency": [
+10.0,
+9.0,
+10.0,
+10.0,
+8.0
+],
+"fluency_mean": 9.4,
+"prosodic": [
+10.0,
+9.0,
+10.0,
+8.0,
+8.0
+],
+"prosodic_mean": 9.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+10.0,
+4.2,
+10.0,
+9.0,
+9.6
+],
+"total_mean": 8.56,
+"third": "middle"
+},
+{
+"utt": "005940237",
+"split": "dev",
+"spk": "0594",
+"age": 21,
+"gender": "f",
+"text": "A BRIGHT LIGHT AT THE END OF THE",
+"n_words": 8,
+"dur": 3.884,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0594/005940237.WAV",
+"accuracy": [
+6.0,
+7.0,
+9.0,
+6.0,
+7.0
+],
+"accuracy_mean": 7.0,
+"fluency": [
+6.0,
+8.0,
+8.0,
+6.0,
+7.0
+],
+"fluency_mean": 7.0,
+"prosodic": [
+6.0,
+8.0,
+7.0,
+6.0,
+6.0
+],
+"prosodic_mean": 6.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+6.0,
+7.2,
+8.7,
+6.0,
+6.9
+],
+"total_mean": 6.96,
+"third": "middle"
+},
+{
+"utt": "013360171",
+"split": "dev",
+"spk": "1336",
+"age": 24,
+"gender": "m",
+"text": "I HOPE YOU WILL HAVE THE BEST BIRTHDAY",
+"n_words": 8,
+"dur": 3.568,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1336/013360171.WAV",
+"accuracy": [
+8.0,
+8.0,
+7.0,
+6.0,
+7.0
+],
+"accuracy_mean": 7.2,
+"fluency": [
+8.0,
+8.0,
+10.0,
+7.0,
+6.0
+],
+"fluency_mean": 7.8,
+"prosodic": [
+8.0,
+8.0,
+8.0,
+6.0,
+6.0
+],
+"prosodic_mean": 7.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.0,
+8.0,
+7.4,
+6.1,
+6.8
+],
+"total_mean": 7.26,
+"third": "middle"
+},
+{
+"utt": "021680190",
+"split": "dev",
+"spk": "2168",
+"age": 20,
+"gender": "f",
+"text": "FAILURE IS NOT AN OPTION SUCCESS IS JUST A PROCESS",
+"n_words": 10,
+"dur": 5.36,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2168/021680190.WAV",
+"accuracy": [
+10.0,
+8.0,
+10.0,
+9.0,
+8.0
+],
+"accuracy_mean": 9.0,
+"fluency": [
+10.0,
+9.0,
+10.0,
+9.0,
+8.0
+],
+"fluency_mean": 9.2,
+"prosodic": [
+10.0,
+9.0,
+10.0,
+8.0,
+8.0
+],
+"prosodic_mean": 9.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+10.0,
+8.2,
+10.0,
+8.9,
+8.0
+],
+"total_mean": 9.02,
+"third": "top"
+},
+{
+"utt": "024270028",
+"split": "dev",
+"spk": "2427",
+"age": 22,
+"gender": "f",
+"text": "TODAY THEY ARE MORE DYNAMIC AND MORE HUMANE",
+"n_words": 8,
+"dur": 5.536,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2427/024270028.WAV",
+"accuracy": [
+9.0,
+9.0,
+10.0,
+7.0,
+8.0
+],
+"accuracy_mean": 8.6,
+"fluency": [
+7.0,
+7.0,
+9.0,
+6.0,
+8.0
+],
+"fluency_mean": 7.4,
+"prosodic": [
+7.0,
+7.0,
+9.0,
+6.0,
+8.0
+],
+"prosodic_mean": 7.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.6,
+8.6,
+9.8,
+6.8,
+8.0
+],
+"total_mean": 8.36,
+"third": "top"
+},
+{
+"utt": "024020238",
+"split": "dev",
+"spk": "2402",
+"age": 21,
+"gender": "f",
+"text": "SEE ALL I HAD TO DO WAS COMPLAIN",
+"n_words": 8,
+"dur": 5.06,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2402/024020238.WAV",
+"accuracy": [
+10.0,
+8.0,
+10.0,
+10.0,
+9.0
+],
+"accuracy_mean": 9.4,
+"fluency": [
+9.0,
+8.0,
+8.0,
+9.0,
+7.0
+],
+"fluency_mean": 8.2,
+"prosodic": [
+10.0,
+8.0,
+9.0,
+10.0,
+8.0
+],
+"prosodic_mean": 9.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.9,
+8.0,
+9.7,
+9.9,
+8.7
+],
+"total_mean": 9.24,
+"third": "top"
+},
+{
+"utt": "020360312",
+"split": "dev",
+"spk": "2036",
+"age": 21,
+"gender": "f",
+"text": "IT REMAINS THE STANDARD THE RULE THE TERM OF COMPARISON",
+"n_words": 10,
+"dur": 5.05,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2036/020360312.WAV",
+"accuracy": [
+9.0,
+8.0,
+10.0,
+9.0,
+9.0
+],
+"accuracy_mean": 9.0,
+"fluency": [
+10.0,
+8.0,
+10.0,
+10.0,
+7.0
+],
+"fluency_mean": 9.0,
+"prosodic": [
+9.0,
+9.0,
+10.0,
+10.0,
+7.0
+],
+"prosodic_mean": 9.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.1,
+8.1,
+10.0,
+9.2,
+8.6
+],
+"total_mean": 9.0,
+"third": "top"
+},
+{
+"utt": "020890326",
+"split": "dev",
+"spk": "2089",
+"age": 20,
+"gender": "f",
+"text": "PREDICTION IS AS CLEAR AS DAY IS IT NOT",
+"n_words": 9,
+"dur": 5.291,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2089/020890326.WAV",
+"accuracy": [
+10.0,
+6.0,
+10.0,
+8.0,
+9.0
+],
+"accuracy_mean": 8.6,
+"fluency": [
+8.0,
+7.0,
+9.0,
+8.0,
+8.0
+],
+"fluency_mean": 8.0,
+"prosodic": [
+9.0,
+8.0,
+9.0,
+7.0,
+8.0
+],
+"prosodic_mean": 8.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.7,
+6.3,
+9.8,
+7.9,
+8.8
+],
+"total_mean": 8.5,
+"third": "top"
+},
+{
+"utt": "022420073",
+"split": "dev",
+"spk": "2242",
+"age": 20,
+"gender": "m",
+"text": "YET ALL IT TAKES IS THREE TWO ONE",
+"n_words": 8,
+"dur": 5.293,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2242/022420073.WAV",
+"accuracy": [
+10.0,
+8.0,
+8.0,
+10.0,
+9.0
+],
+"accuracy_mean": 9.0,
+"fluency": [
+10.0,
+10.0,
+10.0,
+9.0,
+9.0
+],
+"fluency_mean": 9.6,
+"prosodic": [
+10.0,
+9.0,
+9.0,
+9.0,
+9.0
+],
+"prosodic_mean": 9.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+10.0,
+8.3,
+8.3,
+9.8,
+9.0
+],
+"total_mean": 9.08,
+"third": "top"
+},
+{
+"utt": "021700153",
+"split": "dev",
+"spk": "2170",
+"age": 22,
+"gender": "f",
+"text": "THIS IS PROBABLY GOING TO BE THE BEST MOVIE EVER",
+"n_words": 10,
+"dur": 5.319,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2170/021700153.WAV",
+"accuracy": [
+10.0,
+9.0,
+10.0,
+9.0,
+9.0
+],
+"accuracy_mean": 9.4,
+"fluency": [
+10.0,
+8.0,
+10.0,
+10.0,
+8.0
+],
+"fluency_mean": 9.2,
+"prosodic": [
+10.0,
+7.0,
+9.0,
+9.0,
+8.0
+],
+"prosodic_mean": 8.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+10.0,
+8.7,
+9.9,
+9.1,
+8.8
+],
+"total_mean": 9.3,
+"third": "top"
+},
+{
+"utt": "008130100",
+"split": "dev",
+"spk": "0813",
+"age": 20,
+"gender": "f",
+"text": "BUT I WOULD IF HE WERE THE BEST PLAYER",
+"n_words": 9,
+"dur": 3.439,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0813/008130100.WAV",
+"accuracy": [
+8.0,
+8.0,
+10.0,
+9.0,
+9.0
+],
+"accuracy_mean": 8.8,
+"fluency": [
+10.0,
+9.0,
+10.0,
+10.0,
+9.0
+],
+"fluency_mean": 9.6,
+"prosodic": [
+10.0,
+8.0,
+10.0,
+10.0,
+9.0
+],
+"prosodic_mean": 9.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.4,
+8.1,
+10.0,
+9.2,
+9.0
+],
+"total_mean": 8.94,
+"third": "top"
+},
+{
+"utt": "001350194",
+"split": "dev",
+"spk": "0135",
+"age": 20,
+"gender": "f",
+"text": "THE GOOD THING IS THAT WE CAN SEE THE GAME",
+"n_words": 10,
+"dur": 4.009,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0135/001350194.WAV",
+"accuracy": [
+9.0,
+9.0,
+10.0,
+10.0,
+8.0
+],
+"accuracy_mean": 9.2,
+"fluency": [
+10.0,
+10.0,
+10.0,
+10.0,
+8.0
+],
+"fluency_mean": 9.6,
+"prosodic": [
+9.0,
+9.0,
+9.0,
+10.0,
+7.0
+],
+"prosodic_mean": 8.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.1,
+9.1,
+9.9,
+10.0,
+7.9
+],
+"total_mean": 9.2,
+"third": "top"
+},
+{
+"utt": "004820119",
+"split": "dev",
+"spk": "0482",
+"age": 28,
+"gender": "m",
+"text": "TIME TO MAKE A STATEMENT CAPTAINS",
+"n_words": 6,
+"dur": 3.507,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER0482/004820119.WAV",
+"accuracy": [
+8.0,
+8.0,
+9.0,
+10.0,
+8.0
+],
+"accuracy_mean": 8.6,
+"fluency": [
+9.0,
+10.0,
+10.0,
+9.0,
+8.0
+],
+"fluency_mean": 9.2,
+"prosodic": [
+9.0,
+9.0,
+10.0,
+10.0,
+7.0
+],
+"prosodic_mean": 9.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.2,
+8.3,
+9.2,
+9.9,
+7.9
+],
+"total_mean": 8.7,
+"third": "top"
+},
+{
+"utt": "024500156",
+"split": "dev",
+"spk": "2450",
+"age": 19,
+"gender": "f",
+"text": "WHAT DO YOU SAY THE MOST",
+"n_words": 6,
+"dur": 3.102,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2450/024500156.WAV",
+"accuracy": [
+9.0,
+10.0,
+8.0,
+10.0,
+8.0
+],
+"accuracy_mean": 9.0,
+"fluency": [
+9.0,
+9.0,
+10.0,
+10.0,
+8.0
+],
+"fluency_mean": 9.2,
+"prosodic": [
+9.0,
+9.0,
+10.0,
+9.0,
+8.0
+],
+"prosodic_mean": 9.0,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.0,
+9.8,
+8.4,
+9.9,
+8.0
+],
+"total_mean": 9.02,
+"third": "top"
+},
+{
+"utt": "029810027",
+"split": "dev",
+"spk": "2981",
+"age": 21,
+"gender": "f",
+"text": "IT'S SORT A BIT A LITTLE BIT FORWARD AND BACK",
+"n_words": 10,
+"dur": 4.122,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2981/029810027.WAV",
+"accuracy": [
+10.0,
+8.0,
+10.0,
+7.0,
+8.0
+],
+"accuracy_mean": 8.6,
+"fluency": [
+7.0,
+9.0,
+8.0,
+7.0,
+8.0
+],
+"fluency_mean": 7.8,
+"prosodic": [
+8.0,
+8.0,
+8.0,
+6.0,
+8.0
+],
+"prosodic_mean": 7.6,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.5,
+8.1,
+9.6,
+6.9,
+8.0
+],
+"total_mean": 8.42,
+"third": "top"
+},
+{
+"utt": "022440039",
+"split": "dev",
+"spk": "2244",
+"age": 20,
+"gender": "f",
+"text": "HE KNOWS BETTER THAN TO TELL ME ABOUT THOSE THINGS",
+"n_words": 10,
+"dur": 4.41,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2244/022440039.WAV",
+"accuracy": [
+9.0,
+7.0,
+10.0,
+9.0,
+8.0
+],
+"accuracy_mean": 8.6,
+"fluency": [
+8.0,
+9.0,
+10.0,
+10.0,
+7.0
+],
+"fluency_mean": 8.8,
+"prosodic": [
+8.0,
+8.0,
+10.0,
+9.0,
+7.0
+],
+"prosodic_mean": 8.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+8.8,
+7.3,
+10.0,
+9.1,
+7.8
+],
+"total_mean": 8.6,
+"third": "top"
+},
+{
+"utt": "010290320",
+"split": "dev",
+"spk": "1029",
+"age": 31,
+"gender": "m",
+"text": "I MUST MAKE THE ATTACK FROM THE OTHER SIDE",
+"n_words": 9,
+"dur": 3.718,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER1029/010290320.WAV",
+"accuracy": [
+10.0,
+9.0,
+10.0,
+9.0,
+9.0
+],
+"accuracy_mean": 9.4,
+"fluency": [
+10.0,
+9.0,
+10.0,
+10.0,
+9.0
+],
+"fluency_mean": 9.6,
+"prosodic": [
+10.0,
+9.0,
+10.0,
+10.0,
+8.0
+],
+"prosodic_mean": 9.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+10.0,
+9.0,
+10.0,
+9.2,
+8.9
+],
+"total_mean": 9.42,
+"third": "top"
+},
+{
+"utt": "030230330",
+"split": "dev",
+"spk": "3023",
+"age": 19,
+"gender": "m",
+"text": "YET SHE LOVED HIM IN SPITE OF IT ALL",
+"n_words": 9,
+"dur": 3.595,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER3023/030230330.WAV",
+"accuracy": [
+10.0,
+8.0,
+10.0,
+8.0,
+8.0
+],
+"accuracy_mean": 8.8,
+"fluency": [
+10.0,
+9.0,
+10.0,
+8.0,
+8.0
+],
+"fluency_mean": 9.0,
+"prosodic": [
+10.0,
+9.0,
+9.0,
+8.0,
+8.0
+],
+"prosodic_mean": 8.8,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+10.0,
+8.2,
+9.9,
+8.0,
+8.0
+],
+"total_mean": 8.82,
+"third": "top"
+},
+{
+"utt": "023800326",
+"split": "dev",
+"spk": "2380",
+"age": 21,
+"gender": "f",
+"text": "THAT KID HAD NOTHING TO DO WITH IT",
+"n_words": 8,
+"dur": 3.48,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2380/023800326.WAV",
+"accuracy": [
+10.0,
+9.0,
+10.0,
+7.0,
+9.0
+],
+"accuracy_mean": 9.0,
+"fluency": [
+9.0,
+9.0,
+10.0,
+8.0,
+8.0
+],
+"fluency_mean": 8.8,
+"prosodic": [
+8.0,
+9.0,
+10.0,
+7.0,
+8.0
+],
+"prosodic_mean": 8.4,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.7,
+9.0,
+10.0,
+7.1,
+8.8
+],
+"total_mean": 8.92,
+"third": "top"
+},
+{
+"utt": "026210203",
+"split": "dev",
+"spk": "2621",
+"age": 19,
+"gender": "m",
+"text": "IT WAS SO GREAT TO SEE EVERYONE",
+"n_words": 7,
+"dur": 3.076,
+"sr": 16000,
+"ch": 1,
+"wav": "data/speechocean762/speechocean762/WAVE/SPEAKER2621/026210203.WAV",
+"accuracy": [
+10.0,
+8.0,
+10.0,
+7.0,
+8.0
+],
+"accuracy_mean": 8.6,
+"fluency": [
+9.0,
+8.0,
+10.0,
+8.0,
+8.0
+],
+"fluency_mean": 8.6,
+"prosodic": [
+8.0,
+8.0,
+10.0,
+7.0,
+8.0
+],
+"prosodic_mean": 8.2,
+"completeness": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"completeness_mean": 1.0,
+"total": [
+9.7,
+8.0,
+10.0,
+7.1,
+8.0
+],
+"total_mean": 8.56,
+"third": "top"
+}
+]
+}
