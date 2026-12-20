@@ -119,3 +119,7 @@ Written after the kill test and before any test call is scored. The Azure speech
 7. My own blind labels on 120 turns: my hand-off answer against the rule's action on that turn; my upset rating against Hume's; both against the original listener's tag; my agreement with myself on 30 repeats.
 
 **What would count against the claim.** If Hume's AUC on hot anger is not above the transcript judge's with the interval clear of zero, the audio is not shown to add over a transcript here. If the frozen Hume rule's cost is not below the counter rule's with the interval clear of zero, the rule is not shown to beat what the phone system could already do. Either is reported as such. With 17 or so hot test calls the intervals will be wide.
+
+### Change 3, 20 December 2026: the rule's output gains a line for the AI agent (presentation only)
+
+Each decision now also carries `agent_note`, the sentence that would be put into the AI phone agent's context for its next reply (commit 057bebb). It is fixed text chosen by the action. No threshold and no decision changed: the rule was run over all 1,437 development turns before and after, and every action and reason is identical. Made before the 120 held-back test turns were scored and before any call-level test result was computed.
