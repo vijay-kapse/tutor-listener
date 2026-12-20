@@ -2,6 +2,9 @@
 analysis can never run different versions. Run after any dated change recorded in PREREG.md."""
 import json
 import sys
+import wave
+
+import numpy as np
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,3 +31,23 @@ COST = {"person_contact_usd": 13.50, "self_service_usd": 1.84, "needless_handoff
 rule = json.loads((ROOT / "caller_rule.json").read_text())
 (out / "rule.json").write_text(json.dumps({**rule, "actions": ACTIONS, "agent_notes": cr.AGENT_NOTES, "distress_notes": cr.DISTRESS_NOTES, "cost": COST}, indent=1))
 print("exported", sorted(p.name for p in out.glob("*.json")))
+
+# Waveform peaks for every served clip: 64 bars, each the loudest sample in its slice, scaled so the loudest bar is 100.
+# Run last (after build_caller_app_data.py, build_cremad_samples.py and caller_clean_audio.py apply), so the peaks match
+# the files actually served.
+N_PEAKS = 64
+audio = ROOT / "web" / "public" / "audio"
+peaks = {}
+for f in sorted(audio.glob("*.wav")):
+    with wave.open(str(f)) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float)
+        if w.getnchannels() > 1:
+            x = x.reshape(-1, w.getnchannels()).mean(axis=1)
+    if not len(x):
+        continue
+    sl = np.array_split(np.abs(x), N_PEAKS)
+    v = np.array([s.max() if len(s) else 0.0 for s in sl])
+    top = v.max() or 1.0
+    peaks[f"/audio/{f.name}"] = [int(round(100 * (y / top) ** 0.8)) for y in v]
+(out / "peaks.json").write_text(json.dumps(peaks, separators=(",", ":")))
+print("peaks for", len(peaks), "clips")

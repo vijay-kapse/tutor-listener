@@ -17,7 +17,12 @@ createServer(async (q, s) => {
     }
     const p = normalize(join("public", url.pathname === "/" ? "index.html" : url.pathname));
     if (!p.startsWith("public")) throw new Error("no");
-    const body = await readFile(p);
-    s.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }); s.end(body);
+    const body = await readFile(p), type = TYPES[extname(p)] || "application/octet-stream";
+    const m = /bytes=(\d*)-(\d*)/.exec(q.headers.range || "");   // audio seeking
+    if (m) {
+      const a = m[1] ? +m[1] : 0, b = m[2] ? Math.min(+m[2], body.length - 1) : body.length - 1;
+      s.writeHead(206, { "content-type": type, "accept-ranges": "bytes", "content-range": `bytes ${a}-${b}/${body.length}`, "content-length": b - a + 1 }); s.end(body.subarray(a, b + 1)); return;
+    }
+    s.writeHead(200, { "content-type": type, "accept-ranges": "bytes" }); s.end(body);
   } catch (e) { if (!s.headersSent) s.writeHead(404); s.end(String(e.message)); }
 }).listen(port, () => console.log("dev on http://localhost:" + port));

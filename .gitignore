@@ -14,4 +14,6 @@ web/private/audio_source.json
 web/private/queue.json
 web/private/samples.json
 web/private/cremad_samples.json
+web/private/summary.json
+web/private/peaks.json
 web/public/audio/

@@ -9,6 +9,7 @@ web/public/audio/. Nothing here calls an outside service. Everything it writes i
 """
 import json
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,10 @@ WEB = ROOT / "web"
 PRIV, AUDIO = WEB / "private", WEB / "public" / "audio"
 SEED = 762
 TOP_AUDIO, EXTRA_AUDIO = 30, 15
+# The disagreement the app explains in words beside its card (Agreement view): a caller swears and hangs up; the
+# "talking to the phone system" check silenced a turn that sounded very upset. Named here so the page carries no id.
+PINNED_MISS = "2061128024_017"
+CALC_CALLS_PER_MONTH = 100_000     # default for the app's illustration calculator; the visitor edits it
 TAG_SCALE = {"neutral": 0, "slightlyAngry": 1, "angry": 2, "veryAngry": 3}
 
 
@@ -50,13 +55,6 @@ def load(split):
     return by_call, hume_of, scribe, P
 
 
-def tag_class(turns):
-    hot = [t["turn"] for t in turns if t["emotion"] in ("angry", "veryAngry")]
-    if hot:
-        return "HOT", min(hot)
-    return ("GREY" if any(t["emotion"] == "slightlyAngry" for t in turns) else "CLEAN"), None
-
-
 def flags_of(rule_turn, counter_turn):
     f = []
     if rule_turn is not None and counter_turn is None:
@@ -68,12 +66,21 @@ def flags_of(rule_turn, counter_turn):
     return f
 
 
-def build_calls(by_call, hume_of, scribe, P):
+def text_scores(split):
+    """Transcript-only judge per clip (a language model reading the modern transcript with the call so far): {clip: 0-1}."""
+    f = ROOT / "results" / "private" / f"caller_{split}_text.json"
+    if not f.exists():
+        return {}
+    return {k: v.get("text_hist_haiku") for k, v in json.loads(f.read_text()).items()}
+
+
+def build_calls(by_call, hume_of, scribe, P, text=None):
+    """The listeners' tags, ratings and call classes stay out of everything the web app receives (research-only)."""
+    text = text or {}
     calls = []
     for cid, turns in by_call.items():
         outs, s = cr.run_call(turns, P, hume_of)
         ctr = cr.run_counter_rule(turns, P["counter_N"])
-        cls, first_angry = tag_class(turns)
         hand_why = next((o["why"] for o in outs if o["turn"] == s["handed_turn"] and o["action"] == "handoff"), None)
         tl = []
         for t, o in zip(turns, outs):
@@ -81,11 +88,12 @@ def build_calls(by_call, hume_of, scribe, P):
             tl.append({"clip": t["clip"], "turn": t["turn"], "dur": round(t["dur"], 2), "scored": h is not None, "heat": o["heat"],
                        "action": o["action"], "why": o["why"], "agent_note": o["agent_note"], "h": h and {k: h[k] for k in ("to_system", "upset", "upset_probs", "frustrated", "raised", "deliberate", "tone")},
                        "n_reprompts": int(t["n_reprompts"] or 0), "prompt": t.get("prompt") or "", "transcript": scribe.get(t["clip"]),
-                       "tag": t["emotion"], "iq": t["iq"], "audio": None})
+                       "text": text.get(t["clip"]), "audio": None})
         calls.append({"id": cid, "n_turns": len(turns), "n_scored": s["scored"], "queue_score": s["queue_score"], "peak": s["peak"],
                       "outcome": turns[0]["outcome"], "rule_turn": s["handed_turn"], "rule_why": hand_why, "counter_turn": ctr,
+                      "text_turn": cr.run_score_rule(turns, text, P["text_thr"]) if text else None,
                       "final_reprompts": int(turns[-1]["n_reprompts"] or 0), "flags": flags_of(s["handed_turn"], ctr),
-                      "cls": cls, "first_angry": first_angry, "turns": tl})
+                      "turns": tl})
     calls.sort(key=lambda c: (-c["queue_score"], -(c["peak"] or 0), c["id"]))
     return calls
 
@@ -185,14 +193,15 @@ def agreement(split, calls, by_call, hume_of, scribe, P, manifest):
     for clip, lab in mine.items():
         c, t = where[clip]
         src = rows_by_clip[clip]
+        tag = src["emotion"]          # research-only: used for the aggregate below, never written per turn
         mh, rh = int(lab["handoff"]) == 1, t["action"] == "handoff"
         ch = t["n_reprompts"] >= P["counter_N"]
         for tab, sysh in ((tab_rule, rh), (tab_ctr, ch)):
             tab[(0 if mh else 2) + (0 if sysh else 1)] += 1
         heat = t["h"]["upset"]
         up_m.append(lab["upset"]); up_h.append(heat)
-        if t["tag"] in TAG_SCALE:
-            up_tm.append(lab["upset"]); up_tt.append(TAG_SCALE[t["tag"]])
+        if tag in TAG_SCALE:
+            up_tm.append(lab["upset"]); up_tt.append(TAG_SCALE[tag])
         if lab.get("to_system") is False:
             nohear.append(t["h"]["to_system"])
         gap = abs(lab["upset"] - heat)
@@ -203,7 +212,7 @@ def agreement(split, calls, by_call, hume_of, scribe, P, manifest):
             dis.append("upset")
         rows.append({"clip": clip, "call": c["id"], "turn": t["turn"], "mine": {"upset": lab["upset"], "handoff": mh, "to_system": lab.get("to_system"), "note": lab.get("note", "")},
                      "heat": t["heat"], "to_system": t["h"]["to_system"], "action": t["action"], "why": t["why"], "n_reprompts": t["n_reprompts"],
-                     "counter_handoff": ch, "tag": t["tag"], "transcript": t["transcript"], "prompt": t["prompt"], "disagree": dis,
+                     "counter_handoff": ch, "text": t.get("text"), "transcript": t["transcript"], "prompt": t["prompt"], "disagree": dis,
                      "audio": serve(src, manifest)})
     rows.sort(key=lambda r: (-len(r["disagree"]), -abs(r["mine"]["upset"] - (r["heat"] or 0)), r["clip"]))
     n = len(rows)
@@ -219,14 +228,89 @@ def agreement(split, calls, by_call, hume_of, scribe, P, manifest):
             "upset_vs_hume": {"rho": rho(up_m, up_h), "n": n},
             "upset_vs_tag": {"rho": rho(up_tm, up_tt), "n": len(up_tm)},
             "cannot_hear": {"n": len(nohear), "k": sum(x < P["sys_lo"] for x in nohear), "mean_to_system": float(np.mean(nohear)) if nohear else None},
-            "repeat": repeat, "rows": rows}
+            "repeat": repeat, "pinned": PINNED_MISS if PINNED_MISS in mine else None, "rows": rows}
+
+
+# ---------------------------------------------------------------- same word, two callers
+def norm_phrase(s):
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9' ]", " ", (s or "").lower())).strip()
+
+
+def pick_pairs(by_call, hume_of, scribe, text, P, manifest, k=3, max_words=3, text_gap=0.15):
+    """Pairs of held-out caller turns with the same short transcript, one kept and one handed off by the rule, both
+    read as similarly calm by the transcript judge (each under its hand-off line, within text_gap of each other).
+    Rule, not hand-picking: all such pairs from two different calls (both at least 1 s, audio served), sorted by the
+    gap in upset level; taken greedily, one pair per phrase and no call in two pairs, until k. Ties break on clip id."""
+    turn_of = {}
+    for cid, turns in by_call.items():
+        outs, _ = cr.run_call(turns, P, hume_of)
+        for t, o in zip(turns, outs):
+            ph, tx = norm_phrase(scribe.get(t["clip"])), text.get(t["clip"])
+            if not ph or len(ph.split()) > max_words or t["dur"] < 1.0 or t["clip"] not in hume_of or tx is None or tx >= P["text_thr"]:
+                continue
+            if o["action"] in ("keep", "handoff"):
+                turn_of.setdefault(ph, []).append((t, o, tx, cid))
+    cand = []
+    for ph, xs in turn_of.items():
+        keeps = [x for x in xs if x[1]["action"] == "keep" and x[1]["heat"] < P["warm"]]
+        hands = [x for x in xs if x[1]["action"] == "handoff"]
+        cand += [(round(h[1]["heat"] - q[1]["heat"], 4), ph, q, h) for q in keeps for h in hands
+                 if q[3] != h[3] and abs(q[2] - h[2]) <= text_gap]
+    cand.sort(key=lambda c: (-c[0], c[1], c[2][0]["clip"], c[3][0]["clip"]))
+    best, used_ph, used_call = [], set(), set()
+    for gap, ph, q, h in cand:              # greedy: one pair per phrase, and no call appears in two pairs
+        if ph in used_ph or q[3] in used_call or h[3] in used_call:
+            continue
+        best.append((gap, ph, q, h)); used_ph.add(ph); used_call |= {q[3], h[3]}
+
+    def side(x):
+        t, o, tx, cid = x
+        return {"clip": t["clip"], "call": cid, "turn": t["turn"], "dur": round(t["dur"], 2), "transcript": scribe.get(t["clip"]),
+                "prompt": t.get("prompt") or "", "n_reprompts": int(t["n_reprompts"] or 0), "text": tx, "heat": o["heat"],
+                "action": o["action"], "why": o["why"], "agent_note": o["agent_note"], "audio": serve(t, manifest)}
+    return [{"phrase": ph, "gap": round(gap, 2), "keep": side(q), "handoff": side(h)} for gap, ph, q, h in best[:k]]
+
+
+def summary_block(split, ag):
+    """Headline figures for the app, read from the analysis reports (nothing typed by hand)."""
+    R = ROOT / "results" / "private"
+    f = R / f"caller_{split}_report.json"
+    if not f.exists():
+        return {"status": "missing", "split": split}
+    rep = json.loads(f.read_text())
+    B, A = rep["B"], rep["A"]
+    fr = B["frozen"]
+    pick = lambda name: next(v for k, v in fr.items() if k.startswith(name))
+    rule_of = lambda v: {"upset_handed": v["hot"], "calm_handed": v["clean"], "slight_handed": v["grey"]}
+    q = B["queue"]
+    out = {"status": "ready", "split": split, "calls": B["counts"]["calls"],
+           "upset_calls": B["counts"]["HOT"], "calm_calls": B["counts"]["CLEAN"], "slight_calls": B["counts"]["GREY"],
+           "rules": {"voice": rule_of(pick("Hume rule")), "counter": rule_of(pick("counters")), "transcript": rule_of(pick("transcript judge"))},
+           "top10": {"voice": q["Hume queue_score"]["hot_in_10"], "counter": q["final re-prompt count"]["hot_in_10"],
+                     "transcript": q["max transcript judge"]["hot_in_10"]},
+           "latency_median_s": A["speed_cost"]["latency_median"], "cost_per_1000_turns_usd": A["speed_cost"]["cost_per_1000_turns"],
+           "turns_scored": A["speed_cost"]["n"], "calc_calls_per_month": CALC_CALLS_PER_MONTH}
+    if ag.get("status") == "ready":
+        out["agreement"] = {k: ag[k] for k in ("n", "handoff_rule", "handoff_counter")}
+    d = R / "distress_report_heldout.json"
+    if d.exists():
+        tel = json.loads(d.read_text())["heldout"]["tel"]
+        cnt = lambda key: {"k": tel[key][3], "n": tel[key][4]}
+        out["acted"] = {"frightened_handed": cnt("hand_DISTRESSED"), "frightened_watched_or_handed": cnt("watch_DISTRESSED"),
+                        "calm_handed": cnt("hand_CALM"), "angry_handed": cnt("hand_ANGRY")}
+    c = R / "distress_report_calls.json"
+    if c.exists():
+        t = json.loads(c.read_text())["calls"]["table"]["CLEAN"]
+        out["acted"] = {**out.get("acted", {}), "real_calm_calls_fired": {"k": t["distress"], "n": t["calls"]}}
+    return out
 
 
 # ---------------------------------------------------------------- main
 def main():
     split = sys.argv[1] if len(sys.argv) > 1 else sys.exit("usage: build_caller_app_data.py dev|test")
     by_call, hume_of, scribe, P = load(split)
-    calls = build_calls(by_call, hume_of, scribe, P)
+    text = text_scores(split)
+    calls = build_calls(by_call, hume_of, scribe, P, text)
     if AUDIO.exists():
         shutil.rmtree(AUDIO)
     AUDIO.mkdir(parents=True)
@@ -242,10 +326,15 @@ def main():
     h, k = [c["rule_turn"] is not None for c in calls], [c["counter_turn"] is not None for c in calls]
     summary = {"split": split, "calls": len(calls), "rule": sum(h), "counter": sum(k), "both": sum(a and b for a, b in zip(h, k)),
                "neither": sum(not a and not b for a, b in zip(h, k)), "with_audio": len(chosen)}
-    (PRIV / "queue.json").write_text(json.dumps({"summary": summary, "calls": calls}, separators=(",", ":")))
+    pairs = pick_pairs(by_call, hume_of, scribe, text, P, manifest)
+    (PRIV / "queue.json").write_text(json.dumps({"summary": summary, "calls": calls, "pairs": pairs}, separators=(",", ":")))
     (PRIV / "samples.json").write_text(json.dumps(pick_samples(by_call, hume_of, scribe, P, manifest), indent=1))
     ag = agreement(split, calls, by_call, hume_of, scribe, P, manifest)
     (PRIV / "agreement.json").write_text(json.dumps(ag, indent=1))
+    (PRIV / "summary.json").write_text(json.dumps(summary_block(split, ag), indent=1))
+    for pr in pairs:
+        print(f"pair '{pr['phrase']}': keep {pr['keep']['clip']} {pr['keep']['heat']} / hand off {pr['handoff']['clip']} {pr['handoff']['heat']}"
+              f" (transcript judge {pr['keep']['text']} / {pr['handoff']['text']})")
     (PRIV / "audio_manifest.json").write_text(json.dumps(dict(sorted(manifest.items())), indent=1))
     print(f"{split}: {summary}\naudio files {len(list(AUDIO.glob('*.wav')))}, agreement {ag['status']}")
 

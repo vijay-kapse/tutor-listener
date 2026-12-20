@@ -2,33 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7F6F3">
 <title>Listener check</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-in">
-    <div class="brand">
-      <span class="brand-name">Listener check</span>
-      <span class="brand-sub">Stay with the phone agent or hand the caller to a person now, and which finished calls a person should hear.</span>
-    </div>
-    <nav id="tabs" class="tabs" hidden>
-      <button data-tab="try">Upload &amp; ask</button>
-      <button data-tab="queue">Calls to review</button>
-      <button data-tab="agree">Agreement</button>
-      <button data-tab="how">How it decides</button>
-    </nav>
-  </div>
-</header>
-<main class="wrap" id="view"></main>
-<footer class="wrap foot">
-  Judgments from the Hume Audio Decision API. Call audio from Carnegie Mellon University's Let's Go bus information line recordings (November 2006), used under the Let's Go Database licence. Acted recordings from CREMA-D, used under the Open Database License.
-  This page says how a caller sounds, not what the caller feels. It never scores or describes the person who takes over the call.
-</footer>
-<audio id="player" preload="none"></audio>
-<script src="/app.js" type="module"></script>
+<div id="app"></div>
+<noscript>Listener check needs JavaScript.</noscript>
+<script src="/js/app.js" type="module"></script>
 </body>
 </html>
