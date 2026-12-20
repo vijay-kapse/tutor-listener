@@ -5,6 +5,7 @@ and Hume's pace/pause answers pick the fix. App state decides when a coach steps
 Thresholds live in rule.json, fitted on development speakers and then frozen.
 """
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,7 +20,7 @@ def p_easy(understand_probs):
 def decide(h, az=None, state=None, P=None):
     """h: Hume answers {noise, understand_probs, words_clear, p_slow, pause, monotone, understand, effort}
     az: optional {pron, worst_word, worst_word_acc}.  state: optional {attempt}.
-    Returns {decision, fix, reasons[], queue_score, flags[]}."""
+    Returns {decision, fix, reasons[], coach, queue_score, flags[]}."""
     P = P or PARAMS
     az, state = az or {}, state or {}
     pe = p_easy(h["understand_probs"])
@@ -31,14 +32,6 @@ def decide(h, az=None, state=None, P=None):
         reasons.append("the two opposite questions disagree on this clip")
 
     split = P["t_lo"] <= pe < P["t_pass"]
-    az_ok = az.get("pron") is not None and az["pron"] >= P["az_pass"]
-    if az_ok and pe < P["t_lo"]:
-        flags.append("scorer_passes_listeners_struggle")
-        reasons.append(f"phoneme score {az['pron']:.0f} passes, but only {pe:.0%} of listeners would find it easy")
-    if az.get("pron") is not None and not az_ok and pe >= P["t_pass"]:
-        flags.append("scorer_fails_listeners_fine")
-        reasons.append(f"phoneme score {az['pron']:.0f} fails, but {pe:.0%} of listeners would find it easy")
-
     if pe >= P["t_pass"] and h["words_clear"] >= P["w_pass"]:
         decision, fix = "pass", None
         reasons.insert(0, f"{pe:.0%} of listeners would find this easy to follow")
@@ -66,24 +59,33 @@ def decide(h, az=None, state=None, P=None):
             fix = "listen"
             reasons.insert(0, f"{pe:.0%} of listeners would find this easy to follow")
 
-    # A coach is scarce. Rank where a person adds most: the two systems disagree, listeners
-    # would split, or the learner is stuck on the same sentence.
-    q = 0.0
-    if "scorer_passes_listeners_struggle" in flags:
-        q += 2.0
-    if "scorer_fails_listeners_fine" in flags:
-        q += 1.0
-    if "inconsistent" in flags:
-        q += 1.0
+    # A coach is scarce. Rank where a person adds most. (Revised 2026-12-20, see PREREG.md: the
+    # first version compared each system to its own cut-off, so two borderline numbers on
+    # opposite sides of their cut-offs outranked attempts where listeners would truly split.)
+    # Both systems are put on one scale, the chance the attempt is good, and compared there.
+    pH = _sig(P["calibration"][0] * pe + P["calibration"][1])
+    pA = _sig(P["az_calibration"][0] * az["pron"] / 100 + P["az_calibration"][1]) if az.get("pron") is not None else None
+    gap = (pA - pH) if pA is not None else 0.0
+    if gap >= P["gap_hi"]:
+        flags.append("scorer_passes_listeners_struggle")
+        reasons.append(f"phoneme score {az['pron']:.0f} points to a good attempt, but only {pe:.0%} of listeners would find it easy")
+    if gap <= -P["gap_hi"]:
+        flags.append("scorer_fails_listeners_fine")
+        reasons.append(f"phoneme score {az['pron']:.0f} points to a weak attempt, but {pe:.0%} of listeners would find it easy")
     if split:
-        q += 1.0 - abs(pe - 0.5) * 2 * 0.5          # nearer an even split ranks higher
         reasons.append(f"listeners would split ({pe:.0%} easy)")
-    if state.get("attempt", 1) >= P.get("stuck_after", 3) and decision != "pass":
-        q += 1.5
+    stuck = state.get("attempt", 1) >= P.get("stuck_after", 3) and decision != "pass"
+    if stuck:
         flags.append("stuck")
         reasons.append(f"attempt {state['attempt']} on this sentence without a pass")
-    return {"decision": decision, "fix": fix, "p_easy": round(pe, 4), "split": split,
+    coach = bool(split or stuck or "inconsistent" in flags or abs(gap) >= P["gap_hi"])
+    q = 2.0 * abs(gap) + (1.0 - abs(2 * pH - 1)) + (1.0 if "inconsistent" in flags else 0.0) + (1.5 if stuck else 0.0)
+    return {"decision": decision, "fix": fix, "p_easy": round(pe, 4), "split": split, "coach": coach,
             "queue_score": round(q, 3), "flags": flags, "reasons": reasons}
+
+
+def _sig(x):
+    return 1.0 / (1.0 + math.exp(-x))
 
 
 FIX_TEXT = {

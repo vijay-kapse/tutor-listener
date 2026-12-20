@@ -98,6 +98,7 @@ def main():
         "slow_hi": round(float(np.percentile([r["h_pace_probs"].get("Slow", 0) for r in good], 90)), 3),
         "mono_hi": round(float(np.percentile([r["h_monotone"] for r in good], 95)), 3),
         "az_pass": round(az_pass, 1), "az_word_bad": 60.0, "stuck_after": 3,
+        "az_calibration": [round(float(wa[0]), 4), round(float(wa[1]), 4)], "gap_hi": 0.5,
         "fp_cost": FP_COST, "calibration": [round(float(w[0]), 4), round(float(w[1]), 4)],
         "fitted_on": f"{len(rows)} development clips, {len(set(spk))} speakers, question set V1",
     }

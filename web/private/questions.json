@@ -1,0 +1,66 @@
+{
+ "set": "V1",
+ "questions": {
+  "noise": {
+   "type": "noul",
+   "instructions": "Is there background noise or hiss over the speech?"
+  },
+  "understand": {
+   "type": "score",
+   "instructions": "How easy is this speech to understand?",
+   "criteria": [
+    "Not at all",
+    "2",
+    "3",
+    "4",
+    "Extremely"
+   ]
+  },
+  "words_clear": {
+   "type": "noul",
+   "instructions": "Is every word in the script said clearly enough to recognise?",
+   "criteria": {
+    "true": "Every word can be recognised.",
+    "false": "At least one word is hard to recognise. Judge only whether the words can be recognised, not how native the speaker sounds."
+   }
+  },
+  "pace": {
+   "type": "choice",
+   "instructions": "How fast is the speaker talking?",
+   "criteria": [
+    {
+     "name": "Slow"
+    },
+    {
+     "name": "Moderate"
+    },
+    {
+     "name": "Fast"
+    },
+    {
+     "name": "Unsure"
+    }
+   ]
+  },
+  "pause": {
+   "type": "noul",
+   "instructions": "Does the speaker stop or hesitate inside the sentence?"
+  },
+  "monotone": {
+   "type": "noul",
+   "instructions": "Does the speaker sound monotone?"
+  },
+  "effort": {
+   "type": "score",
+   "instructions": "How much effort does a listener need to follow this speech?",
+   "criteria": [
+    "None at all",
+    "2",
+    "3",
+    "4",
+    "A great deal"
+   ]
+  }
+ },
+ "speaker_line": "Speaker: An adult practising spoken English by reading the script aloud."
+}

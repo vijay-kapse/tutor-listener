@@ -45,3 +45,15 @@ This file is committed before each step it describes. The commit history is the 
 **Where the numbers go.** Hume's Terms of Use (section 4.2(g), 10 December 2026) bar publishing performance information about the service. This repository states design and findings in words. The numbers go to Hume by email and sit behind the access code in the app.
 
 **Known limits, stated before the result.** speechocean762 is a public 2021 corpus and may be in the training data of either system. Its speakers all have Mandarin as a first language and read short sentences. The experts scored against a pronunciation rubric and are not lay listeners. 130 clips can show a large difference between two systems and cannot show a small one.
+
+### Change 1, 20 December 2026: coach-queue ranking only
+
+**What changed.** The part of `src/rule.py` that decides which attempts go to a coach and in what order. The pass, record-again, repeat and fix logic is untouched: on the 400 development clips the decision and the fix are identical before and after on all 400.
+
+**Why.** The first version compared each system to its own cut-off. On development clips that put attempts at the top of the coach queue because a phoneme score of 79 sat just under its mark of 79.8 while 61% of listeners sat just over their mark of 60%. Two borderline numbers on opposite sides of two cut-offs is not a disagreement worth a coach's time, and seven of the top ten were attempts the rule had already passed.
+
+**The new ranking.** Both systems are mapped to one scale, the chance the attempt is good, with the logistic fits from development speakers (`calibration` and `az_calibration` in `rule.json`). An attempt is in the coach queue when listeners would split (unchanged), when the two estimates differ by 0.5 or more, when the two opposite questions disagree (unchanged), or when the learner is stuck (unchanged). Rank = twice the gap between the two estimates, plus how close the listener estimate is to an even split, plus the unchanged bonuses.
+
+**What had been seen when this was changed.** Development clips only. The run that scores the 1,090 held-out clips was in progress and none of its output had been opened. The 130 labeled clips had not been scored.
+
+**Added to the report list.** 7. Coach-queue yield on held-out clips: among the top k of the queue, the share where the five experts split 2-3 or 3-2, or where the rule's pass/repeat differs from the expert majority, against the same share over all clips.

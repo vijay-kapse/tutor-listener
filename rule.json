@@ -10,6 +10,11 @@
  "az_pass": 79.8,
  "az_word_bad": 60.0,
  "stuck_after": 3,
+ "az_calibration": [
+  32.8738,
+  -25.1149
+ ],
+ "gap_hi": 0.5,
  "fp_cost": 3.0,
  "calibration": [
   12.0276,

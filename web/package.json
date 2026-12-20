@@ -1,0 +1,10 @@
+{
+  "name": "listener-check",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.0.0"
+  }
+}

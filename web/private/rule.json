@@ -1,0 +1,32 @@
+{
+ "t_pass": 0.597,
+ "t_lo": 0.415,
+ "w_pass": 0.5,
+ "w_lo": 0.35,
+ "noise_hi": 0.99,
+ "pause_hi": 0.589,
+ "slow_hi": 0.903,
+ "mono_hi": 0.913,
+ "az_pass": 79.8,
+ "az_word_bad": 60.0,
+ "stuck_after": 3,
+ "az_calibration": [
+  32.8738,
+  -25.1149
+ ],
+ "gap_hi": 0.5,
+ "fp_cost": 3.0,
+ "calibration": [
+  12.0276,
+  -6.0819
+ ],
+ "fitted_on": "400 development clips, 67 speakers, question set V1",
+ "fix_text": {
+  "word": "Say the marked word again on its own, then the whole sentence.",
+  "pause": "Read it once silently, then say it through without stopping.",
+  "pace": "Same sentence, a little faster. Link the words.",
+  "melody": "Pick the one word that matters most and lift it.",
+  "listen": "Listen to the model once more and try again.",
+  "noise": "Too much background noise to judge. Record again somewhere quieter."
+ }
+}
