@@ -1,11 +1,11 @@
 import { waitUntil } from "@vercel/functions";
 import { authed, unauthorized, json, canSpend, addSpend, PRICE_PER_M } from "./_lib/core.js";
-import { decide, decideFallback, humeToSignals } from "./_lib/rule.js";
+import { decide, newState, humeToSignals, PARAMS } from "./_lib/rule.js";
 import Q from "../private/questions.json" with { type: "json" };
 
 const HUME_URL = "https://api.cloud.hume.ai/v0/decisions/file";
-const HUME_TIMEOUT_MS = 4000;   // past this the learner gets the phoneme-score fallback
-const MAX_BYTES = 1_100_000;    // about 30 s of 16 kHz mono speech
+const HUME_TIMEOUT_MS = 4000;   // past this the caller gets the counter-rule fallback
+const MAX_BYTES = 1_100_000;    // about 30 s of 16 kHz mono speech (a phone line at 8 kHz fits twice over)
 const MAX_SECONDS = 30;
 
 function sniff(b) {
@@ -20,14 +20,15 @@ function sniff(b) {
       p += 8 + len + (len % 2);
     }
     if (!fmt || dataLen === null || !fmt.byteRate) return null;
-    return { kind: "wav", mime: "audio/wav", seconds: dataLen / fmt.byteRate, scorable: fmt.format === 1 && fmt.ch === 1 && fmt.rate === 16000 && fmt.bits === 16 };
+    return { kind: "wav", mime: "audio/wav", seconds: dataLen / fmt.byteRate };
   }
-  if (tag.startsWith("ID3") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return { kind: "mp3", mime: "audio/mpeg", seconds: null, scorable: false };
+  if (tag.startsWith("ID3") || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return { kind: "mp3", mime: "audio/mpeg", seconds: null };
   return null;
 }
 
-async function askHume(bytes, info, script) {
-  const context = (script ? `Script: ${script[0].toUpperCase()}${script.slice(1).toLowerCase()}\n` : "") + Q.speaker_line;
+async function askHume(bytes, info) {
+  if (!process.env.HUME_API_KEY) throw new Error("no listener-model key is set on this server");
+  const context = Q.context;
   const form = new FormData();
   form.append("request", new Blob([JSON.stringify({ questions: Q.questions, context })], { type: "application/json" }));
   form.append("file", new Blob([bytes], { type: info.mime }), info.kind === "mp3" ? "clip.mp3" : "clip.wav");
@@ -39,65 +40,46 @@ async function askHume(bytes, info, script) {
   return { answers: out.answers, tokens: (out.received || {}).input_tokens || 0, latency_ms: ms, run_id: out.run_id };
 }
 
-async function askAzure(bytes, script) {
-  const cfg = { ReferenceText: script, GradingSystem: "HundredMark", Granularity: "Phoneme", Dimension: "Comprehensive", EnableMiscue: true, EnableProsodyAssessment: true };
-  const region = process.env.AZURE_SPEECH_REGION || "eastus";
-  const t0 = performance.now();
-  const r = await fetch(`https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=en-US&format=detailed`, {
-    method: "POST",
-    headers: { "Ocp-Apim-Subscription-Key": process.env.AZURE_SPEECH_KEY, "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000",
-               "Pronunciation-Assessment": Buffer.from(JSON.stringify(cfg)).toString("base64"), Accept: "application/json" },
-    body: bytes, signal: AbortSignal.timeout(12000),
-  });
-  const ms = Math.round(performance.now() - t0);
-  if (!r.ok) throw new Error(`phoneme scorer answered ${r.status}`);
-  const j = await r.json();
-  const nb = (j.NBest || [])[0];
-  if (j.RecognitionStatus !== "Success" || !nb) throw new Error("phoneme scorer heard no words");
-  const pa = nb.PronunciationAssessment || nb;
-  const words = (nb.Words || []).map((w) => { const a = w.PronunciationAssessment || w; return { word: w.Word, acc: a.AccuracyScore ?? null, err: a.ErrorType || "None" }; });
-  const scored = words.filter((w) => w.acc !== null);   // same definition as the batch that fitted the rule
-  const worst = scored.length ? scored.reduce((m, w) => (w.acc < m.acc ? w : m)) : null;
-  return { pron: pa.PronScore ?? null, accuracy: pa.AccuracyScore ?? null, fluency: pa.FluencyScore ?? null, prosody: pa.ProsodyScore ?? null,
-           words, worst_word: worst ? worst.word : null, worst_word_acc: worst ? worst.acc : null, latency_ms: ms };
+// What the phone system could do on its own, without hearing the caller (used when the listener model is unavailable).
+function fallback(n) {
+  const hand = n >= PARAMS.counter_N;
+  return { action: hand ? "handoff" : "keep", heat: null, fallback: true,
+           why: `listener model unavailable: decided on the phone system's own count alone (${n} re-prompts, line ${PARAMS.counter_N})` };
 }
 
-// POST multipart: file (WAV or MP3, 1 to 30 s), script (what the speaker was asked to say, optional), attempt (1..)
+// POST multipart: file (WAV or MP3, 1 to 30 s), reprompts (integer, default 0), prev_irritated (true/false, default false)
 export async function POST(req) {
   if (!authed(req)) return unauthorized();
   let form;
   try { form = await req.formData(); } catch { return json({ error: "Send the clip as a form upload." }, 400); }
   const file = form.get("file");
-  const script = String(form.get("script") || "").replace(/\s+/g, " ").trim().slice(0, 300);
-  const attempt = Math.max(1, Math.min(9, parseInt(form.get("attempt") || "1", 10) || 1));
+  const n = Math.max(0, Math.min(99, parseInt(form.get("reprompts") || "0", 10) || 0));
+  const prevIrritated = /^(true|1|yes|on)$/i.test(String(form.get("prev_irritated") || "false"));
   if (!file || typeof file === "string") return json({ error: "No clip came through." }, 400);
   if (file.size > MAX_BYTES) return json({ error: "That clip is too large. Keep it under 30 seconds (about 1 MB)." }, 413);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const info = sniff(bytes);
   if (!info) return json({ error: "Use a WAV or MP3 file." }, 415);
-  if (info.seconds !== null && info.seconds < 1) return json({ error: "That was under a second. Record a full sentence." }, 400);
+  if (info.seconds !== null && info.seconds < 1) return json({ error: "That was under a second. A turn this short is not scored." }, 400);
   if (info.seconds !== null && info.seconds > MAX_SECONDS) return json({ error: "Keep the clip under 30 seconds." }, 413);
 
   const allowed = await canSpend();
-  const [h, az] = await Promise.all([
-    allowed ? askHume(bytes, info, script).catch((e) => ({ error: e.name === "TimeoutError" ? `no answer within ${HUME_TIMEOUT_MS / 1000} s` : String(e.message || e) }))
-            : { error: "this demo's listener-model budget for today is used up" },
-    script && info.scorable ? askAzure(bytes, script).catch((e) => ({ error: String(e.message || e) })) : null,
-  ]);
-  const azOk = az && !az.error ? az : null;
-  const azNote = az && az.error ? az.error : !script ? "No script given, so there is nothing to score words against."
-    : !info.scorable ? "The phoneme scorer needs 16 kHz mono WAV. Record in the browser to see it." : null;
+  const h = allowed
+    ? await askHume(bytes, info).catch((e) => ({ error: e.name === "TimeoutError" ? `no answer within ${HUME_TIMEOUT_MS / 1000} s` : String(e.message || e) }))
+    : { error: "this demo's listener-model budget for today is used up" };
 
   let decision, signals = null;
-  if (h.error) decision = decideFallback(azOk);
+  if (!h.error) {
+    try { signals = humeToSignals(h.answers); } catch { h.error = "the listener model's answer was missing a question"; }
+  }
+  if (h.error) decision = fallback(n);
   else {
-    signals = humeToSignals(h.answers);
-    decision = decide(signals, azOk || {}, { attempt });
+    decision = decide(signals, n, { ...newState(), prev_warm: prevIrritated }, PARAMS);
     waitUntil(addSpend(h.tokens));
   }
   return json({
-    source: "live", script, seconds: info.seconds, attempt,
+    source: "live", seconds: info.seconds, n_reprompts: n, prev_irritated: prevIrritated,
     hume: h.error ? null : { answers: h.answers, tokens: h.tokens, latency_ms: h.latency_ms, run_id: h.run_id, cost_usd: (h.tokens * PRICE_PER_M) / 1e6 },
-    hume_error: h.error || null, signals, azure: azOk, azure_note: azNote, decision,
+    hume_error: h.error || null, signals, decision,
   });
 }

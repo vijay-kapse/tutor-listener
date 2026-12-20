@@ -12,3 +12,4 @@ web/private/queue.json
 web/private/samples.json
 web/private/agreement.json
 web/public/audio/
+web/private/audio_manifest.json

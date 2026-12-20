@@ -1,13 +1,17 @@
 {
- "set": "V1",
+ "set": "CALLER_V1",
  "questions": {
-  "noise": {
+  "to_system": {
    "type": "noul",
-   "instructions": "Is there background noise or hiss over the speech?"
+   "instructions": "Is the speaker talking to the phone system?",
+   "criteria": {
+    "true": "The speaker is giving an answer or a request to the phone system.",
+    "false": "There is no speech, only background sound, or the speaker is talking to someone else."
+   }
   },
-  "understand": {
+  "upset": {
    "type": "score",
-   "instructions": "How easy is this speech to understand?",
+   "instructions": "How upset does the speaker sound?",
    "criteria": [
     "Not at all",
     "2",
@@ -16,51 +20,36 @@
     "Extremely"
    ]
   },
-  "words_clear": {
+  "frustrated": {
    "type": "noul",
-   "instructions": "Is every word in the script said clearly enough to recognise?",
-   "criteria": {
-    "true": "Every word can be recognised.",
-    "false": "At least one word is hard to recognise. Judge only whether the words can be recognised, not how native the speaker sounds."
-   }
+   "instructions": "Does the speaker sound frustrated or angry?"
   },
-  "pace": {
+  "raised": {
+   "type": "noul",
+   "instructions": "Is the speaker raising their voice?"
+  },
+  "deliberate": {
+   "type": "noul",
+   "instructions": "Is the speaker saying the words slowly and deliberately, as if repeating them for someone who did not understand?"
+  },
+  "tone": {
    "type": "choice",
-   "instructions": "How fast is the speaker talking?",
+   "instructions": "Which best describes how the speaker sounds?",
    "criteria": [
     {
-     "name": "Slow"
+     "name": "Calm"
     },
     {
-     "name": "Moderate"
+     "name": "Irritated"
     },
     {
-     "name": "Fast"
+     "name": "Angry"
     },
     {
      "name": "Unsure"
     }
    ]
-  },
-  "pause": {
-   "type": "noul",
-   "instructions": "Does the speaker stop or hesitate inside the sentence?"
-  },
-  "monotone": {
-   "type": "noul",
-   "instructions": "Does the speaker sound monotone?"
-  },
-  "effort": {
-   "type": "score",
-   "instructions": "How much effort does a listener need to follow this speech?",
-   "criteria": [
-    "None at all",
-    "2",
-    "3",
-    "4",
-    "A great deal"
-   ]
   }
  },
- "speaker_line": "Speaker: An adult practising spoken English by reading the script aloud."
+ "context": "Speaker: A caller talking to an automated bus information phone line."
 }

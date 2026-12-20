@@ -1,23 +1,36 @@
-// Listener check: three views over one rule. No framework; state in S, render() redraws the view.
+// Listener check: four views over one hand-off rule. No framework; state in S, render() redraws the view.
+// This file carries no result figures. Every number shown arrives through the gated /api/data response.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pct = (x) => `${Math.round(x * 100)}%`;
+const rp = (n) => `${n} re-prompt${n === 1 ? "" : "s"}`;
+const TAG = { neutral: "neutral", slightlyAngry: "slightly angry", angry: "angry", veryAngry: "very angry", garbage: "garbage (no usable speech)" };
+const CLS = { HOT: "hot, at least one angry or very angry tag", GREY: "grey, slightly angry at most", CLEAN: "clean, no angry tag" };
+const f2 = (x) => (x === null || x === undefined ? "n/a" : x.toFixed(2));
 const view = $("#view"), player = $("#player");
-const S = { tab: "try", D: null, res: null, busy: false, err: null, sample: null, blob: null, blobName: null, script: "", attempt: 1, rec: null,
-            qFilter: "all", cap: 10, open: null, aFilter: "decision" };
+const S = { tab: "try", D: null, res: null, busy: false, err: null, sample: null, blob: null, blobName: null, reprompts: 0, prevIrr: false, rec: null,
+            flag: "all", act: "any", cap: 10, open: null, aOnly: true };
 
-// What each answer is for. A question that changes no decision is not in the set.
+const FLAGS = ["upset, counters never tripped", "upset before the counters", "system struggled, caller stayed calm"];
+const ACT_WORD = { keep: "Stay with the agent", watch: "Stay, and watch", handoff: "Hand off to a person", ignore: "Not counted" };
+const ACT_SHORT = { keep: "Keep", watch: "Watch", handoff: "Hand off", ignore: "Ignore" };
+// What each of the six answers does. Only the first two drive the rule.
 const USED = {
-  noise: "Re-record instead of judging speech through noise",
-  understand: "The pass gate, and the band that goes to a coach",
-  words_clear: "Second half of the pass gate; picks the word fix",
-  pace: "Picks the pace fix",
-  pause: "Picks the run-through fix",
-  monotone: "Picks the melody fix",
-  effort: "Self-check: must point the opposite way to question 2",
+  to_system: "Drives the rule: a turn below the line does not count",
+  upset: "Drives the rule: the heat that every line is drawn on",
+  frustrated: "Supporting evidence in the review queue only",
+  raised: "Supporting evidence in the review queue only",
+  deliberate: "Supporting evidence in the review queue only",
+  tone: "Supporting evidence in the review queue only",
 };
-const FIX_WORD = { word: "one word", pause: "run it through", pace: "pace", melody: "melody", listen: "listen again" };
-const DECISION_WORD = { pass: "Pass", repeat: "Repeat", "re-record": "Record again", unscored: "Not scored" };
+const CHANGES = {
+  to_system: "Turns where this is below the line are ignored: they do not count as scored and change nothing.",
+  upset: "Everything. Hand off when it reaches the upset line, or the irritated line together with re-asks or a second irritated turn.",
+  frustrated: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
+  raised: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
+  deliberate: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
+  tone: "Nothing in the rule. Shown beside each turn when a reviewer opens a call.",
+};
 
 async function api(path, opts) {
   const r = await fetch(path, opts);
@@ -28,15 +41,16 @@ async function api(path, opts) {
 }
 
 async function boot() {
-  try { S.D = await api("/api/data"); S.cap = Math.min(10, S.D.queue.rows.length); } catch { /* shows the gate */ }
-  // deep links: #queue, #agree, #how, #try/2 (opens the third stored attempt), #queue/<clip id>
+  try { S.D = await api("/api/data"); S.cap = Math.min(10, S.D.queue.calls.length); } catch { /* shows the gate */ }
+  // deep links: #try/2 (the third stored turn), #queue/<call id>, #agree, #how
   const [tab, arg] = location.hash.slice(1).split("/");
   if (S.D && ["try", "queue", "agree", "how"].includes(tab)) {
     S.tab = tab;
-    if (tab === "try" && arg && S.D.samples[+arg]) { const s = S.D.samples[+arg]; S.sample = +arg; S.res = sampleResult(s); }
-    if (tab === "queue" && arg) S.open = arg;
+    if (tab === "try" && arg && S.D.samples[+arg]) { S.sample = +arg; S.res = sampleResult(S.D.samples[S.sample]); S.reprompts = S.res.n_reprompts; S.prevIrr = S.res.prev_irritated; }
+    if (tab === "queue" && arg) { S.open = arg; S.flag = "all"; S.act = "any"; }
   }
   render();
+  if (S.tab === "queue" && S.open) { const el = document.querySelector(`[data-open="${CSS.escape(S.open)}"]`); if (el) el.scrollIntoView({ block: "center" }); }
 }
 
 // ------------------------------------------------------------------ shared pieces
@@ -48,33 +62,26 @@ function bars(items) {
   const top = Math.max(...items.map((i) => i.p));
   return `<div class="bars">${items.map((i) => `<div class="bar${i.p === top ? " hi" : ""}"><span class="lab">${esc(i.label)}</span><span class="track"><i style="width:${(i.p * 100).toFixed(1)}%"></i></span><span class="val num">${pct(i.p)}</span></div>`).join("")}</div>`;
 }
-function answerBlock(id, q, a, n) {
+// h: the signals the rule reads (to_system, upset, upset_probs, frustrated, raised, deliberate, tone)
+function answerBlock(id, q, h, n) {
   let items, sum = "";
-  if (q.type === "noul") items = [{ label: "Yes", p: a.noul }, { label: "No", p: 1 - a.noul }];
-  else if (q.type === "score") {
-    items = q.criteria.map((label, i) => ({ label: /^\d$/.test(label) ? `${label} of ${q.criteria.length}` : label, p: a.probabilities[String(i)] || 0 })).reverse();
-    sum = `mean ${(a.score + 1).toFixed(1)} of ${q.criteria.length}`;
-  } else items = q.criteria.map((c) => ({ label: c.name, p: a.probabilities[c.name] || 0 }));
+  if (id === "upset") {
+    items = q.criteria.map((label, i) => ({ label, p: h.upset_probs[i] || 0 })).reverse();
+    sum = `mean ${h.upset.toFixed(2)} of 4`;
+  } else if (id === "tone") items = q.criteria.map((c) => ({ label: c.name, p: h.tone[c.name] || 0 }));
+  else items = [{ label: "Yes", p: h[id] }, { label: "No", p: 1 - h[id] }];
   return `<div class="q"><div class="q-h"><span class="q-t">${n}. ${esc(q.instructions)}</span><span class="q-u">${esc(USED[id] || "")}</span></div>${bars(items)}${sum ? `<div class="small faint num" style="margin-top:3px">${sum}</div>` : ""}</div>`;
 }
-function answers(ans) {
+function answers(h) {
   const Q = S.D.questions.questions;
-  return Object.keys(Q).map((id, i) => (ans[id] ? answerBlock(id, Q[id], ans[id], i + 1) : "")).join("");
+  return Object.keys(Q).map((id, i) => answerBlock(id, Q[id], h, i + 1)).join("");
 }
-function wordChips(words) {
-  return `<div class="words">${words.map((w) => {
-    const cls = w.err === "Omission" ? "miss" : w.acc === null ? "" : w.acc < 60 ? "bad" : w.acc < 80 ? "low" : "";
-    return `<span class="w ${cls}">${esc(w.word)}${w.acc !== null && w.err !== "Omission" ? `<small class="num">${Math.round(w.acc)}</small>` : ""}</span>`;
-  }).join("")}</div>`;
-}
-function verdict(d) {
-  const coach = d.coach;
+function verdict(d, extra = "") {
   return `<div class="verdict"><div style="flex:1">
-      <div class="big tone-${d.decision}">${DECISION_WORD[d.decision] || d.decision}</div>
-      ${d.fix_text ? `<div class="fix">${esc(d.fix_text)}</div>` : d.decision === "pass" ? `<div class="fix muted">Move to the next sentence.</div>` : ""}
-    </div><div style="text-align:right">${coach ? `<span class="chip coach">Coach queue</span>` : `<span class="chip plain">No coach needed</span>`}
-      ${d.flags.includes("fallback") ? `<div style="margin-top:6px"><span class="chip plain">Fallback</span></div>` : ""}</div></div>
-    <ul class="reasons">${d.reasons.map((r) => `<li>${esc(r[0].toUpperCase() + r.slice(1))}.</li>`).join("")}</ul>`;
+      <div class="big tone-${d.action}">${ACT_WORD[d.action]}</div>
+      <div class="why">${esc(d.why[0].toUpperCase() + d.why.slice(1))}.</div>
+      <div class="what">${esc(S.D.rule.actions[d.action])}</div>
+    </div><div style="text-align:right">${d.fallback ? `<span class="chip plain">Fallback</span>` : ""}${extra}</div></div>`;
 }
 
 // ------------------------------------------------------------------ gate
@@ -92,62 +99,59 @@ function gate() {
 }
 
 // ------------------------------------------------------------------ view 1: upload & ask
+const sampleResult = (s) => ({ source: "sample", audio: s.audio, prompt: s.prompt, transcript: s.transcript, signals: s.h, decision: s.decision,
+  n_reprompts: s.n_reprompts, prev_irritated: s.prev_irritated, hume: { tokens: s.tokens, latency_ms: s.latency_ms, cost_usd: s.tokens * S.D.price_per_m / 1e6 } });
+
 function tryView() {
-  const sm = S.D.samples;
-  const left = `<div class="card"><h3>1. Pick a clip</h3>
-      <div class="samples">${sm.map((s, i) => `<button class="sample${S.sample === i ? " on" : ""}" data-sample="${i}"><span class="t">${esc(s.text)}</span><span class="d num">${s.dur.toFixed(1)} s</span></button>`).join("")}</div>
-      <p class="small faint" style="margin-top:8px">Six attempts from speakers the rule was never tuned on. Answers for these are stored, so they cost nothing to open.</p>
+  const sm = S.D.samples, fixed = S.res && S.res.source === "sample";
+  const left = `<div class="card"><h3>1. Pick a turn</h3>
+      <div class="samples">${sm.map((s, i) => `<button class="sample${S.sample === i ? " on" : ""}" data-sample="${i}"><span class="t">${esc(s.label)}<small>${rp(s.n_reprompts)} so far</small></span><span class="d num">${s.dur.toFixed(1)} s</span></button>`).join("")}</div>
+      <p class="small faint" style="margin-top:8px">Six caller turns, chosen by rule to cover each action. Their answers are stored, so opening them costs nothing.</p>
       <div class="or">or use your own</div>
-      <div class="field"><label for="script">What was the speaker asked to say?</label>
-        <textarea id="script" rows="2" maxlength="300" placeholder="The quick brown fox jumps over the lazy dog">${esc(S.script)}</textarea></div>
       <div class="field row">
         <button class="btn ghost${S.rec ? " rec-on" : ""}" id="rec">${S.rec ? "Stop" : "Record"}</button>
         <label class="btn ghost" style="cursor:pointer">Upload<input type="file" id="file" accept=".wav,.mp3,audio/wav,audio/mpeg" hidden></label>
         <span class="filepick" id="picked">${S.blobName ? esc(S.blobName) : "WAV or MP3, up to 30 s"}</span>
       </div>
-      <div class="field row"><label for="attempt" style="margin:0">Attempt number on this sentence</label>
-        <select id="attempt" style="width:70px">${[1, 2, 3, 4, 5].map((n) => `<option${S.attempt === n ? " selected" : ""}>${n}</option>`).join("")}</select></div>
-      <div class="field row"><button class="btn" id="ask" ${S.blob && !S.busy ? "" : "disabled"}>${S.busy ? "Listening…" : "Ask"}</button>
+      <div class="inputs">
+        <div class="field"><label for="rp">Re-prompts so far</label><input type="number" id="rp" min="0" max="99" step="1" value="${S.reprompts}" ${fixed ? "disabled" : ""}></div>
+        <div class="field"><label for="pv">Previous turn sounded</label><select id="pv" ${fixed ? "disabled" : ""}><option value="0"${S.prevIrr ? "" : " selected"}>not irritated</option><option value="1"${S.prevIrr ? " selected" : ""}>irritated</option></select></div>
+      </div>
+      <div class="field row"><button class="btn" id="ask" ${S.blob && !S.busy && !fixed ? "" : "disabled"}>${S.busy ? "Listening…" : "Ask"}</button>
         ${S.blob ? `<button class="btn ghost" id="hear">Play it back</button>` : ""}</div>
       ${S.err ? `<div class="err">${esc(S.err)}</div>` : ""}
     </div>`;
   let right;
   const r = S.res;
-  if (!r) right = `<div class="card empty">Pick one of the six attempts, or record a sentence, to see what listeners would say and what the learner is told.</div>`;
+  if (!r) right = `<div class="card empty">Pick one of the six turns, or record or upload one, to see what listeners would say and what the rule does with it.</div>`;
   else {
-    const az = r.azure;
     right = `<div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:14px"><div><span class="faint small">The learner was asked to say</span><div style="font-weight:550">${esc(r.script || "(no script given)")}</div></div>
-        ${r.audio ? `<button class="play" data-play="${esc(r.audio)}">Play</button>` : ""}</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;align-items:flex-start">
+        <div style="flex:1;min-width:0">${r.prompt ? `<div class="say"><span>The phone system had just said</span>${esc(r.prompt)}</div>` : `<span class="faint small">${rp(r.n_reprompts)} so far, previous turn ${r.prev_irritated ? "sounded irritated" : "did not sound irritated"}</span>`}
+          ${r.transcript ? `<div class="say"><span>A modern transcript of the caller</span>${esc(r.transcript)}</div>` : ""}</div>
+        ${r.audio ? `<button class="play" data-play="${esc(r.audio)}" style="margin-left:14px">Play</button>` : ""}</div>
       ${verdict(r.decision)}
       <div class="sect"><h3>What listeners would say</h3>
-        ${r.hume ? `<p class="small muted" style="margin-top:6px">Each bar is the share of listeners expected to give that answer. All seven are answered in one call.</p>${answers(r.hume.answers)}`
-                 : `<div class="note">The listener model did not answer (${esc(r.hume_error || "unknown")}). The learner still got a decision, from the phoneme score alone, and the attempt is marked so it can be re-scored later.</div>`}
-      </div>
-      <div class="sect"><h3>Word scores from the phoneme scorer</h3>
-        ${az ? `${wordChips(az.words)}<div class="kv num"><div><b>${Math.round(az.pron)}</b><span>overall, pass mark ${Math.round(S.D.rule.az_pass)}</span></div><div><b>${Math.round(az.accuracy)}</b><span>accuracy</span></div><div><b>${Math.round(az.fluency)}</b><span>fluency</span></div>${az.prosody != null ? `<div><b>${Math.round(az.prosody)}</b><span>prosody</span></div>` : ""}</div>`
-             : `<div class="note">${esc(r.azure_note || "Not run for this clip.")}</div>`}
+        ${r.signals ? `<p class="small muted" style="margin-top:6px">Each bar is the share of listeners expected to give that answer. All six are answered in one call.</p>${answers(r.signals)}`
+                    : `<div class="note">The listener model did not answer (${esc(r.hume_error || "unknown")}). The caller still got an action, from the phone system's own re-prompt count alone, and the turn is marked as a fallback.</div>`}
       </div>
       <div class="sect"><h3>This run</h3><div class="kv num">
-        ${r.hume ? `<div><b>${r.hume.latency_ms} ms</b><span>listener model${r.source === "sample" ? ", when scored" : ", from this server"}</span></div>` : ""}
-        ${az && az.latency_ms ? `<div><b>${az.latency_ms} ms</b><span>phoneme scorer</span></div>` : ""}
-        ${r.hume ? `<div><b>${r.hume.tokens}</b><span>input tokens</span></div><div><b>$${r.hume.cost_usd.toFixed(5)}</b><span>cost of this attempt</span></div>` : ""}
+        ${r.hume ? `<div><b>${r.hume.latency_ms} ms</b><span>listener model${r.source === "sample" ? ", when scored" : ", from this server"}</span></div>
+          <div><b>${r.hume.tokens}</b><span>input tokens</span></div><div><b>$${r.hume.cost_usd.toFixed(5)}</b><span>cost of this turn</span></div>` : `<div><b>none</b><span>no listener-model call was made or paid for</span></div>`}
         <div><b>${r.source === "sample" ? "Stored" : "Live"}</b><span>${r.source === "sample" ? "scored once, replayed" : "scored just now"}</span></div></div></div>
     </div>`;
   }
-  view.innerHTML = `<h2>Upload &amp; ask</h2><p class="lead">One spoken attempt in. Seven listener judgments out as probabilities, word scores beside them, and the one thing the learner is told.</p><div class="grid2">${left}${right}</div>`;
-  $("#script").oninput = (e) => { S.script = e.target.value; };
-  $("#attempt").onchange = (e) => { S.attempt = +e.target.value; };
+  view.innerHTML = `<h2>Upload &amp; ask</h2><p class="lead">One caller turn in. Six listener judgments out as probabilities, and the one thing the rule says to do: stay with the phone agent or hand the caller to a person.</p><div class="grid2">${left}${right}</div>`;
+  $("#rp").oninput = (e) => { S.reprompts = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)); };
+  $("#pv").onchange = (e) => { S.prevIrr = e.target.value === "1"; };
   $("#file").onchange = (e) => { const f = e.target.files[0]; if (!f) return; S.blob = f; S.blobName = f.name; S.sample = null; S.res = S.err = null; render(); };
   $("#rec").onclick = () => (S.rec ? stopRec() : startRec().catch((x) => { S.err = "The microphone is not available: " + x.message; render(); }));
   $("#ask").onclick = ask;
   if ($("#hear")) $("#hear").onclick = () => play(URL.createObjectURL(S.blob));
 }
-const sampleResult = (s) => ({ source: "sample", script: s.text, audio: `/audio/${s.utt}.wav`, decision: s.decision, azure: s.azure,
-  hume: { answers: s.answers, tokens: s.tokens, latency_ms: s.latency_ms, cost_usd: s.tokens * 0.47 / 1e6 } });
 function openSample(i) {
   S.sample = i; S.blob = null; S.blobName = null; S.err = null;
-  S.res = sampleResult(S.D.samples[i]);
+  S.res = sampleResult(S.D.samples[i]); S.reprompts = S.res.n_reprompts; S.prevIrr = S.res.prev_irritated;
   history.replaceState(null, "", `#try/${i}`);
   render(); play(S.res.audio);
 }
@@ -156,14 +160,14 @@ async function ask() {
   S.busy = true; S.err = null; render();
   try {
     const f = new FormData();
-    f.append("file", S.blob, S.blobName || "clip.wav"); f.append("script", S.script); f.append("attempt", String(S.attempt));
+    f.append("file", S.blob, S.blobName || "clip.wav"); f.append("reprompts", String(S.reprompts)); f.append("prev_irritated", S.prevIrr ? "true" : "false");
     S.res = await api("/api/ask", { method: "POST", body: f });
     S.res.audio = URL.createObjectURL(S.blob);
   } catch (x) { if (x.message !== "login") S.err = x.message; }
   S.busy = false; render();
 }
 
-// recording: 16 kHz mono 16-bit WAV, 30 s at most (what both services are sent)
+// recording: 16 kHz mono 16-bit WAV, 30 s at most
 async function startRec() {
   player.pause();
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, channelCount: 1 } });
@@ -201,123 +205,174 @@ function toWav(chunks, rate) {
   return new Blob([buf], { type: "audio/wav" });
 }
 
-// ------------------------------------------------------------------ view 2: coach queue
-function meter(pe) {
-  const R = S.D.rule;
-  return `<div class="meter"><i style="width:${(pe * 100).toFixed(1)}%"></i><span class="band" style="left:${R.t_lo * 100}%;width:${(R.t_pass - R.t_lo) * 100}%"></span></div>
-    <div class="meter-l num"><span>${pct(pe)} find it easy</span></div>`;
+// ------------------------------------------------------------------ view 2: calls to review
+function heatColor(h) {   // 0 to 3+ of 4: pale to the plum used for hand-offs
+  const t = Math.max(0, Math.min(1, h / 3)), a = [238, 236, 229], b = [122, 46, 77];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+}
+function strip(c) {
+  const n = c.turns.length;
+  const cells = c.turns.map((t) => {
+    const bg = !t.scored ? "#cfcfca" : t.action === "ignore" ? "#e4e3de" : heatColor(t.heat);
+    const tip = `turn ${t.turn}: ${t.scored ? `heat ${f2(t.heat)}, ${ACT_SHORT[t.action].toLowerCase()}` : "not scored"}, ${rp(t.n_reprompts)}`;
+    return `<i style="background:${bg}" title="${esc(tip)}"></i>`;
+  }).join("");
+  const at = (turn) => { const i = c.turns.findIndex((t) => t.turn === turn); return i < 0 ? null : ((i + 0.5) / n * 100).toFixed(2); };
+  const r = c.rule_turn !== null ? at(c.rule_turn) : null, k = c.counter_turn !== null ? at(c.counter_turn) : null;
+  return `<div class="strip">${cells}${r !== null ? `<b class="mk" style="left:${r}%" title="rule hands off at turn ${c.rule_turn}"></b>` : ""}${k !== null ? `<b class="mc" style="left:${k}%" title="counter rule hands off at turn ${c.counter_turn}"></b>` : ""}</div>`;
+}
+function meter(score) {
+  const R = S.D.rule, max = 4;
+  return `<div class="meter"><i style="width:${Math.min(100, score / max * 100).toFixed(1)}%"></i><span class="band" style="left:${R.warm / max * 100}%;width:${(R.hot - R.warm) / max * 100}%"></span></div>
+    <div class="meter-l num"><span>${f2(score)} of 4</span></div>`;
+}
+function callMatches(c) {
+  if (S.flag === "none" ? c.flags.length : S.flag !== "all" && !c.flags.includes(S.flag)) return false;
+  const a = S.act;
+  return a === "any" || (a === "rule" && c.rule_turn !== null) || (a === "norule" && c.rule_turn === null) || (a === "counter" && c.counter_turn !== null) || (a === "nocounter" && c.counter_turn === null);
 }
 function queueView() {
-  const Q = S.D.queue, sum = Q.summary;
-  const rows = Q.rows.filter((r) => S.qFilter === "all" || (S.qFilter === "coach" ? r.decision.coach : r.decision.decision === S.qFilter));
+  const Q = S.D.queue, sum = Q.summary, R = S.D.rule;
+  const ranked = Q.calls.map((c, i) => ({ c, rank: i + 1 }));
+  const list = ranked.filter((x) => callMatches(x.c));
   let cut = false;
-  const body = rows.map((r, i) => {
-    const d = r.decision, inCap = i < S.cap && d.coach;
+  const body = list.map(({ c, rank }, i) => {
     let line = "";
-    if (!cut && S.qFilter !== "pass" && S.qFilter !== "repeat" && (i >= S.cap || !d.coach)) { cut = true; if (i > 0) line = `<div class="cutline">Above this line: the ${i} attempts a coach hears today. Below: the app handles them alone.</div>`; }
-    const open = S.open === r.utt;
-    return `${line}<div class="qrow" data-open="${r.utt}">
-        <span class="rank num">${i + 1}</span>
-        <button class="play" data-play="/audio/${r.utt}.wav">Play</button>
-        <div class="script"><b>${esc(r.text)}</b><span>${esc(d.reasons.map((x) => x[0].toUpperCase() + x.slice(1)).join(". "))}.</span></div>
-        <div><span class="chip ${d.decision}">${DECISION_WORD[d.decision]}${d.fix && d.fix !== "noise" ? `: ${FIX_WORD[d.fix] || d.fix}` : ""}</span>${inCap ? ` <span class="chip coach">Coach</span>` : ""}</div>
-        <div class="c5">${meter(d.p_easy)}</div>
-        <div class="c6 num">${r.az.pron != null ? Math.round(r.az.pron) : "n/a"}<div class="meter-l">of 100</div></div>
-      </div>${open ? detail(r) : ""}`;
+    if (!cut && rank > S.cap) { cut = true; if (i > 0) line = `<div class="cutline">Above this line: the ${S.cap} calls a person listens to today. Below: not today.</div>`; }
+    const open = S.open === c.id;
+    return `${line}<div class="qrow calls" data-open="${esc(c.id)}">
+        <span class="rank num">${rank}</span>
+        <div class="cid"><b>${esc(c.id)}</b><span>${c.n_turns} turns, ${c.n_scored} scored · ${esc(c.outcome)}</span></div>
+        <div>${meter(c.queue_score)}</div>
+        <div class="where num"><div><span class="sw r"></span>Rule: <b>${c.rule_turn !== null ? `turn ${c.rule_turn}` : "never"}</b></div><div><span class="sw c"></span>Counters: <b>${c.counter_turn !== null ? `turn ${c.counter_turn}` : "never"}</b></div></div>
+        <div class="num">${c.final_reprompts}<div class="meter-l">${c.final_reprompts === 1 ? "re-prompt" : "re-prompts"}</div></div>
+        <div class="flags c6">${c.flags.map((f) => `<span class="chip flag">${esc(f)}</span>`).join("") || `<span class="faint small">no flag</span>`}</div>
+        <div class="c7">${strip(c)}</div>
+      </div>${open ? detail(c) : ""}`;
   }).join("");
-  view.innerHTML = `<h2>Coach queue</h2>
-    <p class="lead">${sum.n.toLocaleString()} attempts from ${sum.speakers} speakers the rule never saw, ${Q.rows.length} of them shown here. Coach time is the scarce thing, so attempts are ranked by how much a person adds: listeners would split, or the listener model and the phoneme scorer point opposite ways.</p>
+  view.innerHTML = `<h2>Calls to review</h2>
+    <p class="lead">Every call in the ${esc(sum.split)} set with at least one scored turn, ranked by how upset the caller sounded at the worst two scored turns. A person has time for a few calls a day: the line below marks where today's listening stops. The flags show where hearing the caller finds something that the phone system's own counts do not.</p>
     <div class="tiles num">
-      <div class="tile"><b>${pct(sum.share.pass)}</b><span>pass</span><small>move to the next sentence</small></div>
-      <div class="tile"><b>${pct(sum.share.repeat)}</b><span>repeat with one fix</span><small>${Object.entries(sum.fixes).map(([k, v]) => `${k} ${pct(v)}`).join(" · ")}</small></div>
-      <div class="tile"><b>${pct(sum.share.coach)}</b><span>worth a coach's ear</span><small>of all attempts, before capacity</small></div>
-      <div class="tile"><b>${sum.latency_p50_ms} ms</b><span>listener model, median</span><small>${sum.latency_p95_ms} ms at the 95th percentile</small></div>
-      <div class="tile"><b>$${(sum.cost_per_attempt * 1000).toFixed(2)}</b><span>per 1,000 attempts</span><small>${sum.tokens_median} input tokens each</small></div>
+      <div class="tile"><b>${sum.calls}</b><span>calls</span><small>with at least one scored turn</small></div>
+      <div class="tile"><b>${sum.rule}</b><span>the rule hands off</span><small>at some turn</small></div>
+      <div class="tile"><b>${sum.counter}</b><span>the counter rule hands off</span><small>at ${R.counter_N} re-prompts</small></div>
+      <div class="tile"><b>${sum.both}</b><span>both hand off</span></div>
+      <div class="tile"><b>${sum.neither}</b><span>neither hands off</span></div>
     </div>
     <div class="toolbar">
-      <div class="seg">${[["all", "All"], ["coach", "Coach queue"], ["repeat", "Repeat"], ["pass", "Pass"]].map(([k, l]) => `<button data-f="${k}" class="${S.qFilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
-      <label class="cap">Coach has time for <input type="range" id="cap" min="0" max="${Math.min(40, Q.rows.filter((r) => r.decision.coach).length)}" value="${S.cap}"> <b class="num" id="capn">${S.cap}</b> today</label>
+      <div class="seg">${[["all", "All"], ...FLAGS.map((f) => [f, f]), ["none", "No flag"]].map(([k, l]) => `<button data-flag="${esc(k)}" class="${S.flag === k ? "on" : ""}">${esc(l[0].toUpperCase() + l.slice(1))}</button>`).join("")}</div>
+      <label class="cap">Action <select id="act" class="sel">${[["any", "Any"], ["rule", "Rule hands off"], ["norule", "Rule never hands off"], ["counter", "Counter rule hands off"], ["nocounter", "Counter rule never hands off"]].map(([k, l]) => `<option value="${k}"${S.act === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="cap">A person can listen to <input type="range" id="cap" min="0" max="${Math.min(40, Q.calls.length)}" value="${S.cap}"> <b class="num" id="capn">${S.cap}</b> calls today</label>
     </div>
+    <div class="legend" style="margin-bottom:10px"><span><span class="sw r"></span>rule hands off</span><span><span class="sw c"></span>counter rule hands off (at ${R.counter_N} re-prompts)</span>
+      <span><span class="cell" style="background:${heatColor(0)}"></span>calm</span><span><span class="cell" style="background:${heatColor(1.5)}"></span>irritated</span><span><span class="cell" style="background:${heatColor(3)}"></span>upset</span>
+      <span><span class="cell" style="background:#cfcfca"></span>not scored</span><span><span class="cell" style="background:#e4e3de"></span>no speech to the system</span><span>One cell per caller turn, in order.</span></div>
     <div class="card" style="padding:0">
-      <div class="qrow qhead"><span>#</span><span></span><span>Sentence and why it ranks here</span><span>Decision</span><span class="c5">Listeners</span><span class="c6">Phoneme score</span></div>
-      ${body || `<div class="empty">Nothing in this filter.</div>`}
+      <div class="qrow calls qhead"><span>#</span><span>Call</span><span>Worst two turns</span><span>Hands off at</span><span></span><span class="c6">Flags</span><span class="c7">Heat by turn</span></div>
+      ${body || `<div class="empty">No call matches these filters.</div>`}
     </div>`;
   $("#cap").oninput = (e) => { $("#capn").textContent = e.target.value; };
   $("#cap").onchange = (e) => { S.cap = +e.target.value; queueView(); };
+  $("#act").onchange = (e) => { S.act = e.target.value; S.open = null; queueView(); };
 }
-function detail(r) {
-  const e = r.experts;
-  return `<div class="detail"><div class="cols">
-    <div><h3 style="margin-top:16px">What listeners would say</h3>${answers(r.answers)}</div>
-    <div>
-      <h3 style="margin-top:16px">What the learner is told</h3><p style="margin-top:6px">${esc(r.decision.fix_text || "Move to the next sentence.")}</p>
-      <h3 style="margin-top:18px">Phoneme scorer</h3>
-      <div class="kv num"><div><b>${r.az.pron != null ? Math.round(r.az.pron) : "n/a"}</b><span>overall, pass mark ${Math.round(S.D.rule.az_pass)}</span></div>
-        <div><b>${r.az.worst_word ? esc(r.az.worst_word) : "n/a"}</b><span>weakest word${r.az.worst_word_acc != null ? `, ${Math.round(r.az.worst_word_acc)}` : ""}</span></div></div>
-      <h3 style="margin-top:18px">Measured from the waveform</h3>
-      <div class="kv num"><div><b>${r.measured.wps.toFixed(1)}</b><span>words per second</span></div><div><b>${pct(r.measured.pause_share)}</b><span>of the clip is pauses</span></div></div>
-      <h3 style="margin-top:18px">A plain transcript would show</h3><p style="margin-top:6px" class="muted">${r.stt && r.stt.hyp ? `"${esc(r.stt.hyp)}"${r.stt.exact ? " (matches the script word for word)" : ""}` : "not available"}</p>
-      <h3 style="margin-top:18px">Five experts, sentence accuracy out of 10</h3>
-      <div class="experts num">${e.accuracy.map((v) => `<span class="${v >= 7 ? "g" : "b"}">${v}</span>`).join("")}</div>
-      <p class="small faint" style="margin-top:6px">Shown for checking the rank. The rule never sees these. ${e.good_votes} of 5 scored it 7 or more.</p>
-    </div></div></div>`;
+function detail(c) {
+  const R = S.D.rule;
+  const rows = c.turns.map((t) => {
+    const h = t.h;
+    const sup = h ? `to the system ${pct(h.to_system)} · frustrated ${pct(h.frustrated)} · raised ${pct(h.raised)} · deliberate ${pct(h.deliberate)} · sounds ${Object.entries(h.tone).sort((a, b) => b[1] - a[1])[0][0].toLowerCase()} (${pct(Object.values(h.tone).sort((a, b) => b - a)[0])})` : "";
+    return `<div class="trow${t.action === "handoff" ? " hand" : ""}">
+      <span class="num faint">${t.turn}</span>
+      ${t.audio ? `<button class="play" data-play="${esc(t.audio)}">Play</button>` : `<span></span>`}
+      <div><div class="sys">System: ${esc(t.prompt || "(nothing recorded)")}</div>
+        <div class="said${t.transcript ? "" : " none"}">${t.transcript ? esc(t.transcript) : "(no transcript)"}</div>
+        <div class="faint small num" style="margin-top:2px">${t.dur.toFixed(1)} s · ${rp(t.n_reprompts)} so far</div></div>
+      <div class="c4">${t.scored ? `<span class="heat num">Heat ${f2(t.heat)}</span> <span class="chip ${t.action}">${ACT_SHORT[t.action]}</span>` : `<span class="chip plain">Not scored</span>`}
+        <div class="small muted" style="margin-top:3px">${esc(t.why[0].toUpperCase() + t.why.slice(1))}.</div>${sup ? `<div class="sup num">${sup}</div>` : ""}</div>
+      <div class="lt"><b>${esc(TAG[t.tag] || t.tag || "no tag")}</b><div class="small num">${t.iq ? `three listeners rated the exchange ${t.iq.join(", ")} of 5` : "no exchange ratings"}</div></div>
+    </div>`;
+  }).join("");
+  return `<div class="detail"><div class="detail-top"><div><h3>Turn by turn</h3><p class="small muted" style="margin-top:4px">Call class by the listener's tags: ${esc(CLS[c.cls])}${c.first_angry !== null ? `; first angry tag at turn ${c.first_angry}` : ""}. The rule hands off ${c.rule_turn !== null ? `at turn ${c.rule_turn}: ${esc(c.rule_why)}` : "never in this call"}.</p></div>
+      <span class="small faint">${c.turns.filter((t) => t.audio).length ? "Play buttons appear where audio is included." : "Audio is not included for this call."}</span></div>
+    <div class="tl"><div class="trow thead"><span>#</span><span></span><span>What was said</span><span class="c4">What the rule saw</span><span class="lt">Listener's tag (not seen by the rule)</span></div>${rows}</div></div>`;
 }
 
 // ------------------------------------------------------------------ view 3: agreement
-function ci(k, n) {            // Wilson 95% interval
-  if (!n) return "";
-  const z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
-  return `${pct(Math.max(0, c - h))} to ${pct(Math.min(1, c + h))}`;
+function method() {
+  return `<div class="card"><h3>How the labels are made</h3><ol class="steps">
+      <li><b>Clips chosen before scoring.</b> A seeded rule picks the turns to label from calls held out of all tuning, spread across calm, irritated and angry callers. The list is committed to the repository before any of them is scored.</li>
+      <li><b>Labeled blind.</b> The labeling page plays the clip and shows what the phone system had just said. It shows no listener tag and no model output. Each turn gets an upset rating, a yes or no on handing off now, and whether the caller can be heard.</li>
+      <li><b>Label file committed before the model hears the clips.</b> The hash of the label file is in the repository history, ahead of the scoring run.</li>
+      <li><b>Disagreements listed, not hidden.</b> Every turn where his hand-off answer differs from the rule's action is shown with his note, the rule's reason and the audio.</li></ol></div>`;
+}
+function table2(title, t, who) {
+  return `<div class="card"><h3>${esc(title)}</h3>
+    <table class="table-2x2" style="margin-top:8px"><tr><th></th><th>${who} hands off</th><th>${who} does not</th></tr>
+      <tr><td class="k">He would hand off</td><td class="num hl">${t.yy}</td><td class="num">${t.yn}</td></tr>
+      <tr><td class="k">He would not</td><td class="num">${t.ny}</td><td class="num hl">${t.nn}</td></tr></table>
+    <p class="small faint num" style="margin-top:8px">Agreement ${pct(t.agree)}${t.kappa !== null ? `, Cohen's kappa ${t.kappa.toFixed(2)}` : ""}.</p></div>`;
 }
 function agreeView() {
   const A = S.D.agreement;
-  const method = `<div class="card"><h3>How the labels were made</h3><ol class="steps">
-      <li><b>130 clips chosen by a seeded rule</b> from speakers held out of all tuning, spread across weak, middling and strong attempts. Committed to the repository before any of them was scored.</li>
-      <li><b>Labeled blind.</b> The labeling page shows the clip and the script and nothing else: no model answer, no expert score, no phoneme score. Every label carries a written note.</li>
-      <li><b>Label file committed before the model heard the clips.</b> The commit hash is in the repository history, ahead of the scoring run.</li>
-      <li><b>30 clips labeled a second time</b> on a later day, to measure how often one listener agrees with himself. No model can be asked to beat that.</li></ol></div>`;
   if (A.status !== "ready") {
-    view.innerHTML = `<h2>Agreement</h2><p class="lead">The model against one listener's own labels, with every disagreement listed.</p>
-      <div class="card"><h3>Status</h3><p style="margin-top:8px"><b class="num">${A.labeled || 0} of ${A.n || 130}</b> clips labeled so far. The comparison appears here once the label file is committed and the clips are scored. Until then the model has not heard these clips.</p></div>${method}`;
+    view.innerHTML = `<h2>Agreement</h2><p class="lead">The rule against one listener's own blind labels, with every disagreement listed.</p>
+      <div class="card"><h3>Status</h3><p style="margin-top:8px"><b class="num">${A.labeled || 0} of ${A.n}</b> turns labeled so far. The comparison appears here once the label file is committed and its turns are scored. Until then the model has not heard those turns.</p></div>${method()}`;
     return;
   }
-  const dq = A.questions.find((q) => q.id === S.aFilter) || A.questions[0];
-  const list = A.clips.filter((c) => c.disagree.includes(dq.id));
+  const tiles = [
+    { v: pct(A.handoff_rule.agree), l: "his hand-off answer matches the rule's action", s: `${A.handoff_rule.yy + A.handoff_rule.nn} of ${A.n}${A.handoff_rule.kappa !== null ? ` · kappa ${A.handoff_rule.kappa.toFixed(2)}` : ""}` },
+    { v: A.upset_vs_hume.rho !== null ? A.upset_vs_hume.rho.toFixed(2) : "n/a", l: "his upset rating against the model's", s: `Spearman, ${A.upset_vs_hume.n} turns` },
+    { v: A.upset_vs_tag.rho !== null ? A.upset_vs_tag.rho.toFixed(2) : "n/a", l: "his upset rating against the original listener's tag", s: `Spearman, ${A.upset_vs_tag.n} turns with a tag` },
+    { v: A.cannot_hear.n ? `${A.cannot_hear.k} of ${A.cannot_hear.n}` : "none", l: "turns he could not hear the caller on, where the model also says no speech to the system", s: A.cannot_hear.n ? `line: below ${pct(S.D.rule.sys_lo)}` : "no such turns among his labels" },
+  ];
+  const rows = A.rows.filter((r) => !S.aOnly || r.disagree.length);
   view.innerHTML = `<h2>Agreement</h2>
-    <p class="lead">${A.n} clips from held-out speakers, labeled blind by ${esc(A.rater)} before the model heard them. Intervals are 95%.</p>
-    <div class="tiles num">${A.headline.map((h) => `<div class="tile"><b>${pct(h.k / h.n)}</b><span>${esc(h.label)}</span><small>${h.k} of ${h.n} · ${ci(h.k, h.n)}</small></div>`).join("")}</div>
-    <div class="card" style="margin-top:16px"><h3>Question by question</h3>
-      <table style="margin-top:8px"><tr><th>Question</th><th>His answers</th><th class="n">Model agrees</th><th class="n">95% interval</th><th class="n">Model expected to agree</th><th class="n">Disagreements</th></tr>
-      ${A.questions.map((q) => `<tr><td>${esc(q.text)}</td><td class="muted">${esc(q.dist)}</td><td class="n num">${pct(q.k / q.n)} <span class="faint">(${q.k}/${q.n})</span></td><td class="n num">${ci(q.k, q.n)}</td><td class="n num">${q.expected != null ? pct(q.expected) : ""}</td>
-        <td class="n"><button class="btn ghost" style="padding:3px 10px;font-size:13px" data-af="${q.id}">${q.n - q.k} ${S.aFilter === q.id ? "shown" : "show"}</button></td></tr>`).join("")}</table>
-      <p class="small faint" style="margin-top:10px">"Model expected to agree" is the model's own forecast: the average probability it gave to its top answer. If the forecast is honest, it matches the column beside it.</p></div>
-    ${A.matrix ? `<div class="card"><h3>Pass or repeat: his call against each system</h3><table style="margin-top:8px"><tr><th></th><th class="n">Both pass</th><th class="n">Both repeat</th><th class="n">System passes, he would not</th><th class="n">System repeats, he would pass</th></tr>
-      ${A.matrix.map((m) => `<tr><td>${esc(m.label)}</td><td class="n num">${m.pp}</td><td class="n num">${m.rr}</td><td class="n num">${m.pr}</td><td class="n num">${m.rp}</td></tr>`).join("")}</table></div>` : ""}
-    <div class="card"><h3>Disagreements on: ${esc(dq.text)} (${list.length})</h3>
-      ${list.map((c) => `<div class="dis"><button class="play" data-play="/audio/${c.utt}.wav">Play</button><div>
-        <b style="font-weight:550">${esc(c.text)}</b>
-        <div class="who"><span class="chip plain">He said: ${esc(c.mine[dq.id])}</span><span class="chip plain">Model: ${esc(c.model[dq.id])}</span><span class="chip ${c.rule}">Rule: ${DECISION_WORD[c.rule]}</span><span class="chip plain">Experts: ${c.good_votes} of 5 good</span>${c.pron != null ? `<span class="chip plain">Phoneme score ${Math.round(c.pron)}</span>` : ""}</div>
-        <p class="small" style="margin-top:6px"><span class="faint">His note:</span> <q>${esc(c.note)}</q></p></div></div>`).join("") || `<div class="empty">No disagreements on this question.</div>`}
-    </div>${method}`;
+    <p class="lead">${A.n} turns labeled blind by ${esc(A.rater)} before the model heard them. His answers on each turn, against what the rule did on that turn when run over the whole call in order.</p>
+    <div class="tiles num">${tiles.map((t) => `<div class="tile"><b>${esc(t.v)}</b><span>${esc(t.l)}</span><small>${esc(t.s)}</small></div>`).join("")}
+      ${A.repeat ? `<div class="tile"><b>${pct(A.repeat.exact)}</b><span>his hand-off answer agrees with itself on a second pass</span><small>${A.repeat.n} turns · upset differs by ${A.repeat.mad.toFixed(2)} on average</small></div>` : ""}</div>
+    <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:16px">${table2("His hand-off against the rule", A.handoff_rule, "Rule")}${table2("His hand-off against the counter rule", A.handoff_counter, "Counter rule")}</div>
+    <div class="card rowlist" style="margin-top:16px"><div class="hdr"><h3>Turn by turn (${rows.length})</h3>
+      <div class="seg"><button data-aonly="1" class="${S.aOnly ? "on" : ""}">Disagreements</button><button data-aonly="0" class="${S.aOnly ? "" : "on"}">All turns</button></div></div>
+      ${rows.map((r) => `<div class="arow"><button class="play" data-play="${esc(r.audio)}">Play</button><div>
+          <div class="sys small faint">System: ${esc(r.prompt || "(nothing recorded)")}</div>
+          <div style="margin-top:2px">${r.transcript ? esc(r.transcript) : `<span class="faint">(no transcript)</span>`}</div>
+          <div class="chips"><span class="chip plain num">Heat ${f2(r.heat)}</span><span class="chip ${r.action}${r.disagree.includes("hand-off") ? " pill-on" : ""}">Rule: ${ACT_SHORT[r.action]}</span><span class="chip plain num">${rp(r.n_reprompts)}</span><span class="chip plain">Listener tag: ${esc(TAG[r.tag] || r.tag)}</span></div>
+          <p class="small muted" style="margin-top:6px">${esc(r.why[0].toUpperCase() + r.why.slice(1))}.</p></div>
+        <div class="mine"><b>His answers</b><div class="num">Upset ${r.mine.upset} of 4 · hand off ${r.mine.handoff ? "yes" : "no"}${r.mine.to_system === false ? " · could not hear the caller" : ""}</div>
+          ${r.mine.note ? `<p class="small" style="margin-top:6px"><span class="faint">His note:</span> <q style="quotes:none;font-style:italic">${esc(r.mine.note)}</q></p>` : ""}</div></div>`).join("") || `<div class="empty">No disagreements.</div>`}
+    </div>${method()}`;
 }
 
 // ------------------------------------------------------------------ view 4: how it decides
 function howView() {
-  const R = S.D.rule, Q = S.D.questions.questions;
-  view.innerHTML = `<h2>How it decides</h2><p class="lead">One rule, plain arithmetic, no second model. Thresholds were fitted on development speakers and frozen in a commit before any held-out clip was scored.</p>
-    <div class="card"><h3>The rule</h3><ol class="steps">
-      <li><b>Pass</b> when at least ${pct(R.t_pass)} of listeners would call the attempt easy to understand (4 or 5 on question 2) and at least ${pct(R.w_pass)} would recognise every word.</li>
-      <li><b>Record again</b> when it does not pass and background noise is near certain (${pct(R.noise_hi)} or more). Noise lowers every other answer, so the speech is not judged through it.</li>
-      <li><b>Repeat with one fix</b> otherwise. The fix is the first that applies: a word the phoneme scorer puts under ${R.az_word_bad}, or under ${pct(R.w_lo)} recognising every word; a stop inside the sentence (${pct(R.pause_hi)} or more hear one); slow pace (${pct(R.slow_hi)}); flat melody (${pct(R.mono_hi)}); failing all of those, listen to the model again.</li>
-      <li><b>Coach queue</b> when a person adds something: listeners would split (${pct(R.t_lo)} to ${pct(R.t_pass)} find it easy); the listener model and the phoneme scorer point opposite ways (their estimates of the chance the attempt is good differ by ${pct(R.gap_hi)} or more); the two opposite questions disagree; or the learner is on attempt ${R.stuck_after} or later without a pass. Ranked by the size of the disagreement plus how close listeners are to an even split.</li>
-      <li><b>If the listener model is slow or down</b> (no answer in 4 seconds), the learner still gets a decision from the phoneme score alone and the attempt is marked for re-scoring.</li></ol></div>
-    <div class="card"><h3>Where the pass mark comes from</h3>
-      <p style="margin-top:8px">Telling a learner "fine" when listeners would struggle is counted as ${R.fp_cost} times worse than one needless repeat. With that ratio, passing is the cheaper mistake only when the chance the attempt is good is ${pct(R.fp_cost / (R.fp_cost + 1))} or more, which on development speakers falls at ${pct(R.t_pass)} of listeners finding it easy. Change the ratio and the mark moves; nothing else in the rule does.</p></div>
-    <div class="card"><h3>The seven questions, in the order they are always asked</h3>
-      <table style="margin-top:8px"><tr><th>#</th><th>Question</th><th>Answers</th><th>What it changes</th></tr>
-      ${Object.entries(Q).map(([id, q], i) => `<tr><td class="num">${i + 1}</td><td>${esc(q.instructions)}</td><td class="muted">${q.type === "noul" ? "Yes / No" : q.type === "score" ? `${esc(q.criteria[0])} … ${esc(q.criteria[q.criteria.length - 1])} (${q.criteria.length} steps)` : q.criteria.map((c) => esc(c.name)).join(" / ")}</td><td>${esc(USED[id])}</td></tr>`).join("")}</table>
-      <p class="small faint" style="margin-top:10px">No question asks about feelings, and none asks how native the speaker sounds. The answers are about one attempt, never about the person.</p></div>
-    <div class="card"><h3>This demo's own budget</h3><p style="margin-top:8px" class="num">${S.D.spend.calls} live calls and ${S.D.spend.tokens.toLocaleString()} input tokens so far, against a cap of ${S.D.spend.cap.toLocaleString()}. Past the cap, uploads get the fallback path. The six stored attempts and both other views never call the model.</p></div>`;
+  const R = S.D.rule, Q = S.D.questions.questions, C = R.cost;
+  const usd = (x) => `$${x.toFixed(2)}`;
+  view.innerHTML = `<h2>How it decides</h2><p class="lead">One rule, plain arithmetic, no second model. It runs turn by turn and only looks backwards, so it can run while the call is live. The lines were fitted on development calls and frozen in a commit before any held-out call was scored.</p>
+    <div class="card"><h3>The rule, for each caller turn in order</h3><ol class="steps">
+      <li><b>Too short to score.</b> A turn under one second is not scored. The action is keep and nothing changes.</li>
+      <li><b>No speech to the system.</b> If the answer to "talking to the phone system" is under ${pct(R.sys_lo)}, the turn is ignored: it does not count as scored and does not move the irritated memory.</li>
+      <li><b>Hand off, upset now.</b> The upset answer is ${R.hot.toFixed(2)} of 4 or more.</li>
+      <li><b>Hand off, irritated and re-asked.</b> The upset answer is ${R.warm.toFixed(2)} or more and the phone system has re-asked ${R.strikes} times or more.</li>
+      <li><b>Hand off, irritated twice running.</b> The upset answer is ${R.warm.toFixed(2)} or more on this scored turn and on the one before it.</li>
+      <li><b>Watch.</b> The upset answer is ${R.warm.toFixed(2)} or more and none of the above applies. One more like it hands off.</li>
+      <li><b>Keep.</b> Everything else. The caller stays with the phone agent.</li></ol>
+      <ul class="reasons" style="margin-top:14px"><li>The phone system's own re-prompt count says the system is struggling. The upset answer says the caller sounds upset. The rule uses each for its own job.</li>
+        <li>Calls to review are ranked by the mean of the two highest heats in the call, so one loud turn does not outrank a call that stayed tense.</li>
+        <li>The comparison rule is what a phone system can do without hearing the caller: hand off when it has re-asked ${R.counter_N} times.</li>
+        <li>If the listener model is slow or down (no answer in 4 seconds), uploads fall back to the comparison rule and are marked as a fallback.</li></ul></div>
+    <div class="card"><h3>The cost assumption, and where the lines come from</h3>
+      <p style="margin-top:8px">The lines were chosen by pricing two mistakes. A needless hand-off costs about <b class="num">${usd(C.needless_handoff_usd)}</b>: ${usd(C.person_contact_usd)} for a contact a person handles, against ${usd(C.self_service_usd)} for self-service. A missed upset caller is priced at ${R.cost_miss} needless hand-offs, about <b class="num">${usd(C.missed_caller_usd)}</b>. Both figures are assumptions made for this demonstration, not measurements. They are the buyer's numbers to replace: change the ratio and the lines move, and nothing else in the rule does.</p>
+      <p class="small faint" style="margin-top:10px">${esc(C.source)} Fitted on ${esc(R.fitted_on)}. ${esc(R.note)}</p></div>
+    <div class="card"><h3>The six questions, in the order they are always asked</h3>
+      <table style="margin-top:8px"><tr><th>#</th><th>Question</th><th>Answers</th><th>What it changes in the rule</th></tr>
+      ${Object.entries(Q).map(([id, q], i) => `<tr><td class="num">${i + 1}</td><td>${esc(q.instructions)}</td><td class="muted">${q.type === "noul" ? "Yes / No" : q.type === "score" ? `${esc(q.criteria[0])} … ${esc(q.criteria[q.criteria.length - 1])} (${q.criteria.length} steps)` : q.criteria.map((c) => esc(c.name)).join(" / ")}</td><td>${esc(CHANGES[id])}</td></tr>`).join("")}</table>
+      <p class="small faint" style="margin-top:10px">Only "upset" and "talking to the phone system" drive the rule. The other four are not used by it; they are shown beside each turn in the review queue as supporting evidence for the person listening. Each question asks what a listener would hear. None asks what the caller feels.</p></div>
+    <div class="card"><h3>What the rule does not do</h3><ul class="reasons" style="margin-top:8px">
+      <li>It does not score turns under one second. They are shown in the queue as not scored.</li>
+      <li>It never scores or describes the person who takes the call, only the caller's side of it.</li>
+      <li>It says how a caller sounds, not what the caller feels. A hand-off is a suggestion to a person, not a finding about someone.</li>
+      <li>It does not read the words. The transcripts in the queue are there for the reviewer; the rule never sees them, nor the listener tags beside them.</li>
+      <li>It looks backwards only, so it can be late by one turn and cannot see how a call ends.</li></ul></div>
+    <div class="card"><h3>This demo's own budget</h3><p style="margin-top:8px" class="num">${S.D.spend.calls} live calls and ${S.D.spend.tokens.toLocaleString()} input tokens so far, against a cap of ${S.D.spend.cap.toLocaleString()}. Past the cap, uploads get the fallback path. The six stored turns and the other views never call the model.</p></div>`;
 }
 
 // ------------------------------------------------------------------ shell
@@ -328,13 +383,13 @@ function render() {
   ({ try: tryView, queue: queueView, agree: agreeView, how: howView })[S.tab]();
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-tab],[data-play],[data-sample],[data-f],[data-af],[data-open]");
+  const t = e.target.closest("[data-tab],[data-play],[data-sample],[data-flag],[data-aonly],[data-open]");
   if (!t) return;
   if (t.dataset.tab) { S.tab = t.dataset.tab; player.pause(); window.scrollTo(0, 0); history.replaceState(null, "", `#${S.tab}`); render(); }
   else if (t.dataset.play) { e.stopPropagation(); play(t.dataset.play); }
   else if (t.dataset.sample) openSample(+t.dataset.sample);
-  else if (t.dataset.f) { S.qFilter = t.dataset.f; S.open = null; render(); }
-  else if (t.dataset.af) { S.aFilter = t.dataset.af; render(); }
-  else if (t.dataset.open && !e.target.closest(".detail")) { S.open = S.open === t.dataset.open ? null : t.dataset.open; render(); }
+  else if (t.dataset.flag) { S.flag = t.dataset.flag; S.open = null; render(); }
+  else if (t.dataset.aonly) { S.aOnly = t.dataset.aonly === "1"; render(); }
+  else if (t.dataset.open && !e.target.closest(".detail")) { S.open = S.open === t.dataset.open ? null : t.dataset.open; history.replaceState(null, "", S.open ? `#queue/${S.open}` : "#queue"); render(); }
 });
 boot();

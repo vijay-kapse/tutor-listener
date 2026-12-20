@@ -1,32 +1,26 @@
 {
- "t_pass": 0.597,
- "t_lo": 0.415,
- "w_pass": 0.5,
- "w_lo": 0.35,
- "noise_hi": 0.99,
- "pause_hi": 0.589,
- "slow_hi": 0.903,
- "mono_hi": 0.913,
- "az_pass": 79.8,
- "az_word_bad": 60.0,
- "stuck_after": 3,
- "az_calibration": [
-  32.8738,
-  -25.1149
- ],
- "gap_hi": 0.5,
- "fp_cost": 3.0,
- "calibration": [
-  12.0276,
-  -6.0819
- ],
- "fitted_on": "400 development clips, 67 speakers, question set V1",
- "fix_text": {
-  "word": "Say the marked word again on its own, then the whole sentence.",
-  "pause": "Read it once silently, then say it through without stopping.",
-  "pace": "Same sentence, a little faster. Link the words.",
-  "melody": "Pick the one word that matters most and lift it.",
-  "listen": "Listen to the model once more and try again.",
-  "noise": "Too much background noise to judge. Record again somewhere quieter."
+ "sys_lo": 0.3,
+ "hot": 2.0,
+ "warm": 1.5,
+ "strikes": 8,
+ "counter_N": 3,
+ "text_thr": 0.45,
+ "loud_thr": -22.4,
+ "cost_miss": 5,
+ "cost_waste": 1,
+ "fitted_on": "81 development calls (9 with hot anger, 44 with none, 28 with slight anger only), question set CALLER_V1",
+ "note": "The cost-minimising setting on development calls was hot 2.1, warm 1.6, strikes 10 (cost 1), but it sits on a cliff: warm 1.7 costs 16. Frozen instead: the setting whose worst neighbour (hot and warm 0.1 either way) is cheapest. Development cost 2.",
+ "actions": {
+  "keep": "Stay with the phone agent.",
+  "watch": "Stay with the phone agent for now. One more irritated-sounding turn hands the caller to a person.",
+  "handoff": "Hand the caller to a person now.",
+  "ignore": "No speech to the phone system was heard, so this turn does not count."
+ },
+ "cost": {
+  "person_contact_usd": 13.5,
+  "self_service_usd": 1.84,
+  "needless_handoff_usd": 11.66,
+  "missed_caller_usd": 58.0,
+  "source": "PREREG.md, step 5. Assumptions, not measurements."
  }
 }
