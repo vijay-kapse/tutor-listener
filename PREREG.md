@@ -57,3 +57,13 @@ This file is committed before each step it describes. The commit history is the 
 **What had been seen when this was changed.** Development clips only. The run that scores the 1,090 held-out clips was in progress and none of its output had been opened. The 130 labeled clips had not been scored.
 
 **Added to the report list.** 7. Coach-queue yield on held-out clips: among the top k of the queue, the share where the five experts split 2-3 or 3-2, or where the rule's pass/repeat differs from the expert majority, against the same share over all clips.
+
+## Step 3: no-script check on held-out speakers (written 20 December 2026, before the run)
+
+**Where this came from.** An exploratory run on the 400 development clips asked both systems to judge each attempt without being told the script (`src/scriptfree.py`). That is the situation in open conversation practice. It was not planned in advance, so on its own it is a lead, not a result.
+
+**The confirmation.** The same comparison, once, on 300 of the 1,090 held-out clips chosen with seed 762. Hume gets question set `V1_FREE` and no script line. Azure gets no reference text. Target as before: at least 3 of 5 experts scored accuracy 7 or more; secondary, fluency 8 or more.
+
+**What is reported, whichever way it falls.** AUC of each system with and without the script, and the differences (Hume without script minus Azure without script; each system's loss from losing the script), with speaker-clustered intervals. 300 clips is chosen to stay inside the free speech-scoring quota, not for power; a small difference will not be detectable.
+
+**Limit stated now.** These are read sentences judged without their script. That is a stand-in for free speech, not free speech.

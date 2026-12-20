@@ -61,3 +61,9 @@ V1 = OrderedDict([
         "instructions": "Is there background noise or hiss over the speech?",
     }),
 ] + [(k, v) for k, v in V0.items() if k != "clear_recording"])
+
+
+# Exploratory only (not part of the frozen request): the same set for speech with no script.
+V1_FREE = OrderedDict((k, ({**v, "instructions": "Is every word said clearly enough to recognise?"} if k == "words_clear" else v))
+                      for k, v in V1.items())
+FREE_CONTEXT = "Speaker: An adult practising spoken English."

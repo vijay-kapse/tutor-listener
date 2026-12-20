@@ -23,16 +23,17 @@ def _key():
     return k.strip() if k else open("/Users/vkapse/.accent-coach/azure-speech.key").read().strip()
 
 
-def assess(wav_path, script, allow_call=True):
+def assess(wav_path, script, allow_call=True, free=False):
+    """free=True scores without a script (the scorer uses its own transcript as the reference)."""
     audio = Path(wav_path).read_bytes()
-    ref = script.strip().lower()
-    cp = CACHE / (hashlib.sha256(audio + ref.encode()).hexdigest()[:32] + ".json")
+    ref = "" if free else script.strip().lower()
+    cp = CACHE / (hashlib.sha256(audio + (b"\x00free" if free else ref.encode())).hexdigest()[:32] + ".json")
     if cp.exists():
         return json.loads(cp.read_text())
     if not allow_call:
         raise RuntimeError("azure: not cached")
     cfg = {"ReferenceText": ref, "GradingSystem": "HundredMark", "Granularity": "Phoneme",
-           "Dimension": "Comprehensive", "EnableMiscue": True, "EnableProsodyAssessment": True}
+           "Dimension": "Comprehensive", "EnableMiscue": not free, "EnableProsodyAssessment": True}
     url = (f"https://{REGION}.stt.speech.microsoft.com/speech/recognition/conversation/"
            "cognitiveservices/v1?language=en-US&format=detailed")
     last = None
