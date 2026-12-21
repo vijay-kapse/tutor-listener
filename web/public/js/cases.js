@@ -388,6 +388,18 @@ function fitHTML(F) {
   return `<section class="fit" id="fit"><h2 class="h">What makes a problem fit this model</h2><ol>${F.map((r, i) => `<li>${esc(r)}${tie[i] ? `<a class="from" href="#cases" data-go="${go[i]}">${esc(tie[i])}</a>` : ""}</li>`).join("")}</ol></section>`;
 }
 
+// The next idea: buy a second human rating only where the model predicts raters will split.
+function nextHTML(p) {
+  const c = p && p.calibration; if (!c) return "";
+  const pcr = (v) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}`;
+  return `<section class="nextidea" id="next" aria-labelledby="next-h">
+    <h2 class="h" id="next-h">My next idea, and who would pay</h2>
+    <div class="cc-b"><div class="wtext"><p>The model's probability is the share of listeners who would give an answer. In my first study, when that share sat near one half, five experts split 3 to 2 on ${pcr(c.mid_band_split)}% of clips; when it was high, on ${pcr(c.high_band_split)}%. So buy a second human rating only where the model predicts a split.</p>
+      <p>Who pays: whoever runs data operations where people rate speech by the hour: annotation vendors, and teams evaluating voice models. It would apply to Hume's own rating collection too.</p></div>
+      <figure class="cfig"><figcaption>How often the five experts split 3 to 2</figcaption>${splitFig(p)}</figure></div>
+  </section>`;
+}
+
 // ---------------------------------------------------------------- the page
 export function renderCases(main) {
   const D = S.D, C = D.cases.other, M = D.cases.media, s = D.summary;
@@ -400,6 +412,7 @@ export function renderCases(main) {
     ${stageHTML(K, X)}
     ${cardsHTML(K)}
     ${fitHTML(C.fit_rules)}
+    ${nextHTML(C.speaking_practice)}
     <p class="backlink">What the tutor case costs and returns is on <a href="#start">Start</a>.</p>
     ${closingHTML(K.tm)}
     <p class="credit small muted">${esc(K.handoff.credit || "Caller recordings: the Let's Go bus information line, Carnegie Mellon University, used under the Let's Go Database licence; callers are anonymous members of the public.")}</p>

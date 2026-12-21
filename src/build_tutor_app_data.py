@@ -298,6 +298,16 @@ def build(final):
     assert list(questions["questions"]) == list(tutor.TUTOR_V1), "question order differs from TUTOR_V1"
     for k, q in questions["questions"].items():
         assert q == tutor.TUTOR_V1[k], f"question {k} differs from TUTOR_V1"
+    # one-line reason for each question's answer options, read from README's table so the app and README cannot drift
+    why = {}
+    for ln in (ROOT / "README.md").read_text().splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")] if ln.startswith("|") else []
+        if len(cells) == 3:
+            for k, q in questions["questions"].items():
+                if cells[0] == q["instructions"]:
+                    why[k] = cells[2]
+    assert set(why) == set(questions["questions"]), f"README table lacks a reason for {set(questions['questions']) - set(why)}"
+    questions["why"] = why
 
     # ---- queue
     keys = sorted(I["heldout"])
@@ -370,7 +380,8 @@ def build(final):
                                    "mean_tokens": round(float(np.mean(ctoks)), 1), "n_turns_priced": len(ctoks),
                                    "per_1000_usd": round(float(np.mean(ctoks)) * PRICE_PER_M / 1e6 * 1000, 4)}
         summary["token_fit"] = {"a": round(float(fa), 2), "b": round(float(fb), 3), "n": len(fx), "price_per_token": PRICE_PER_M / 1e6,
-                                "defaults": {"subscribers": 10_000_000, "daily_share": 0.10, "turns_per_lesson": 15, "one_in": 6, "seconds": 7, "days": 365}}
+                                "defaults": {"subscribers": 10_000_000, "daily_share": 0.10, "turns_per_lesson": 15, "one_in": 6, "seconds": 7, "days": 365,
+                                             "price_per_year": 84}}
 
     # ---- tour picks
     tour = tour_picks(agreement, T)

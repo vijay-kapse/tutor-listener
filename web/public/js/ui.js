@@ -79,7 +79,8 @@ export function distHTML(options) {
 }
 export function answers(a, { questions = null, compact = false } = {}) {
   return `<div class="answers ${compact ? "compact" : ""}">${normAnswers(a).map((q) => {
-    const asked = questions && questions[q.key] ? `<p class="asked">Asked: “${esc(questions[q.key].instructions)}”</p>` : "";
+    const why = S.D && S.D.questions && S.D.questions.why ? S.D.questions.why[q.key] : null;
+    const asked = questions && questions[q.key] ? `<p class="asked">Asked: “${esc(questions[q.key].instructions)}”</p>${why && !compact ? `<p class="why">Why these options: ${esc(why)}</p>` : ""}` : "";
     const body = q.options ? distHTML(q.options) : "";
     const mean = q.key === "confident" ? `<p class="mean">mean ${f2(q.mean)} on a 0 to 4 scale</p>` : "";
     return `<div class="qa"><div><p class="qn">${QLABEL[q.key]}${IN_SCORE.includes(q.key) ? `<span class="ins">in the score</span>` : ""}</p>${asked}</div><div>${body}${mean}</div></div>`;

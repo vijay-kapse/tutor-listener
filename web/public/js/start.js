@@ -328,15 +328,22 @@ export function renderStart(main) {
       <p>Tutor Listener sits beside speech recognition in a voice tutor and tells it, after every learner turn, to carry on or ease off.</p>
     </div>
     ${stageHTML(X)}
-    <div class="stack">
-      <h3 class="k">Where it sits in a tutor's stack</h3>
-      <div class="flow" role="img" aria-label="Learner audio goes to speech recognition and the listener side by side; the rule reads the listener's answers; one line goes to the tutor's language model.">
-        <div class="n">Learner audio<small>one turn</small></div><div class="ar"></div>
-        <div class="par"><div class="n">Speech recognition<small>the words</small></div><div class="n hl">Listener<small>six answers · ${f2(s.latency_median_s)} s median</small></div></div><div class="ar"></div>
-        <div class="n">Rule<small>struggle score against the line</small></div><div class="ar"></div>
-        <div class="n">Tutor's language model<small>gets one line, or nothing</small></div>
+    <figure class="harness">
+      <figcaption class="k">How it would run in production <span>(a sketch; the app's rule uses the voice only)</span></figcaption>
+      <div class="hx">
+        <section class="hs"><h4><i>1</i>Trigger</h4><p>End of a learner turn longer than 2 seconds.</p><p class="hm">To save cost: only when the words look fine, or on a second try.</p></section>
+        <div class="ar" aria-hidden="true"></div>
+        <section class="hs wide"><h4><i>2</i>Combine</h4>
+          <div class="hpar"><div class="n">Speech recognition<small>the words</small></div><div class="n hl">Listener<small>six answers · ${f2(s.latency_median_s)} s median</small></div></div>
+          <p class="hm">Both hear the learner audio at the same time. Then the rule:</p>
+          <ol class="hrule"><li>Words wrong: correct the words, whatever the voice says.</li><li>Words right and struggle score at or above the line for this learner's level: ease off (slow down, or simpler words and a hint).</li><li>Second try at the same item: hint anyway.</li><li>Otherwise: carry on.</li></ol>
+        </section>
+        <div class="ar" aria-hidden="true"></div>
+        <section class="hs"><h4><i>3</i>Act</h4><p>The tutor's language model gets one line before its next reply.</p><p class="hm">Nothing is shown to the learner. Learning designers review a weekly sample in the Decision queue.</p></section>
+        <div class="ar" aria-hidden="true"></div>
+        <section class="hs"><h4><i>4</i>Watch</h4><ul class="hw"><li>Response time (carry on without it after 600 ms).</li><li>Cost per lesson.</li><li>Ease-off rate by level and device, weekly.</li><li>The same 200 clips re-scored every day, because the model has no version pin.</li></ul></section>
       </div>
-    </div>
+    </figure>
     <div class="proof" aria-label="In numbers">
       ${tb.rule ? `<div class="lead"><p class="pk">Per 10,000 learner turns</p><p class="pbig">About <b>${r10((tb.rule.caught - tb.timing_rule.caught) * k)}</b> more learners who needed easing caught than a pauses-and-speed model, and about <b>${r10((tb.rule.needless - tb.timing_rule.needless) * k)}</b> more needless ease-offs, for about <b>$${(s.cost_mean_usd * 10000).toFixed(2)}</b> in listener calls.</p>
         <p class="pl">From ${n0(h.n)} held-out turns: the rule caught ${n0(tb.rule.caught)} of the ${n0(h.n_need)} who needed easing (${n0(tb.rule.needless)} needless), pauses and speed ${n0(tb.timing_rule.caught)} (${n0(tb.timing_rule.needless)} needless).</p></div>` : ""}

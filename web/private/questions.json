@@ -44,5 +44,13 @@
     }
    ]
   }
+ },
+ "why": {
+  "confident": "How sure a learner sounds is a matter of degree, and the average feeds the score.",
+  "hesitant": "The tutor needs to know whether it is there, nothing finer.",
+  "struggling": "This is the decision itself, asked directly.",
+  "guessing": "A correct answer said like a question; shown in the app, not part of the rule.",
+  "pauses": "Picks the kind of help: slow down.",
+  "pace": "Three plain options; \"slow\" helps pick the kind of help."
  }
 }
