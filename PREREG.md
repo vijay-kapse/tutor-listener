@@ -182,3 +182,7 @@ c. For comparison, the measure step 6 first named (the "distressed" score at 1.7
 d. Fear-led and sad-led clips reported separately; development data suggests sad-led clips are caught much less often.
 Counts against the route: (a) for DISTRESSED against CALM below 0.80; fewer than half of DISTRESSED clips at or over 0.5; or more than 20% of ANGRY clips at or over 0.7 (it cannot tell frightened from angry). Checks 4 and 5 of step 6 stand.
 A single acted clip cannot test the "two turns running" path; that path's false-alarm side is measured on real calls only.
+
+### Change 5, 20 December 2026: the lines told to the AI agent no longer offer a transfer (wording only; no decision changes)
+
+Vijay's review of the recorded sample call: an agent that asks "would you like me to transfer you to a person?" defeats the point, because any system can transfer a caller who says yes. The value is that the hand-off happens on how the caller sounds, without the caller asking and without the agent asking. So the fixed texts change: on "watch" the agent is told to change approach (stop re-asking, confirm what it has, take the next step itself) and not to offer a transfer; on "hand off" it is told to stop the task and announce the transfer in one sentence, never to ask. Thresholds, actions and reasons are untouched; the same before-and-after check as in change 3 applies (every development and test turn's action and reason identical).
