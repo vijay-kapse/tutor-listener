@@ -263,3 +263,11 @@ Decision: not a main use case. Speed and pauses carry the signal, the buyer alre
 ## Step 10, 21 December 2026: the same harder comparison for the caller hand-off result (written before it is run)
 
 Step 9 showed that a transcript with word timings can match the model when the signal is pace and pauses. The hand-off result compared Hume with a words-only transcript judge, re-ask counts and loudness, never with timings. Check it on the same held-out turns and with the same truth and bootstrap as the reported upset-turn ranking (Hume 0.957, transcript 0.837): add (a) the transcript judge given each word's start time plus words per second, longest gap, gap share and filler count, and (b) words per second and longest gap alone. Also report all of them against Vijay's 120 blind labels. No threshold or rule changes. If the timed transcript comes within 0.05 of Hume, the hand-off claim is restated as "a transcript with timings does this as well" and the use case is reconsidered.
+
+### Step 10 outcome, 21 December 2026
+
+Run on the same 1,226 held-out turns (78 upset, 1,148 neutral, 174 calls); the check step reproduced 0.957 and 0.837 and their intervals exactly before anything new was scored. No Hume call.
+- Upset-turn ranking: Hume 0.957 [0.909, 0.985]; transcript judge with word timings 0.820 [0.743, 0.883]; words-only judge 0.837; words per second 0.700 (slower = upset; 0.300 the other way); longest gap 0.564; clip length 0.589; loudness 0.879. Hume minus timed judge +0.137 [+0.073, +0.193].
+- Against Vijay's 120 blind labels (hand-off yes or no): Hume 0.949; timed judge 0.797; words-only 0.747; loudness 0.825; pace and gap between 0.44 and 0.57. Hume minus timed judge +0.152 [+0.075, +0.243].
+- The timed judge is NOT within 0.05 of Hume. Unlike the tutor case, timings do not carry this signal; the hand-off claim stands as stated.
+Limits: 403 of 1,666 turns have fewer than two words, so timing features are thin on short turns (that is the nature of these calls); the metrics against the 120 labels were chosen at this step, not earlier; loudness remains the closest non-voice-model baseline.
