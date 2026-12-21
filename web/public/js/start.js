@@ -2,6 +2,7 @@
 // in time; what the tutor reads; what the listener hears; what the tutor says next; and that it is not one clip.
 // The timeline is a clock; every scene is drawn as a function of that clock, so pause, jump and replay are exact.
 // Audio follows the clock. Captions carry everything, so it reads muted.
+import { valueHTML, mountValue } from "./value.js";
 import { S, $, $$, esc, f1, f2, n0, chip, track, KIND, QLABEL, IN_SCORE, reduced, stopAudio } from "./ui.js";
 import { witHTML, axisHTML, mountWit, setWit, witPlaying, gapsOf, longestGap } from "./wit.js";
 
@@ -327,12 +328,6 @@ export function renderStart(main) {
       <p>Tutor Listener sits beside speech recognition in a voice tutor and tells it, after every learner turn, to carry on or ease off.</p>
     </div>
     ${stageHTML(X)}
-    <div class="proof" aria-label="In numbers">
-      ${tb.rule ? `<div class="lead"><p class="pk">Per 10,000 learner turns</p><p class="pbig">About <b>${r10((tb.rule.caught - tb.timing_rule.caught) * k)}</b> more learners who needed easing caught than a pauses-and-speed model, and about <b>${r10((tb.rule.needless - tb.timing_rule.needless) * k)}</b> more needless ease-offs, for about <b>$${(s.cost_mean_usd * 10000).toFixed(2)}</b> in listener calls.</p>
-        <p class="pl">From ${n0(h.n)} held-out turns: the rule caught ${n0(tb.rule.caught)} of the ${n0(h.n_need)} who needed easing (${n0(tb.rule.needless)} needless), pauses and speed ${n0(tb.timing_rule.caught)} (${n0(tb.timing_rule.needless)} needless).</p></div>` : ""}
-      <div><p class="pv">${f2(s.latency_median_s)}<small> s</small></p><p class="pl">median listener response</p></div>
-      <div><p class="pv">$${per1000.toFixed(2)}</p><p class="pl">per 1,000 turns averaging about ${f1(s.clip_mean_s)} s</p></div>
-    </div>
     <div class="stack">
       <h3 class="k">Where it sits in a tutor's stack</h3>
       <div class="flow" role="img" aria-label="Learner audio goes to speech recognition and the listener side by side; the rule reads the listener's answers; one line goes to the tutor's language model.">
@@ -342,7 +337,15 @@ export function renderStart(main) {
         <div class="n">Tutor's language model<small>gets one line, or nothing</small></div>
       </div>
     </div>
+    <div class="proof" aria-label="In numbers">
+      ${tb.rule ? `<div class="lead"><p class="pk">Per 10,000 learner turns</p><p class="pbig">About <b>${r10((tb.rule.caught - tb.timing_rule.caught) * k)}</b> more learners who needed easing caught than a pauses-and-speed model, and about <b>${r10((tb.rule.needless - tb.timing_rule.needless) * k)}</b> more needless ease-offs, for about <b>$${(s.cost_mean_usd * 10000).toFixed(2)}</b> in listener calls.</p>
+        <p class="pl">From ${n0(h.n)} held-out turns: the rule caught ${n0(tb.rule.caught)} of the ${n0(h.n_need)} who needed easing (${n0(tb.rule.needless)} needless), pauses and speed ${n0(tb.timing_rule.caught)} (${n0(tb.timing_rule.needless)} needless).</p></div>` : ""}
+      <div><p class="pv">${f2(s.latency_median_s)}<small> s</small></p><p class="pl">median listener response</p></div>
+      <div><p class="pv">$${per1000.toFixed(2)}</p><p class="pl">per 1,000 turns averaging about ${f1(s.clip_mean_s)} s</p></div>
+    </div>
+    ${s.token_fit ? valueHTML(s) : ""}
   </div>`;
+  mountValue(s);
   if (E) E.stop();
   const root = $("#stage");
   mountWit(root);

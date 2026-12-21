@@ -357,6 +357,20 @@ def build(final):
                "clip_mean_s": round(float(np.mean([utt_seconds(u) for u in keys])), 2) if not fixture else None,
                "latency_median_s": round(float(np.median([I["heldout"][u]["latency_s"] for u in keys if I["heldout"][u].get("latency_s")])), 3),
                "price_per_m": PRICE_PER_M}
+    # what a listener call costs by clip length: least squares of input tokens on clip seconds over the held-out
+    # calls, for the cost calculator on Other use cases (the usage defaults there are the owner's assumptions)
+    if not fixture:
+        rows_dur = {r["utt"]: r["dur"] for r in (I.get("_rows") or load(PRIV / "test_rest.json"))}
+        fx = [(rows_dur[u], I["heldout"][u]["tokens"]) for u in keys if u in rows_dur and I["heldout"][u].get("tokens")]
+        fb, fa = np.polyfit([d for d, _ in fx], [t for _, t in fx], 1)
+        # closing estimate on Other use cases: caller turns a call and the measured price on the held-out hand-off calls
+        ctr = load(PRIV / "caller_test_report.json")["A"]["counts"]["HOT"]
+        ctoks = [o["hume"]["tokens"] for o in load(PRIV / "caller_test.json") if o.get("hume", {}).get("tokens")]
+        summary["handoff_cost"] = {"turns": ctr["n"], "calls": ctr["calls"], "turns_per_call": round(ctr["n"] / ctr["calls"], 2),
+                                   "mean_tokens": round(float(np.mean(ctoks)), 1), "n_turns_priced": len(ctoks),
+                                   "per_1000_usd": round(float(np.mean(ctoks)) * PRICE_PER_M / 1e6 * 1000, 4)}
+        summary["token_fit"] = {"a": round(float(fa), 2), "b": round(float(fb), 3), "n": len(fx), "price_per_token": PRICE_PER_M / 1e6,
+                                "defaults": {"subscribers": 10_000_000, "daily_share": 0.10, "turns_per_lesson": 15, "one_in": 6, "seconds": 7, "days": 365}}
 
     # ---- tour picks
     tour = tour_picks(agreement, T)
@@ -365,6 +379,8 @@ def build(final):
     # ---- demo (Start), other use cases, optional reports
     demo = demo_data(R, FX)
     cases = {k: plain(load(PRIV / f)) for k, f in (("other", "other_use_cases.json"), ("handoff_auc", "contrast_handoff.json")) if (PRIV / f).exists()}
+    if not fixture:
+        cases["media"] = cases_media(R)
     he = np.array([a["slow_down"] for a in agreement])
     band_ease = np.array([a["band"] != "high" for a in agreement])
     summary["truth"] = {"experts": N_EXPERTS, "k": FLUENT_K, "at": FLUENT_AT}
@@ -390,9 +406,10 @@ def build(final):
     want = {f"q/{q['id']}.mp3" for q in queue} | {f"a/{a['clip']}.mp3" for a in agreement} | {f"samples/{s['id']}.wav" for s in samples}
     want |= {x["audio"].removeprefix("/audio/") for x in demo["learners"]}
     want |= {demo["replies"][k]["audio"].removeprefix("/audio/") for k in ("without", "with")} if demo.get("replies") else set()
+    want |= {x["audio"].removeprefix("/audio/") for g in (cases.get("media") or {}).values() for x in g if x["audio"].startswith("/audio/")}
     if AUDIO.exists():
         for f in AUDIO.rglob("*"):
-            if f.is_file() and f.relative_to(AUDIO).as_posix() not in want:
+            if f.is_file() and f.relative_to(AUDIO).as_posix() not in want and not f.relative_to(AUDIO).as_posix().startswith("handoff/"):
                 f.unlink()
     for q in queue:
         mp3(ROOT / rows[q["id"]]["wav"], AUDIO / "q" / f"{q['id']}.mp3")
@@ -490,6 +507,37 @@ def demo_data(R, FX):
                           **{k: {"text": r[k]["text"], "speed": r[k]["speed"], "audio": r[k]["audio"], "checked": r[k]["checked"],
                                  "note": r[k]["note_sent"], "words": r[k].get("words"),
                                  **peaks(WEB / "public" / r[k]["audio"].lstrip("/"))} for k in ("without", "with")}}
+    return out
+
+
+
+def cases_media(R):
+    """Real clips for the Other use cases walkthrough (the hand-off and voice-chat clips come from their own builders),
+    chosen by rule, never by hand:
+      speaking practice (speechocean762 held-out): among clips with Scribe words, the one with the lowest struggle score
+        whose pronunciation score is at least 95 (both say pass), and the one with the highest struggle score whose
+        pronunciation score is under 60 (both say fail); each 2 to 6 s."""
+    out = {"practice": []}
+    I = load(PRIV / "tutor_heldout.json")
+    T = load(PRIV / "test_rest.json")
+    pr = []
+    for r in T:
+        u = r["utt"]
+        if u not in I or r.get("az_status") != "Success" or r.get("az_pron") is None or not (2 <= r["dur"] <= 6):
+            continue
+        w = scribe_words(SCRIBE / f"{u}.json")
+        if not w or len(w) < 3:
+            continue
+        pr.append((u, I[u]["S"], r["az_pron"], r, w))
+    good = sorted([x for x in pr if x[2] >= 95], key=lambda x: x[1])[0]
+    bad = sorted([x for x in pr if x[2] < 60], key=lambda x: -x[1])[0]
+    for k, (u, S_, az, r, w) in (("pass", good), ("fail", bad)):
+        dst = AUDIO / "cases" / f"read_{k}.mp3"
+        mp3(ROOT / r["wav"], dst)
+        pk = peaks(ROOT / r["wav"])
+        out["practice"].append({"kind": k, "audio": f"/audio/cases/read_{k}.mp3", "wt": {"dur": pk["dur"], "peaks": pk["peaks"], "words": w},
+                                "sentence": sentence(r["text"]), "S": round(S_, 3), "pron": az,
+                                "experts_fluency": round(float(np.mean(r["fluency"])) if isinstance(r["fluency"], list) else float(r["fluency"]), 1)})
     return out
 
 
