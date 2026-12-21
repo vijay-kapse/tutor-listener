@@ -2,7 +2,7 @@
 
 Take-home for Hume's Forward Deployed Engineer role. No performance numbers appear in this file on purpose: Hume's terms do not allow publishing them. The numbers are in the email and inside the access-coded app.
 
-App: https://listener-check.vercel.app (use the link in the email, which signs you in). Repo: https://github.com/vijay-kapse/tutor-listener (private, because the test log holds numbers).
+App: https://listener-check.vercel.app (use the link in the email, which signs you in). Public copy of this repo, with outcome numbers removed: https://github.com/vijay-kapse/tutor-listener. This is the private original, with the full test log and history.
 
 ## The buyer and the decision
 
