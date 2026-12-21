@@ -292,3 +292,27 @@ Scores:
 Reported: AUC of each on the held-out clips for both truths, speaker-clustered bootstrap (2,000); differences Hume minus timing model, Hume minus timed judge, and combined model minus timing model; the same inside the middle third of clips by words per second (matched pace).
 
 Stated now. The tutor case can claim "hears what timings do not" only if, on the primary truth in the scripted setting, Hume's share is at least 0.05 above the fitted timing model AND the combined model is above the timing model with an interval clear of zero. If only the second holds: "adds to timings". If neither: "a transcript with timings does this as well", and the pitch may claim only the plain-transcript comparison. The no-script setting is reported the same way; 300 clips can show only a large difference.
+
+### Step 11 outcome, 21 December 2026
+
+The check step reproduced the six Step 2 numbers before anything new was computed; models were fitted on the 400 development clips only; no Hume call.
+- Scripted setting (1,090 held-out clips, accuracy truth): Hume share 0.962; timing model 0.938; combined 0.959; timed judge with script 0.879. Hume minus timing model +0.023 [+0.008, +0.043]; combined minus timing +0.021 [+0.008, +0.037]. Reading by the stated rule: "adds to timings".
+- No-script setting (300 held-out clips): Hume share 0.959; timing model 0.900; combined 0.956; timed judge 0.867. Hume minus timing model +0.059 [+0.024, +0.100]; combined minus timing +0.056 [+0.024, +0.092]. Reading: "hears what timings do not".
+- Matched pace (388 clips, scripted): Hume minus timing model +0.031 [-0.009, +0.076], not clear of zero.
+- Fluency truth: Hume 0.962 scripted, 0.974 no script; timing model 0.938 and 0.918.
+Not specified in advance and chosen at run time: the regression's penalty (L2, C = 1), and "at least 0.05" read as the point estimate. The no-script timing model has no word error rate because there is no script to compare with; that is the live-call situation and also why timings do worse there.
+
+## Step 12, 21 December 2026: the tutor question set, the rule and its tests (written before any clip is scored with this set)
+
+Vijay will not label more clips. His own labels for this use case are the 60 blind labels of Step 9 (hash committed in 3b472a5). The expert scores carry the large test.
+
+Question set TUTOR_V1 = the first six questions of Step 9, same wording and order, context "A language learner speaking English to a tutor app.": confident (score), hesitant, struggling, guessing, pauses (yes or no), pace (Slow / Moderate / Fast). The seventh Step 9 question ("frustrated") is removed from the product because Hume's terms bar inferring emotion in an educational setting; it was last in the order. No script is given, as in a live call.
+
+Rule, form fixed now: S = the mean of P(hesitant), P(struggling) and (1 minus confident mean divided by 4), the Step 9 score. EASE OFF when S is at or above one line T; otherwise CARRY ON. The kind of help is read from other answers and changes no decision: "slow down" when P(Slow) or P(pauses) is 0.5 or more, otherwise "simpler words or a hint".
+
+Fitting. T is set on the 400 development clips only (the 9 development clips that are among Vijay's 60 are left out), against the Step 2 fluency truth (needs easing = fewer than 3 of 5 experts scored fluency 8 or more), at the cost stated now: carrying on past a learner who needs easing costs 3, a needless ease-off costs 1. Chosen as before: the line whose worst neighbour (0.02 either way) is cheapest. Frozen in tutor_rule.json and committed before any held-out clip or any of the 60 is scored with TUTOR_V1.
+
+Tests after the freeze, all reported whichever way they fall:
+1. Large held-out test, 1,090 clips, expert truth (fluency primary here, accuracy secondary): cost per turn of the rule against (a) the Step 11 no-script timing model and (b) the timed transcript judge without script, each with its own line fitted on development clips at the same costs, and against easing off for everyone and for no one; AUC of S against the timing model and the timed judge; speaker-clustered intervals for the differences.
+2. Own labels: the 60 clips re-scored with TUTOR_V1. Rule decision against Vijay's "should a tutor slow down or give a hint" answer: agreement, kappa, both kinds of disagreement listed; the same for the timing rule and the timed-judge rule. Mean absolute change of each answer from the seven-question scoring of Step 9 is reported. The 60 were chosen from the extremes and were already seen with seven-question scores in Step 9; T is not touched after that.
+Stated now: the rule "beats timings at the decision" only if its held-out cost is below the timing rule's with an interval for the difference clear of zero. Otherwise the report says it does not.
