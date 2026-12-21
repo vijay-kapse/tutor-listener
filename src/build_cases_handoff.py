@@ -41,8 +41,8 @@ CREDIT = ("Caller recordings: the Let's Go bus information line, Carnegie Mellon
           "licence; callers are anonymous members of the public. Converted to MP3 and otherwise unchanged.")
 DEMO_RULE = ("Among held-out calls the study counted as upset, with 5 to 12 caller turns (turns under 1 s are shown but not scored), audio served and "
              "at least one turn labelled by the owner, where the frozen rule hands off before both the re-ask counter and the "
-             "transcript rule (or they never do): the call with the most turns the owner labelled himself, ties broken by the "
-             "largest lead in turns, then the shorter call, then call id.")
+             "transcript rule: first the calls where neither of those two rules ever hands off (one call), then the most turns "
+             "the owner labelled himself, the largest lead in turns, the shorter call, the call id.")
 YES_NO = ("Yes", "No")
 
 
@@ -219,6 +219,8 @@ def pick_demo(ctx):
                       "secs": sum(t["dur"] for t in turns)})
     pool = [c for c in cands if c["nlab"] > 0] or cands
     print(f"demo candidates: {len(cands)} ({len(pool)} with an owner-labelled turn)")
+    never = [c for c in pool if c["ctr"] is None and c["txt"] is None]
+    pool = never or pool
     pool.sort(key=lambda c: (-c["nlab"], -c["lead"], c["secs"], c["call"]))
     for c in pool[:5]:
         print("  ", c["call"], "lead", c["lead"], "turns", c["n"], "labelled", c["nlab"], "rule", c["a"], "ctr", c["ctr"], "txt", c["txt"], f"{c['secs']:.1f}s")
