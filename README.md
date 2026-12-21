@@ -1,50 +1,70 @@
-# Listener check: when should an AI phone agent hand the caller to a person?
+# Tutor Listener: when should a voice tutor ease off?
 
-DRAFT for Vijay to rewrite in his own words. No performance numbers appear in this file on purpose: Hume's terms do not allow publishing them. The numbers are in the private email and inside the access-coded app.
+Take-home for Hume's Forward Deployed Engineer role. No performance numbers appear in this file on purpose: Hume's terms do not allow publishing them. The numbers are in the email and inside the access-coded app.
 
 ## The buyer and the decision
 
-Buyer: the head of customer care technology at a company whose AI voice agent answers a large share of its customer calls. The pitch in the video is addressed to T-Mobile, using only what has been published about it. Nothing here was tested on T-Mobile calls and there is no relationship.
+Buyer: the head of product for speaking practice at a language-learning app that runs a live voice tutor. The video pitches it to Duolingo as a stand-in, using only what the company has published. Nothing here was tested on their data.
 
-Decision, on every caller turn: keep the caller with the AI agent, watch, or hand to a person now. After the call: which calls a person should listen to.
+Decision, after every learner turn: carry on, or ease off. Easing off means the tutor slows down, or switches to simpler words and offers a hint.
 
-Why it costs money: a hand-off to a person costs several times what a contained call costs, and a caller who is kept while losing patience, or while frightened, is the one who leaves or complains.
+Why it costs money: a tutor that pushes on past a learner who is struggling loses that learner for the session, and a learner who stops practising stops paying. A tutor that eases off for a learner who is doing fine makes the lesson drag.
 
-Why a transcript cannot make it: the phone system's log knows when the system is failing (how many times it re-asked). It does not know whether the caller minds. A caller can say "No." calmly or furiously, and the transcript is the same word.
+Why a transcript alone cannot make it: the tutor's language model reads the learner's words. A correct sentence said easily and the same sentence forced out one word at a time are the same text. Speech recognition also tidies halting speech into clean words, or turns a weak learner's speech into the wrong words. Word timings carry part of the signal, so I tested against them too (below).
 
-## What was built
+## The six questions
 
-- Ten plain questions asked of each caller turn through Hume's Audio Decision API in one request (`src/caller.py`). One line on why each is there is shown beside it in the app.
-- One rule with two routes (`src/caller_rule.py`, thresholds in `caller_rule.json`):
-  - Sounds upset: hand off when the caller sounds upset now, or sounds irritated on two scored turns running, or sounds irritated after many re-asks. Calm callers stay with the agent however many times the system has re-asked.
-  - Sounds frightened or tearful: hand off with priority.
-- Each decision also carries the one line the AI agent would be told before its next reply.
-- A standalone web app (`web/`) with three views: Upload & ask, Calls to review (ranked by the rule, with the signals behind each rank), and Agreement (the model against my own labels, disagreements first).
+Each learner turn goes to Hume's Audio Decision API once, with no script, as in a live call (`src/tutor.py`).
+
+| Question | Answer options | Why these options |
+|---|---|---|
+| How confident does the speaker sound? | Not at all, 2, 3, 4, Extremely | How sure a learner sounds is a matter of degree, and the average feeds the score. |
+| Does the speaker sound hesitant? | Yes, No | The tutor needs to know whether it is there, nothing finer. |
+| Does the speaker sound like they are struggling to get the words out? | Yes, No | This is the decision itself, asked directly. |
+| Does the speaker sound unsure, as if guessing? | Yes, No | A correct answer said like a question; shown to the tutor, not part of the rule. |
+| Are there long pauses inside the sentence? | Yes, No | Picks the kind of help: slow down. |
+| Is the speaking rate slow, moderate or fast? | Slow, Moderate, Fast | Three options because the tutor has three speeds to match. |
+
+The questions ask how the learner sounds. None asks what the learner feels.
+
+## The rule
+
+One score from three answers: the average of P(hesitant), P(struggling) and how far the "confident" answer sits from "Extremely". Ease off when the score is at or above one line; otherwise carry on. When easing off, the help is "slow down" if the learner sounds slow or pauses mid-sentence, and "simpler words or a hint" if not.
+
+The line was set on development clips only, with a miss (carrying on past a learner who needed easing) counted as three times as costly as a needless ease-off. It is in `tutor_rule.json` and was committed before any test clip was scored.
+
+Each decision also carries the one line the tutor's language model is given before its next reply.
+
+## The app
+
+`web/`, five screens: Start (a 60-second tour), **Upload & ask** (every answer's probability for any clip, the decision, the line the tutor is told), **Decision queue** (200 learner turns ranked by the rule, with the signals behind each rank), **Agreement view** (the rule against my own labels, disagreements first, then the large test), and Live call (talk to a tutor that eases off when you sound like you are struggling).
 
 ## How it was tested
 
-- Real calls: 260 calls made by the public to an automated bus information line in 2006, where listeners had tagged every caller turn. Calls were split in two by a hash of the call id. Questions, thresholds and the rule were set on one part and frozen before the other part was scored.
-- Comparisons on the same turns: the system's own re-ask counter, a language model reading a modern transcript, and loudness.
-- My own labels: 120 held-out turns, labelled by listening, before those turns were sent to the model.
-- The frightened-or-tearful route was tested on acted recordings (CREMA-D), with false alarms measured on the real calls, because no public recordings of real distressed callers exist. The app says so wherever that route appears.
-- Each step was written down before it was run, including what would count against the claim: `PREREG.md`.
+- Audio: speechocean762, a public set of adult learners of English reading sentences aloud, each scored by five experts.
+- Clips were split by speaker. Questions and the line were set on development speakers. Held-out speakers were scored once, after the rule was frozen.
+- My own labels: 60 clips, labelled blind by listening, committed with a hash before any of them went to the model.
+- Compared on the same clips: a transcript read by a language model, the same transcript with word timings, and a model built only from pauses and speaking speed, which is close to what a learning app can already compute for free.
+- Every step was written down before it was run, including what would count against the claim: `PREREG.md`. It also records two use cases I tested and dropped, and an earlier study on phone-agent hand-off that I use as the contrast case in the video.
 
-## What it does not do
+## What it does not do, and limits
 
-- It says how a caller sounds, never what the caller feels, and never that a call is an emergency.
-- It never scores the person who takes over the call.
-- Turns shorter than one second cannot be scored.
-- The real calls are old, narrow-band, and from one phone line. Thresholds would need to be set again on a customer's own calls.
+- It judges delivery. It does not infer feelings, and it does not score how native anyone sounds.
+- The learners are reading sentences, not holding a conversation. I found no public, licensed recordings of learners in live conversation with ratings.
+- Every speaker's first language is Mandarin.
+- My 60 labelled clips were drawn from the weakest, middle and strongest readers, so they are easier than a natural mix.
+- The corpus is public and may be in the training data of any model compared here.
+- The line would need to be set again on a customer's own learners.
 
 ## Run it
 
 ```
 cd web
-HUME_API_KEY=... SESSION_SECRET=... APP_CODE=... node dev.mjs
+HUME_API_KEY=... ANTHROPIC_API_KEY=... ELEVENLABS_API_KEY=... SESSION_SECRET=... APP_CODE=... node dev.mjs
 ```
 
-The call recordings are Carnegie Mellon University's Let's Go data (licence text travels with the audio). The listeners' tags are research-only and are not in this repository. Acted recordings are CREMA-D, used under the Open Database License.
+Learner recordings: speechocean762 (Zhang et al., 2021), CC BY 4.0.
 
 ## Time
 
-The brief says one to two hours. The first working version took [N] hours. The rest went into labels, held-out checks and the second route.
+The brief says one to two hours. This took far longer: [N] hours, most of it on three use cases I tested before this one and on the held-out checks.
