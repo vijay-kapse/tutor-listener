@@ -6,6 +6,7 @@
 set -e
 ROOT=${0:A:h}; OUT=$(mktemp -d)/web; mkdir -p ${OUT:h}
 git -C $ROOT archive HEAD web | tar -x -C ${OUT:h}
+mkdir -p $OUT/private
 for f in $ROOT/web/private/*.json; do cp -n $f $OUT/private/ 2>/dev/null || true; done
 [ -d $ROOT/web/private/vc_audio ] && cp -R $ROOT/web/private/vc_audio $OUT/private/
 cp -R $ROOT/web/public/audio $OUT/public/audio
