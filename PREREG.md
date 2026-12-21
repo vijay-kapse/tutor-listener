@@ -349,3 +349,11 @@ a. Azure's pronunciation scorer. With the script (1,089 held-out clips with an A
 b. Transcript judge asked the matching question: cost 0.348, AUC 0.870 (the earlier judge: 0.403 and 0.828). Hume rule minus this judge: -0.148 [-0.202, -0.094] on cost, +0.083 [+0.055, +0.114] on AUC. On the 60 it agrees with Vijay on 38.
 c. Sensitivity of "rule cost minus timing-rule cost" over six truth definitions and four cost ratios: the interval is clear of zero in 7 of 24 cells, always in the rule's favour, and in no cell is the rule dearer with a clear interval. The stated cell (fluency by 3 of 5, 3 to 1) is one of the seven; at 1 to 1 and 2 to 1 on that truth it is not clear. AUC of S minus the timing model is clear of zero under 4 of the 6 truths (+0.014 to +0.047).
 What may be claimed: the rule beats a language model reading the transcript, with or without timings and with the matching question; it ranks learners somewhat better than a pauses-and-speed model, and decides better than it only under the stated truth and at cost ratios of 3 to 1 or more; it matches a purpose-built pronunciation scorer and does not beat it.
+
+### Corrections to wording, 21 December 2026 (from the independent numbers check; no result changes)
+
+- Step 12 Notes said the other two rules eased off on 9 of the 11 clips where the Hume rule eased off and Vijay did not. The count is 10 of 11 for the pauses-and-speed rule (all but duo012) and 10 of 11 for the transcript rule (all but duo037).
+- The win clip (duo050) was also eased off by the pauses-and-speed rule; only the transcript rule carried on.
+- 36 of the 60 clips had been sent to the model in earlier steps under other question sets. Vijay had seen no output for any of them when he labelled.
+- "Ease off unless the experts scored the clip in the high band" agrees with Vijay on 49 of 60, one more than the rule.
+- Demo material: `src/tutor_demo_pair.py` scored three more development clips (speaker 0700) with the six questions so the app can show two learners reading one sentence. Used for display only; no number in any table comes from them.
