@@ -274,7 +274,7 @@ Limits: 403 of 1,666 turns have fewer than two words, so timing features are thi
 
 ## Decision, 21 December 2026: the main use case changes to a live language tutor (Vijay's decision)
 
-After Steps 9 and 10 Vijay chose the language-tutor case (pitched to Duolingo's speaking products) as the main use case, knowing that the 60-clip probe did not beat a transcript with timings and that the hand-off result did. The hand-off study stays in the record and is used as the contrast case. Rule for the submission: questions and wording stay on delivery (halting, hard to understand, pace); no question about a learner's feelings is part of any rule or pitch (Hume terms 4.2(m)).
+After Steps 9 and 10 Vijay chose the language-tutor case as the main use case, knowing that the 60-clip probe did not beat a transcript with timings and that the hand-off result did. The hand-off study stays in the record and is used as the contrast case. Rule for the submission: questions and wording stay on delivery (halting, hard to understand, pace); no question about a learner's feelings is part of any rule or pitch (Hume terms 4.2(m)).
 
 ## Step 11, 21 December 2026: is the model better than timings on the large held-out set? (written before anything is run; no Hume call)
 

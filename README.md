@@ -4,7 +4,7 @@ Take-home for Hume's Forward Deployed Engineer role. No performance numbers appe
 
 ## The buyer and the decision
 
-Buyer: the head of product for speaking practice at a language-learning app that runs a live voice tutor. The video pitches it to Duolingo as a stand-in, using only what the company has published. Nothing here was tested on their data.
+Buyer: the head of product for speaking practice at a language-learning app that runs a live voice tutor. No company is named and nothing here was tested on any company's data.
 
 Decision, after every learner turn: carry on, or ease off. Easing off means the tutor slows down, or switches to simpler words and offers a hint.
 
