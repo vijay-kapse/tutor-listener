@@ -2,7 +2,7 @@
 
 Take-home for Hume's Forward Deployed Engineer role.
 
-App: https://listener-check.vercel.app. Repo: https://github.com/vijay-kapse/tutor-listener.
+App: https://listener-check.vercel.app. Repo: https://github.com/vijay-kapse/tutor-listener. Results: `RESULTS.md` (my labels against the model). Test log: `PREREG.md`.
 
 ## The buyer and the decision
 
