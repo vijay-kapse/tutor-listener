@@ -225,3 +225,28 @@ Known and left as is: many of these videos are edited (added music, bleeped word
 ### Step 8 outcome, 20 December 2026: stopped at the labelling step, no clip sent to Hume
 
 Vijay labelled 21 of the 60 clips blind and stopped: he could not tell joking from real hostility because the players sound heated throughout. His 21 labels: 15 friends joking, 4 ordinary talk, 2 cannot tell, 0 real hostility; 9 of the 11 clips from the "hostile" source videos he heard as joking. With no clip labelled hostile the comparison cannot be run (the plan needs at least 10 in each class), so the result is NOT DECIDED by the plan's own terms, and the use case is dropped for this submission: a listener could not make the call on this audio, and no other public audio of real voice chat was found. Hume spend on this step: zero. The partial labels are kept as a record.
+
+## Step 9, 21 December 2026: probe of a language-tutor use case, "confident or struggling" (written before any clip is chosen or scored)
+
+Question: when an adult learner speaks, can the model hear that they are struggling better than a transcript can, including a transcript that carries word timings? A probe on 60 clips to decide whether this deserves a place in the submission. Exploratory; not a result to quote.
+
+Clips. speechocean762 (CC BY 4.0), adult speakers, clips of 4 to 15 seconds. Three bands by the mean of the five experts' fluency scores: the 20 lowest, 20 nearest the median, the 20 highest, at most 2 clips per speaker, ties and order broken with seed 20261221. Chosen by this rule only. These are read-aloud sentences, not free conversation; that limit is stated with any result.
+
+Truth. Vijay labels every clip blind (no scores, no text, no model output): Confident / Struggling / In between / Cannot tell, and "Should a tutor slow down or give a hint here?" yes or no. Labels are committed with a hash before any clip is sent to Hume. The experts' fluency mean is reported next to his label as an outside check.
+
+Questions (fixed now; context line "A language learner speaking English to a tutor app."):
+1. confident, score: "How confident does the speaker sound?" [Not at all, 2, 3, 4, Extremely]
+2. hesitant, yes-no: "Does the speaker sound hesitant?"
+3. struggling, yes-no: "Does the speaker sound like they are struggling to get the words out?"
+4. guessing, yes-no: "Does the speaker sound unsure, as if guessing?"
+5. pauses, yes-no: "Are there long pauses inside the sentence?"
+6. pace, choice: "Is the speaking rate slow, moderate or fast?" [Slow / Moderate / Fast]
+7. frustrated, yes-no: "Does the speaker sound frustrated?" (exploratory only: Hume's terms bar inferring emotion in an educational setting, so this answer is looked at privately and is not part of the rule or of anything pitched)
+
+Scores compared, fixed now, nothing fitted on these clips:
+- Hume = the mean of P(hesitant), P(struggling) and (1 minus confident mean divided by 4).
+- Transcript, words only = Claude Haiku reading the Scribe transcript, asked for the chance the learner is struggling.
+- Transcript with timings = the same model given each word's start time plus four numbers worked out from the timings (words per second, longest gap between words, share of the clip that is gaps, count of fillers and repeated words).
+- Reported alone as well, as plain baselines: longest gap, words per second.
+
+Pass, stated now: at least 30 clips labelled Confident or Struggling with at least 10 in each; Hume ranks Struggling above Confident with AUC of 0.80 or more AND at least 0.10 above the words-only transcript. The harder line, reported separately: is Hume at least 0.05 above the transcript with timings? If not, the honest reading is "a transcript with timings does this as well". Fail: Hume AUC under 0.70 or not above the words-only transcript. Between: not decided.
