@@ -4,7 +4,7 @@ Take-home for Hume's Forward Deployed Engineer role. No performance numbers appe
 
 ## The buyer and the decision
 
-Buyer: the head of product for speaking practice at a language-learning app that runs a live voice tutor. No company is named and nothing here was tested on any company's data.
+Buyer: the head of product for speaking practice at a language-learning app that runs a live voice tutor. The buyer is not a named company, and nothing here was tested on any company's data. Where the app names a company, it is as the buyer I had in mind for an idea, and it says so.
 
 Decision, after every learner turn: carry on, or ease off. Easing off means the tutor slows down, or switches to simpler words and offers a hint.
 
@@ -37,7 +37,7 @@ Each decision also carries the one line the tutor's language model is given befo
 
 ## The app
 
-`web/`: Start (a 60-second demo that plays by itself), **Upload & ask** (every answer's probability for any clip, the decision, the line the tutor is told, and a box to ask your own question), **Decision queue** (200 learner turns ranked by the rule, with the signals behind each rank), **Agreement view** (the rule against my own labels, disagreements first, then the large test and how far it holds), Live call (talk to a tutor that eases off when you sound like you are struggling), and Other use cases (the three other cases I tested, and what each taught).
+`web/`: Start (a demo that plays by itself, then what the listener costs a language app in a year and what it returns), **Upload & ask** (every answer's probability for any clip, the decision, the line the tutor is told, and a box to ask your own question), **Decision queue** (200 learner turns ranked by the rule, with the signals behind each rank), **Agreement view** (the rule against my own labels, disagreements first, then the large test and how far it holds), Live call (talk to a tutor that eases off when you sound like you are struggling), and Other use cases (one walkthrough of the four other ideas I went through, with audio, ending on the account I would go after first).
 
 ## How it was tested
 
