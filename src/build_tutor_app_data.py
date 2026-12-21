@@ -133,6 +133,13 @@ def peaks(path):
     return {"dur": round(len(pcm) / 2 / 8000, 3), "peaks": [int(v) for v in np.round(99 * np.clip(m / top, 0, 1) ** 0.7)]}
 
 
+def utt_seconds(utt):
+    """Length of a speechocean762 clip from its WAV header."""
+    import wave
+    with wave.open(str(ROOT / "data/speechocean762/speechocean762/WAVE" / f"SPEAKER{utt[1:5]}" / f"{utt}.WAV")) as w:
+        return w.getnframes() / w.getframerate()
+
+
 def scribe_words(p):
     """[[word, start, end], ...] from a Scribe cache file (words only), or None."""
     if not Path(p).exists():
@@ -345,6 +352,9 @@ def build(final):
                "all": {"n": len(keys), "ease_off": sum(1 for u in keys if tutor.decide(I["heldout"][u], R)["action"] == "ease_off")},
                "tokens_median": float(np.median([I["heldout"][u].get("tokens", 0) for u in keys])),
                "cost_median_usd": float(np.median([I["heldout"][u].get("tokens", 0) for u in keys])) * PRICE_PER_M / 1e6,
+               # one cost figure everywhere: the mean over the held-out clips, with their mean length
+               "cost_mean_usd": float(np.mean([I["heldout"][u].get("tokens", 0) for u in keys])) * PRICE_PER_M / 1e6,
+               "clip_mean_s": round(float(np.mean([utt_seconds(u) for u in keys])), 2) if not fixture else None,
                "latency_median_s": round(float(np.median([I["heldout"][u]["latency_s"] for u in keys if I["heldout"][u].get("latency_s")])), 3),
                "price_per_m": PRICE_PER_M}
 
@@ -479,7 +489,7 @@ def demo_data(R, FX):
         out["replies"] = {"recorded_on": r["recorded_at"][:10], "opener": r["opener"], "transcript": r["transcript"], "same_text": r["same_text"],
                           **{k: {"text": r[k]["text"], "speed": r[k]["speed"], "audio": r[k]["audio"], "checked": r[k]["checked"],
                                  "note": r[k]["note_sent"], "words": r[k].get("words"),
-                                 "dur": peaks(WEB / "public" / r[k]["audio"].lstrip("/"))["dur"]} for k in ("without", "with")}}
+                                 **peaks(WEB / "public" / r[k]["audio"].lstrip("/"))} for k in ("without", "with")}}
     return out
 
 
