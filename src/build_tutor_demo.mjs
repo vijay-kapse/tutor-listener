@@ -14,7 +14,7 @@
 //   node src/build_tutor_demo.mjs             record both replies (once)
 //   node src/build_tutor_demo.mjs --timings   only add word timings to the replies already recorded
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { reply, speak, transcribe, DRILL_SYSTEM, MODEL, VOICE, TTS_MODEL } from "../web/api/_lib/tutor.js";
+import { reply, speak, transcribe, MODEL, VOICE, TTS_MODEL } from "../web/api/_lib/tutor.js";
 import { NOTES, SPEED } from "../web/api/_lib/rule.js";
 
 const OUT = "results/private/tutor_demo_replies.json";
@@ -39,10 +39,10 @@ const note = H.decision.action === "ease_off" ? NOTES[H.decision.kind] : null;
 if (!note) throw new Error("the halting learner's decision is not ease off");
 const speedWith = H.decision.kind === "slow_down" ? SPEED.slow_down : SPEED.normal;
 
-const runs = {};
+const runs = {}, RUN = Number(process.env.DEMO_RUN || 1);
 for (const [name, n, speed] of [["without", null, SPEED.normal], ["with", note, speedWith]]) {
   const usage = { in: 0, out: 0 };
-  const r = await reply({ history: [], transcript, note: n, opener, system: DRILL_SYSTEM, usage });
+  const r = await reply({ history: [], transcript, note: n, kind: n ? H.decision.kind : null, opener, mode: "drill", target: sentence(P.sentence), usage });
   const mp3 = await speak(r.text, speed);
   mkdirSync("web/public/audio/demo", { recursive: true });
   writeFileSync(`web/public/audio/demo/reply_${name}.mp3`, mp3);
@@ -50,7 +50,7 @@ for (const [name, n, speed] of [["without", null, SPEED.normal], ["with", note, 
   console.log(name, JSON.stringify(r));
 }
 const out = {
-  recorded_at: new Date().toISOString(), model: MODEL, voice: VOICE, tts_model: TTS_MODEL,
+  recorded_at: new Date().toISOString(), run: RUN, model: MODEL, voice: VOICE, tts_model: TTS_MODEL,
   framing: "drill: the tutor asked the learner to say the sentence; input = the recognised transcript", opener,
   sentence: P.sentence, halting_utt: H.utt, fine_utt: P.fine.utt, transcript, decision: H.decision, ...runs,
   same_text: runs.with.text.trim().toLowerCase() === runs.without.text.trim().toLowerCase(),

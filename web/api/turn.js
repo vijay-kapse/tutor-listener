@@ -17,7 +17,7 @@ const MAX_BYTES = 560_000;               // 15 s of 16 kHz mono WAV is 480 kB
 const KEYS = { ANTHROPIC_API_KEY: "tutor", ELEVENLABS_API_KEY: "voice and transcript" };
 const missing = () => ["ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY"].filter((k) => !process.env[k]);
 const speak = async (text, speed) => (await tutorSpeak(text, speed)).toString("base64");
-const reply = (history, transcript, note, usage) => tutorReply({ history, transcript, note, usage });
+const reply = (history, transcript, note, kind, usage) => tutorReply({ history, transcript, note, kind, usage });
 
 function cleanHistory(h) {
   if (!Array.isArray(h)) return [];
@@ -92,18 +92,19 @@ export async function POST(req) {
         // 3. the tutor's reply (and, when a note was sent, the reply it would have given without it)
         const tc = performance.now();
         const [rep, plain] = await Promise.all([
-          reply(history, tr.text, note, usage).catch((e) => ({ text: SAFE, checked: "failed", error: String(e.message || e) })),
-          note ? reply(history, tr.text, null, usage).then((r) => r.text).catch(() => null) : Promise.resolve(null),
+          reply(history, tr.text, note, d && d.kind, usage).catch((e) => ({ text: SAFE, checked: "failed", error: String(e.message || e) })),
+          note ? reply(history, tr.text, null, null, usage).then((r) => r.text).catch(() => null) : Promise.resolve(null),
         ]);
         lap("reply", tc);
         const speed = note && d.kind === "slow_down" ? SPEED.slow_down : SPEED.normal;
         send({ stage: "reply", reply: rep.text, checked: rep.checked, reply_error: rep.error || null, without_note: plain, speed, ms: T.reply });
         // 4. the voice
         const tv = performance.now();
-        const audio = await speak(rep.text, speed).catch(() => null);
+        // both are spoken (in parallel), so the page can show each one's length and play the one that was not sent
+        const [audio, audio_without] = await Promise.all([speak(rep.text, speed).catch(() => null), plain ? speak(plain, SPEED.normal).catch(() => null) : null]);
         lap("voice", tv);
         T.total = Math.round(performance.now() - t0);
-        send({ stage: "done", audio, voice_error: audio ? null : "the voice could not be made; the reply is shown as text", timings: T,
+        send({ stage: "done", audio, audio_without, voice_error: audio ? null : "the voice could not be made; the reply is shown as text", timings: T,
                usage: { claude_in: usage.in, claude_out: usage.out, listener_tokens: h.tokens || 0 }, token: sessionToken(sess.sid, turnN), turns_left: LIVE_SESSION_CAP - turnN });
       } catch (e) {
         send({ stage: "error", message: "Something failed on this turn. The call can go on.", detail: String(e.message || e) });
