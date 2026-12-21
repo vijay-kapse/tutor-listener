@@ -1,0 +1,6 @@
+audio_decisions.py is an unchanged copy of
+https://raw.githubusercontent.com/HumeAI/hume-audio-decisions-livekit-example/main/audio_decisions.py
+(MIT license, Copyright 2026 Hume AI, Inc.), fetched 2026-12-20, sha256
+feb1031ca201240866ca709290d5caf0dae7997b4d32a2724b615b0e79431bfc.
+It is used only by the tests, as the official helper that Hume tells users to copy into their own agent.
+It is third-party code and was not run as an example app; the tests import its AudioDecisions class.

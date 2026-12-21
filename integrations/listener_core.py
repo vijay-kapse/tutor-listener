@@ -1,4 +1,6 @@
-"""Framework-free core of the listener drop-ins.
+"""Framework-free path: the listener over plain HTTP, for an integration that is not Pipecat or LiveKit
+(the web app is this kind). For Pipecat and LiveKit Agents do NOT use this file: Hume ships official
+integrations for both, and pipecat_listener.py / livekit_listener.py build on those instead.
 
 ListenerClient sends one caller turn of PCM16 audio to the Hume Audio Decision API and returns the
 signals the rule needs (or None on any problem: it never raises into a voice pipeline).
@@ -10,42 +12,23 @@ different checkout. The API key is read from the environment variable HUME_API_K
 """
 from __future__ import annotations
 
-import importlib.util
 import io
 import json
 import logging
 import os
-import sys
 import time
 import wave
-from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, Optional
 
 import aiohttp
 
+from rule_step import RuleStepper, PARAMS, REPO, CONTEXT, QUESTIONS, Decision, caller, rule  # noqa: F401  (re-exported)
+
 log = logging.getLogger("hume_listener")
 
-REPO = Path(os.environ.get("HUME_LISTENER_REPO") or Path(__file__).resolve().parent.parent)
 URL = "https://api.cloud.hume.ai/v0/decisions/file"
 MIN_SECONDS = 1.0     # the API takes 1 s to 5 min of audio; shorter turns are not sent
 MAX_SECONDS = 300.0   # a longer turn is cut to its last 5 minutes
-
-
-def _load(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-# Loaded by file path under private names: the repo's src/ also has modules called rule.py and hume.py.
-caller = _load("_hume_listener_caller", REPO / "src" / "caller.py")
-rule = _load("_hume_listener_caller_rule", REPO / "src" / "caller_rule.py")
-PARAMS: dict = json.loads((REPO / "caller_rule.json").read_text())
-QUESTIONS = caller.CALLER_V2
-CONTEXT = caller.CONTEXT_HELPLINE
 
 
 def pcm_to_wav(pcm: bytes, sample_rate: int) -> bytes:
@@ -115,39 +98,25 @@ class ListenerClient:
             return None
 
 
-@dataclass
-class Decision:
-    action: str                       # keep | watch | handoff | ignore
-    why: str
-    agent_note: Optional[str]         # the one line for the agent's next reply, or None
-    route: Optional[str] = None       # anger | distress | both | None
-    priority: bool = False
-    signals: Optional[dict] = None    # None when the turn was not scored
-    latency: float = 0.0              # seconds spent in judge()
-    scored: bool = False
-    extra: dict = field(default_factory=dict)
-
-
 class TurnJudge:
     """Per-call state. One instance per call; call judge() once per caller turn, in order."""
 
     def __init__(self, client: Optional[ListenerClient] = None, params: Optional[dict] = None):
         self.client = client or ListenerClient()
-        self.params = params or PARAMS
-        self.state = rule.new_state2()
-        self.n_reprompts = 0
-        self.turn = 0
+        self.stepper = RuleStepper(params)
+
+    @property
+    def state(self):
+        return self.stepper.state
+
+    @property
+    def turn(self):
+        return self.stepper.turn
 
     async def judge(self, pcm: bytes, sample_rate: int, reasked: bool = False) -> Decision:
         """`reasked` is True when the phone agent had to re-ask for this turn. The count is cumulative."""
         t0 = time.monotonic()
-        self.turn += 1
-        if reasked:
-            self.n_reprompts += 1
         sig = await self.client.signals(pcm, sample_rate)
-        out = rule.decide2(sig, self.n_reprompts, self.state, self.params, turn=self.turn)
-        if sig is None:
-            out = dict(out, why=f"not scored ({self.client.last_error or 'no signals'})")
-        return Decision(action=out["action"], why=out["why"], agent_note=out["agent_note"], route=out.get("route"),
-                        priority=bool(out.get("priority")), signals=sig, latency=round(time.monotonic() - t0, 3),
-                        scored=sig is not None)
+        d = self.stepper.step(sig, reasked, why_unscored=self.client.last_error or "no signals")
+        d.latency = round(time.monotonic() - t0, 3)
+        return d

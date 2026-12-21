@@ -1,132 +1,152 @@
-"""LiveKit Agents drop-in: a mixin for an Agent subclass that listens to each caller turn.
+"""Hand-off rule on top of Hume's official LiveKit integration (livekit-agents[hume], built against 1.9.6).
 
-Built against livekit-agents 1.9.6. Two documented Agent hooks are used:
-  * stt_node (docs.livekit.io/agents/build/nodes): wrap the incoming audio frames, copy them into a buffer,
-    pass them on unchanged to the default STT node.
-  * on_user_turn_completed (same page): "called when the user's turn has ended, before the agent's reply".
-    Here the buffered turn audio is judged and the note is added to turn_ctx for this reply only.
-The note is not stored in the agent's saved chat history (the docs say messages added to turn_ctx are not
-persisted beyond the turn). The reply waits for the judgement, so the wait is capped by the client timeout.
+The official pieces do the listening: livekit.plugins.hume.DecisionModel asks the Audio Decision API, and the
+AudioDecisions helper from Hume's example repository (HumeAI/hume-audio-decisions-livekit-example, audio_decisions.py,
+which Hume says to copy into your own agent) keeps the last seconds of caller audio, cuts a clip when the caller stops,
+and lets the reply wait up to wait_limit (2 s) in on_user_turn_completed. This file adds what they do not have:
+the frozen hand-off rule, the line told to the agent, and the hand-off callback.
+
+    livekit_decisions()      the ten CALLER_V2 questions as llm.Probability / llm.Choice / llm.Score, generated from
+                             src/caller.py
+    signals_from_results()   DecisionResponse.results as the signal dict the rule reads
+    HandoffListener          a mixin for the Agent subclass that already uses AudioDecisions
 
 Example, not run:
 
-    from livekit.agents import Agent
-    from livekit_listener import HumeListenerMixin, sip_transfer
-
-    class Support(HumeListenerMixin, Agent):                       # 1. add the mixin first
-        def __init__(self):
+    class Support(HandoffListener, Agent):                          # the mixin goes first
+        def __init__(self, audio_decisions):                        # AudioDecisions(session, livekit_decisions())
             super().__init__(instructions="You are a helpful phone agent.")
-            self.listen(on_handoff=sip_transfer(lkapi, room_name, caller_identity, "tel:+15550100"))  # 2.
-    # 3. HUME_API_KEY in the environment. Nothing else changes; if you already override stt_node or
-    #    on_user_turn_completed, call super() in them.
+            self.hand_off_on(audio_decisions, on_handoff=sip_transfer(lkapi, room, caller_id, "tel:+15550100"))
+    # AgentSession(..., turn_handling=TurnHandlingOptions(preemptive_generation={"enabled": False}))  as Hume says
+
+The helper returns its reading as a string, so the structured answers are taken from a thin wrapper around the
+helper's DecisionModel (one private attribute of the helper, `_model`, is wrapped; nothing else is touched).
+
+What the official integration does not expose, and what is done about it:
+  * decisions cannot carry the yes/no criteria: llm.Probability has only a prompt. CALLER_V2's `to_system` question
+    has "true"/"false" criteria, so on LiveKit that question is sent without them (a test pins this difference).
+  * the request context: AudioDecisions sends none (the rule was set with a fixed context line).
+  * Scores arrive at full precision with their per-level probabilities (ScoreResult.probabilities); the rule only
+    needs the mean (`value`, the expected level index, 0 to 4), so that is what is used.
 """
 from __future__ import annotations
 
 import asyncio
 import inspect
 import logging
-from collections import deque
 from typing import Awaitable, Callable, Optional
 
-from livekit.agents import stt
+from livekit.agents import llm
 
-from listener_core import Decision, TurnJudge
+from rule_step import Decision, RuleStepper, QUESTIONS
 
 log = logging.getLogger("hume_listener")
-PREROLL_SECONDS = 1.0     # on the first start-of-speech event of a turn, keep this much audio before it
-MAX_BUFFER_SECONDS = 300  # the API takes at most 5 minutes
+NO_READING = "(no reading)"     # what the official helper returns for a missing answer
 
 
-class HumeListenerMixin:
-    def listen(self, judge: Optional[TurnJudge] = None,
-               on_handoff: Optional[Callable[[Decision, dict], Awaitable[None]]] = None,
-               reasked: Optional[Callable[[], bool]] = None, note_role: str = "developer"):
-        self._hl_judge = judge or TurnJudge()
+def livekit_decisions(questions=QUESTIONS) -> dict:
+    """CALLER_V2 (or any question dict in the same format) as {name: llm.Decision}, same names and order."""
+    out = {}
+    for name, q in questions.items():
+        kind = q["type"]
+        if kind == "noul":
+            out[name] = llm.Probability(q["instructions"])
+        elif kind == "choice":
+            out[name] = llm.Choice(q["instructions"], options={c["name"]: c.get("description", "") for c in q["criteria"]})
+        else:
+            out[name] = llm.Score(q["instructions"], levels=list(q["criteria"]))
+    return out
+
+
+def signals_from_results(results) -> Optional[dict]:
+    """The signals the rule reads, from DecisionResponse.results; None when the two required answers are missing."""
+    if not results:
+        return None
+    sig: dict = {}
+    for name, r in results.items():
+        if isinstance(r, llm.ProbabilityResult):
+            sig[name] = float(r.value)
+        elif isinstance(r, llm.ScoreResult):
+            sig[name] = float(r.value)
+            sig[name + "_probs"] = [float(r.probabilities.get(i, 0.0)) for i in range(len(r.levels))]
+        elif isinstance(r, llm.ChoiceResult) and r.probabilities:
+            sig[name] = {k: float(v) for k, v in r.probabilities.items()}
+    return sig if "to_system" in sig and "upset" in sig else None
+
+
+class _Recorder:
+    """Wraps the helper's DecisionModel so the structured results of the newest finished request are kept."""
+
+    def __init__(self, inner, owner):
+        self._inner, self._owner = inner, owner
+
+    async def evaluate(self, **kwargs):
+        response = await self._inner.evaluate(**kwargs)
+        self._owner._hl_results = response.results
+        return response
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+
+class HandoffListener:
+    def hand_off_on(self, audio_decisions, on_handoff: Optional[Callable[[Decision, dict], Awaitable[None]]] = None,
+                    reasked: Optional[Callable[[], bool]] = None, stepper: Optional[RuleStepper] = None,
+                    show_reading: bool = False, note_role: str = "developer"):
+        """`audio_decisions` is the official AudioDecisions helper, built with livekit_decisions()."""
+        self._hl_ad = audio_decisions
+        self._hl_results = None
+        audio_decisions._model = _Recorder(audio_decisions._model, self)
+        self._hl_stepper = stepper or RuleStepper()
         self._hl_on_handoff = on_handoff
         self._hl_reasked = reasked or (lambda: False)
+        self._hl_show = show_reading
         self._hl_role = note_role
-        self._hl_buf: deque = deque()
-        self._hl_bytes = 0
-        self._hl_rate = 16000
-        self._hl_started = False     # a start-of-speech event was seen for the turn in progress
         self._hl_handed = False
 
-    # -- audio tap -------------------------------------------------------
-    def _hl_add(self, frame) -> None:
-        data = bytes(frame.data)
-        if frame.num_channels > 1:
-            from array import array
-            a = array("h")
-            a.frombytes(data)
-            data = a[:: frame.num_channels].tobytes()
-        self._hl_rate = frame.sample_rate
-        self._hl_buf.append(data)
-        self._hl_bytes += len(data)
-        cap = int(MAX_BUFFER_SECONDS * self._hl_rate) * 2
-        while self._hl_bytes > cap and len(self._hl_buf) > 1:
-            self._hl_bytes -= len(self._hl_buf.popleft())
-
-    def _hl_trim_to_preroll(self) -> None:
-        cap = int(PREROLL_SECONDS * self._hl_rate) * 2
-        while len(self._hl_buf) > 1 and self._hl_bytes - len(self._hl_buf[0]) >= cap:
-            self._hl_bytes -= len(self._hl_buf.popleft())
-
     async def stt_node(self, audio, model_settings):
-        if not hasattr(self, "_hl_judge"):
-            self.listen()
-
-        async def tap():
-            async for frame in audio:
-                try:
-                    self._hl_add(frame)
-                except Exception as e:
-                    log.warning("listener: could not buffer a frame (%s)", e)
-                yield frame
-
-        events = super().stt_node(tap(), model_settings)
+        events = super().stt_node(self._hl_ad.listen(audio), model_settings)    # Hume's documented wiring
         if inspect.isawaitable(events):
             events = await events
         if events is None:
             return
         async for ev in events:
-            if isinstance(ev, stt.SpeechEvent) and ev.type == stt.SpeechEventType.START_OF_SPEECH and not self._hl_started:
-                self._hl_started = True
-                self._hl_trim_to_preroll()
             yield ev
 
-    # -- the turn hook ---------------------------------------------------
     async def on_user_turn_completed(self, turn_ctx, new_message) -> None:
-        if not hasattr(self, "_hl_judge"):
-            self.listen()
-        pcm = b"".join(self._hl_buf)
-        rate = self._hl_rate
-        self._hl_buf.clear()
-        self._hl_bytes = 0
-        self._hl_started = False
-        decision = None
+        reading, sig = NO_READING, None
         try:
-            try:
-                reasked = bool(self._hl_reasked())
-            except Exception:
-                reasked = False
-            decision = await asyncio.wait_for(self._hl_judge.judge(pcm, rate, reasked),
-                                              timeout=self._hl_judge.client.timeout + 0.25)
-        except Exception as e:     # timeout or anything else: the reply goes ahead without a note
-            log.warning("listener: no decision for this turn (%s)", e)
-        if decision is not None:
-            if decision.action == "handoff" and not self._hl_handed:
-                self._hl_handed = True
-                if self._hl_on_handoff:
-                    summary = {"turn": self._hl_judge.turn, "why": decision.why, "priority": decision.priority,
-                               "messages": [m.model_dump() if hasattr(m, "model_dump") else m
-                                            for m in turn_ctx.items]}
-                    try:
-                        await self._hl_on_handoff(decision, summary)
-                    except Exception as e:
-                        log.warning("listener: on_handoff failed (%s)", e)
-            if decision.agent_note:
-                turn_ctx.add_message(role=self._hl_role, content=decision.agent_note)
+            reading = await self._hl_ad.reading()       # waits for the request, at most Hume's own wait limit
+            results, self._hl_results = self._hl_results, None
+            if reading != NO_READING:
+                sig = signals_from_results(results)
+        except Exception as e:                          # never let the rule break the call
+            log.warning("listener: could not read the answers (%s)", e)
+        try:
+            await self._apply(turn_ctx, sig)
+        except Exception as e:
+            log.warning("listener: rule step failed (%s)", e)
+        if self._hl_show:
+            new_message.content = [f"{reading} {new_message.text_content}"]
         await super().on_user_turn_completed(turn_ctx, new_message)
+
+    async def _apply(self, turn_ctx, sig):
+        try:
+            reasked = bool(self._hl_reasked())
+        except Exception:
+            reasked = False
+        d = self._hl_stepper.step(sig, reasked, why_unscored="no reading from Hume within the wait limit")
+        if d.action == "handoff" and not self._hl_handed:
+            self._hl_handed = True
+            if self._hl_on_handoff:
+                summary = {"turn": self._hl_stepper.turn, "why": d.why, "priority": d.priority,
+                           "messages": [m.model_dump() if hasattr(m, "model_dump") else m for m in turn_ctx.items]}
+                try:
+                    await self._hl_on_handoff(d, summary)
+                except Exception as e:
+                    log.warning("listener: on_handoff failed (%s)", e)
+        if d.agent_note:
+            turn_ctx.add_message(role=self._hl_role, content=d.agent_note)
 
 
 def sip_transfer(lkapi, room_name: str, participant_identity: str, transfer_to: str, delay_s: float = 6.0):
