@@ -325,3 +325,19 @@ Line fitted on 391 development clips: T = 0.29 (development cost 62, worst neigh
 - Test 2, Vijay's 60 blind labels: rule agrees on 48 of 60 (kappa 0.595): both ease off 30, both carry on 18, he says ease off and the rule carries on 1, the rule eases off and he says no 11. Timing rule 44 of 60 (kappa 0.458); transcript-with-timings rule 44 of 60 (kappa 0.459). Removing the seventh question changed no answer (largest mean absolute change 0.0001).
 - Reading by the stated rule: the rule beats timings at the decision on the primary truth.
 Notes: the rule eases off on 47% of held-out turns, which follows from the 3-to-1 cost and this mixed-level set; the line must be set again on a customer's learners. The 11 needless ease-offs against Vijay's labels are 9 clips the experts scored 6.0 (middle), one low and one high; the timing rule and the transcript rule ease off on 9 of the same 11.
+
+## Audit notes and Step 13, 21 December 2026 (after Step 12; prompted by an independent review of the method)
+
+Corrections to what was written above. None changes a number; each changes what may be claimed.
+1. The 1,090 held-out clips were not fresh for Step 12. They had been analysed in Steps 2, 3 and 11, and Step 11's fluency and no-script results were seen before the Step 12 plan was written. Step 12 then made fluency the primary truth where Steps 2 and 11 had used accuracy. The reason was that Vijay's "struggling" labels track the experts' fluency score; it is still a choice made after a look.
+2. The 60 own-label clips are a consistency check, not a test of the score. S was defined before they were chosen, but it was computed on these clips and compared with these labels in Step 9, and that result led to choosing the use case. Only the line T was set without them. Nine of the 60 are development clips and were scored with the six-question set before the freeze, which the Step 12 text did not say.
+3. The two tests overlap: 25 of the 60 clips are among the 1,090.
+4. The transcript judge in Steps 11 and 12 was asked whether the attempt was "easy to understand", which is not the fluency truth it was then scored against.
+5. Left out of Step 12 and now added: Azure's pronunciation scorer, the purpose-built system the first study tied with. Its answers for these clips were already stored.
+6. The scripts tutor_fit.py, tutor_batch.py and tutor_report.py were committed two minutes after the development scoring and fit had run, not before.
+
+Step 13, written before it is run, no Hume call. Additions, all labelled as made after the audit:
+a. Azure rule: a line on (1 minus Azure's pronunciation score divided by 100), fitted on the same 391 development clips by the Step 12 method and costs; cost per turn and AUC on the 1,090 held-out clips with the script given, and on the 300 clips where Azure was run without a script; differences from the Hume rule with speaker-clustered intervals; agreement with Vijay's 60 where Azure answers exist.
+b. A transcript judge asked the matching question (the chance that the learner is struggling to get the words out and the tutor should ease off), with word timings and the timing numbers, no script; line fitted on development clips; the same outputs.
+c. Sensitivity of "rule cost minus timing-rule cost" to the truth (fluency or accuracy by 3 of 5; experts' mean below 6 or 7 for each) and to the cost ratio (1, 2, 3, 5 to 1), every line and the timing model refitted on development clips for each cell.
+Whatever these show goes into the results table beside the Step 12 numbers.
