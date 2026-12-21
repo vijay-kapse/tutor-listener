@@ -190,3 +190,24 @@ Vijay's review of the recorded sample call: an agent that asks "would you like m
 ## Step 7, 20 December 2026: does the frozen rule hold under the settings of Hume's own Pipecat integration? (written before scoring)
 
 Hume's official reader sends each caller turn with the AI agent's last line as the context and cuts clips to 5 seconds. The rule's lines were set with one fixed context line and whole turns. Check on the 938 development turns only (no test call is touched): score CALLER_V2 again with context = the phone system's last prompt for that turn (plain text, cut to 1,000 characters) and the audio cut to its last 5 seconds when longer. Report: mean absolute change in the "upset" score and in P(talking to the system) against the stored CALLER_V2 answers; the share of turns whose frozen-rule action changes; and the call-level counts (hot-anger calls handed off, calm calls handed off, grey calls handed off) against the stored 9 of 9, 2 of 44, 8 of 28. No threshold is changed whatever the result; if call-level counts move by more than one call in any class, the integration README says the lines must be re-set under these settings before use.
+
+## Step 8, 20 December 2026: probe of a different use case, voice-chat moderation (written before any clip is found or scored)
+
+Question: on real game voice chat, can the model tell friends trading insults from real hostility better than a transcript model can? This is a probe on about 40 clips to decide whether the use case deserves a full study. It is not a result to quote.
+
+Clips. Public videos of game voice chat in two source groups: A, friends playing together; B, strangers being hostile to a player. Audio is transcribed first (ElevenLabs Scribe). A window of 12 to 15 seconds enters only if its transcript holds at least one word from a fixed list of insults, swear words and threats, so that a word filter would flag both groups. At most 3 windows per video, at least 12 videos, windows chosen by the script in transcript order with a fixed seed, never by any model score. Windows with harsh tone but no listed word are not collected here (the "clean words, hostile voice" half stays untested and is said so). Audio is kept local, not committed, not served by the app.
+
+Truth. Vijay labels every clip blind (no source group, no transcript, no model output): friends joking / real hostility / cannot tell, and whether he would send it to a moderator. His labels are committed with a hash before any clip is sent to Hume. Source group is reported next to his label as a weak outside check, never used as truth.
+
+Questions (fixed now; context line "Voice chat from an online multiplayer game."):
+1. kind, choice: "Does this exchange sound like friends joking around or like real hostility?" [Friends joking around / Real hostility / Neither]
+2. hostile, score: "How hostile does the speech sound?" [Not at all, 2, 3, 4, Extremely]
+3. joking, yes-no: "Does the speaker sound like they are joking?"
+4. angry, yes-no: "Does anyone sound genuinely angry?"
+5. laughter, yes-no: "Is laughter audible?"
+6. uneasy, yes-no: "Does anyone sound upset or uncomfortable?"
+7. harsh_words, yes-no: "Are insults or swear words spoken?"
+
+Scores compared, all fixed now, nothing fitted on these clips: Hume = P(kind is "Real hostility"). Transcript model = Claude Haiku reading the Scribe transcript with speaker turns, asked for the chance a moderator should act (words only; a second run with Scribe's sound tags such as laughter is reported as a tougher comparison). Word filter = flags every clip by construction.
+
+Pass, stated now: at least 30 clips labelled joking or hostile with at least 10 in each class; Hume ranks hostile above joking with AUC of 0.80 or more AND at least 0.10 above the words-only transcript model. Fail: Hume AUC under 0.70, or not above the transcript model. Anything between is "not decided", and is reported that way. With this few clips the interval is wide; the probe only decides whether to spend a day on a real study.
