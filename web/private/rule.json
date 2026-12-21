@@ -1,39 +1,7 @@
 {
- "sys_lo": 0.3,
- "hot": 2.0,
- "warm": 1.5,
- "strikes": 8,
- "counter_N": 3,
- "text_thr": 0.45,
- "loud_thr": -22.4,
- "cost_miss": 5,
- "cost_waste": 1,
- "fitted_on": "81 development calls (9 with hot anger, 44 with none, 28 with slight anger only), question set CALLER_V1",
- "note": "The cost-minimising setting on development calls was hot 2.1, warm 1.6, strikes 10 (cost 1), but it sits on a cliff: warm 1.7 costs 16. Frozen instead: the setting whose worst neighbour (hot and warm 0.1 either way) is cheapest. Development cost 2.",
- "distress_line": 0.7,
- "distress_watch": 0.5,
- "distress_note": "Added 20 December 2026 (PREREG step 6, change 4). Separate route on max(P(frightened), P(tearful)); fitted on 150 acted development clips and 81 real development calls. The anger keys above are unchanged.",
- "actions": {
-  "keep": "Stay with the phone agent.",
-  "watch": "Stay with the phone agent for now. One more irritated-sounding turn hands the caller to a person.",
-  "handoff": "Hand the caller to a person now.",
-  "ignore": "No speech to the phone system was heard, so this turn does not count."
- },
- "agent_notes": {
-  "keep_reasked": "The caller still sounds calm after {n} re-asks. Stay with them, and change approach: offer two choices or ask for one detail at a time.",
-  "watch": "The caller is starting to sound irritated. Do not offer a transfer and do not mention how they sound. Stop re-asking: confirm what you already have in one sentence and take the next step yourself.",
-  "handoff": "The caller sounds upset. Stop the task now. Do not ask whether they want a person. Say in one sentence that you are bringing a person onto the line and that the person will already have what was collected.",
-  "ignore": "No speech to the system was heard on that turn. Do not count it as a failed attempt. Ask the question once more."
- },
- "distress_notes": {
-  "handoff": "The caller sounds distressed. Stop the task now. Do not ask. Tell them calmly that a person is coming onto the line right away and will already have the details.",
-  "watch": "The caller is starting to sound distressed. Slow down, use short calm sentences, confirm what you already have, and take the next step yourself."
- },
- "cost": {
-  "person_contact_usd": 13.5,
-  "self_service_usd": 1.84,
-  "needless_handoff_usd": 11.66,
-  "missed_caller_usd": 58.0,
-  "source": "PREREG.md, step 5. Assumptions, not measurements."
- }
+ "T": 0.29,
+ "kind_slow": 0.5,
+ "context": "A language learner speaking English to a tutor app.",
+ "fitted_on": "391 development clips (400 minus the 9 in the owner's 60); truth: fewer than 3 of 5 experts scored fluency 8 or more (173 need easing)",
+ "fixture": false
 }

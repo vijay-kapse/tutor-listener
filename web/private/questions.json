@@ -1,17 +1,10 @@
 {
- "set": "CALLER_V2",
+ "set": "TUTOR_V1",
+ "context": "A language learner speaking English to a tutor app.",
  "questions": {
-  "to_system": {
-   "type": "noul",
-   "instructions": "Is the speaker talking to the phone system?",
-   "criteria": {
-    "true": "The speaker is giving an answer or a request to the phone system.",
-    "false": "There is no speech, only background sound, or the speaker is talking to someone else."
-   }
-  },
-  "upset": {
+  "confident": {
    "type": "score",
-   "instructions": "How upset does the speaker sound?",
+   "instructions": "How confident does the speaker sound?",
    "criteria": [
     "Not at all",
     "2",
@@ -20,59 +13,36 @@
     "Extremely"
    ]
   },
-  "frustrated": {
+  "hesitant": {
    "type": "noul",
-   "instructions": "Does the speaker sound frustrated or angry?"
+   "instructions": "Does the speaker sound hesitant?"
   },
-  "raised": {
+  "struggling": {
    "type": "noul",
-   "instructions": "Is the speaker raising their voice?"
+   "instructions": "Does the speaker sound like they are struggling to get the words out?"
   },
-  "deliberate": {
+  "guessing": {
    "type": "noul",
-   "instructions": "Is the speaker saying the words slowly and deliberately, as if repeating them for someone who did not understand?"
+   "instructions": "Does the speaker sound unsure, as if guessing?"
   },
-  "tone": {
+  "pauses": {
+   "type": "noul",
+   "instructions": "Are there long pauses inside the sentence?"
+  },
+  "pace": {
    "type": "choice",
-   "instructions": "Which best describes how the speaker sounds?",
+   "instructions": "Is the speaking rate slow, moderate or fast?",
    "criteria": [
     {
-     "name": "Calm"
+     "name": "Slow"
     },
     {
-     "name": "Irritated"
+     "name": "Moderate"
     },
     {
-     "name": "Angry"
-    },
-    {
-     "name": "Unsure"
+     "name": "Fast"
     }
    ]
-  },
-  "distressed": {
-   "type": "score",
-   "instructions": "How distressed does the speaker sound?",
-   "criteria": [
-    "Not at all",
-    "2",
-    "3",
-    "4",
-    "Extremely"
-   ]
-  },
-  "tearful": {
-   "type": "noul",
-   "instructions": "Does the speaker sound tearful or close to crying?"
-  },
-  "frightened": {
-   "type": "noul",
-   "instructions": "Does the speaker sound frightened?"
-  },
-  "urgent": {
-   "type": "noul",
-   "instructions": "Does the speaker sound like they urgently need help?"
   }
- },
- "context": "Speaker: A caller talking to an automated bus information phone line."
+ }
 }

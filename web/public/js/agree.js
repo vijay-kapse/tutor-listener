@@ -1,91 +1,115 @@
-// Agreement: the rule against the owner's own blind labels, disagreements surfaced.
-import { IC, esc, S, pct, playBtn, wave, upsetMeter, animate, chip, plainWhy, refreshAudioUI, play, cleanPrompt, kappaWord, up1 } from "./core.js";
-import { header } from "./shell.js";
+// Agreement view: the rule against my own blind labels (60 clips), disagreements surfaced, then the large test
+// against five experts on the held-out clips, then the limits.
+import { S, esc, gauge, signals, playBtn, f2, pct, actionWord } from "./ui.js";
 
-const G = { cell: "dis" };
-const cellOf = (r) => (r.mine.handoff ? (r.action === "handoff" ? "yy" : "yn") : (r.action === "handoff" ? "ny" : "nn"));
-const CELL_WORD = { yy: "Both said hand off", yn: "I said hand off, the rule kept the caller", ny: "The rule handed off, I would have kept", nn: "Both kept the caller with the AI" };
+const KIND = { confident: "sounds sure", struggling: "struggling", between: "in between", unsure: "not sure" };
+const n60 = (x, n) => (x <= 1 ? Math.round(x * n) : x);
+const share = (x, n) => (x <= 1 ? x : x / n);
+const sgn = (v) => (v < 0 ? "−" : v > 0 ? "+" : "") + Math.abs(v).toFixed(2);
 
-function callLink(r) {
-  const c = S.D.queue.calls.find((x) => x.id === r.call);
-  if (!c) return "";
-  const i = c.turns.findIndex((t) => t.turn === r.turn);
-  return `<a href="#calls/${encodeURIComponent(c.id)}">Turn ${i + 1} of its call · open the replay</a>`;
+function item(a) {
+  const s = signals(a.answers), ex = a.fluency_mean !== null && a.fluency_mean !== undefined;
+  return `<li class="dis">
+    ${playBtn(a.audio, `Play clip: ${a.transcript}`)}
+    <div class="dis-main">
+      <div class="dis-tx">${esc(a.transcript)}</div>
+      <div class="dis-lab small"><span><span class="muted">I heard</span> ${esc(KIND[a.kind] || a.kind)}</span>${ex ? `<span><span class="muted">Experts</span> fluency ${(+a.fluency_mean).toFixed(1)} of 10</span>` : ""}<span><span class="muted">Timing rule</span> ${actionWord(a.timing_action)}</span><span><span class="muted">Transcript rule</span> ${actionWord(a.judge_action)}</span></div>
+      <div class="dis-sig num small muted"><span>Hesitant ${pct(s.hesitant)}</span><span>Struggling ${pct(s.struggling)}</span><span>Sure ${f2(s.sure)} of 4</span><span>Pace ${s.pace.toLowerCase()}</span><span>Pauses ${pct(s.pauses)}</span></div>
+    </div>
+    <div class="dis-s"><span class="num">S ${f2(a.S)}</span>${gauge(a.S, S.D.summary.T, { size: "sm", label: false })}</div>
+  </li>`;
 }
-function his(r) {
-  return `<div><div class="k">My label</div><div class="v ${r.mine.handoff ? "c-handoff" : "c-keep"}">${r.mine.handoff ? "Hand to a person" : "Keep with the AI"}</div>
-    <div class="s num">Upset ${r.mine.upset} of 4${r.mine.to_system === false ? " · could not hear the caller" : ""}</div></div>`;
+
+function costChart(c) {
+  const rows = [["rule", "The rule (listener)", true], ["timing_rule", "Timing-only rule"], ["judge_rule", "Transcript with timings"], ["ease_all", "Ease off for everyone"], ["ease_none", "Ease off for no one"]];
+  const max = Math.max(...rows.map(([k]) => c[k][2])) * 1.08;
+  const x = (v) => `${(100 * v) / max}%`;
+  return `<div class="cost" role="table" aria-label="Cost per turn of each rule, with 95% intervals">
+    ${rows.map(([k, label, main]) => `<div class="crow ${main ? "main" : ""}" role="row">
+      <span class="cname" role="rowheader">${label}</span>
+      <span class="cplot" role="cell" aria-label="${c[k][0].toFixed(2)}, interval ${c[k][1].toFixed(2)} to ${c[k][2].toFixed(2)}"><i class="ci" style="left:${x(c[k][1])};width:calc(${x(c[k][2])} - ${x(c[k][1])})"></i><i class="pt" style="left:${x(c[k][0])}"></i></span>
+      <span class="cval num" role="cell">${c[k][0].toFixed(2)} <span class="muted">[${c[k][1].toFixed(2)}, ${c[k][2].toFixed(2)}]</span></span></div>`).join("")}
+  </div>`;
 }
-function ruleSide(r) {
-  return `<div><div class="k">The rule</div><div class="v">${chip({ action: r.action, why: r.why, scored: true })}</div><div class="s">${esc(plainWhy(r, r.n_reprompts).split(". ")[0].replace(/\.$/, ""))}.</div></div>`;
+
+function reading(t) {
+  if (!t) return "";
+  const s = t.replace(/^READING[^:]*:\s*/i, "").replace(/\b([A-Z]{3,})\b/g, (w) => w.toLowerCase());
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
-function card(r) {
-  return `<article class="card dcard">
-    <div class="audio-row">${playBtn(r.audio, `“${r.transcript || "caller turn"}”`)}${wave(r.audio)}</div>
-    <div><p class="said${r.transcript ? "" : " none"}">${r.transcript ? `“${esc(r.transcript)}”` : "No transcript"}</p>
-      <p class="sys" style="margin-top:4px">${r.prompt ? `After the system said “${esc(cleanPrompt(r.prompt))}”` : ""}</p></div>
-    <div class="cmpgrid">${his(r)}${ruleSide(r)}</div>
-    ${upsetMeter(r.heat, { label: "What the listener model heard", noends: true })}
-    <div class="foot"><span>${callLink(r)}</span></div></article>`;
-}
-function pinned(r) {
-  return `<article class="card pinned" aria-label="The miss worth explaining"><div class="l">
-      <div class="audio-row">${playBtn(r.audio, "the pinned turn", "lg")}${wave(r.audio, { size: "lg" })}</div>
-      <p class="said" style="margin-top:20px;font-size:28px;line-height:34px;font-weight:650;letter-spacing:-.015em">“${esc(r.transcript || "")}”</p>
-      <p class="sys faint small" style="margin-top:6px">${r.prompt ? `After the system said “${esc(cleanPrompt(r.prompt))}”` : ""}</p>
-      <div class="cmpgrid" style="margin-top:20px">${his(r)}${ruleSide(r)}</div>
-      <div style="margin-top:24px">${upsetMeter(r.heat, { label: "What the listener model heard" })}</div></div>
-    <div class="r"><span class="eyebrow">Pinned</span><h3 style="margin-top:4px">The miss worth explaining</h3>
-      <p>The caller swears and hangs up. The listener model heard it clearly and placed it near the top of the upset scale. But the rule first asks whether the caller is talking to the phone system, listeners judged that this turn was not, and so the rule set it aside and changed nothing.</p>
-      <p>A transcript would have caught this one: the words alone read as upset.</p>
-      <div class="fix"><span>Proposed fix, not applied to the tested rule</span><p>Do not let the “talking to the phone system” check silence a turn that sounds this upset.</p></div>
-      <p class="small faint" style="margin-top:16px">${callLink(r)}</p></div></article>`;
-}
-export function agreeView(view) {
-  const A = S.D.agreement, who = esc(A.rater || "The owner");
-  if (A.status !== "ready") {
-    view.innerHTML = `${header({ crumb: "Rule against a person", title: "Agreement", purpose: "The rule against one listener's own blind labels, with every disagreement listed." })}
-      <div class="card empty"><b>Labels are not in yet</b><p>${A.labeled || 0} of ${A.n} turns labelled. The comparison appears once the label file is committed and its turns are scored.</p></div>`;
-    return;
-  }
-  const t = A.handoff_rule, k = A.handoff_counter;
-  const rows = A.rows.filter((r) => r.clip !== A.pinned);
-  const match = (r) => (G.cell === "dis" ? r.disagree.includes("hand-off") : cellOf(r) === G.cell);
-  const list = rows.filter(match);
-  const pin = A.rows.find((r) => r.clip === A.pinned);
-  const watchN = A.rows.filter((r) => r.mine.handoff && r.action === "watch").length;
-  const tile = (key, cls, n) => `<button class="qt ${cls}" data-cell="${key}" aria-pressed="${G.cell === key}"><b class="num">${n}</b><span>${CELL_WORD[key]}</span></button>`;
-  view.innerHTML = `${header({ crumb: "Rule against a person", title: "Agreement", purpose: `The rule against ${who}'s own labels, made by ear before the model heard any of these turns. Every disagreement is listed.`,
-      action: pin ? `<button class="btn" data-act="playmiss">Play the miss</button>` : "" })}
-    <section class="ahead"><div>
-        <h2>The rule and I made the same call on <span class="num">${pct(t.agree)}</span> of turns, but it kept <span class="num">${t.yn}</span> of the <span class="num">${t.yy + t.yn}</span> callers I would have handed off.</h2>
-        <p class="lede" style="color:var(--ink)">One listener's blind labels, and I also built the rule, so read this as a first check, not ground truth.</p>
-        <p class="lede" style="margin-top:8px">I listened to <span class="num">${A.n}</span> held-out caller turns blind (no model output, no tags) and said for each whether I would hand the caller to a person. These are my answers against what the rule did on the same turn, run over the whole call in order.</p>
-        <div class="stats">
-          <div><div class="k">Voice rule</div><div class="v num">${pct(t.agree)}<span>kappa ${t.kappa.toFixed(2)}</span></div><div class="s">${up1(kappaWord(t.kappa))}</div></div>
-          <div><div class="k">Re-ask rule</div><div class="v num" style="color:var(--ink-2)">${pct(k.agree)}<span>kappa ${k.kappa.toFixed(2)}</span></div><div class="s">${up1(kappaWord(k.kappa))}</div></div>
-        </div>
-        ${watchN ? `<p class="small" style="margin-top:16px;color:var(--ink-2)"><span class="num">${watchN}</span> of the <span class="num">${t.yn}</span> callers I would have handed off and the rule kept were on Watch: my ear draws the line lower than the rule does.</p>` : ""}
-        <p class="small faint" style="margin-top:12px">Kappa is agreement after removing what two people guessing at random would agree on: zero is chance, one is perfect.</p>
-      </div>
-      <div class="quad" role="group" aria-label="Hand-off answers, mine against the rule's">
-        <span></span><span class="ax">Rule handed off</span><span class="ax">Rule kept</span>
-        <span class="ax l">I said hand off</span>${tile("yy", "agree", t.yy)}${tile("yn", "miss", t.yn)}
-        <span class="ax l">I said keep</span>${tile("ny", "extra", t.ny)}${tile("nn", "agree", t.nn)}
-      </div></section>
-    ${pin ? `<section class="sect"><div class="sect-h"><div><h2>Where the rule went wrong</h2><p>One miss explains the most. It is pinned first; the rest follow.</p></div></div>${pinned(pin)}</section>` : ""}
-    <section class="sect" id="list"><div class="sect-h"><div><h2>${G.cell === "dis" ? "Every disagreement" : esc(CELL_WORD[G.cell])}</h2>
-        <p>${G.cell === "dis" ? "Turns where my hand-off answer and the rule's action differ. Click a tile above to see any group." : "Click a tile again, or show disagreements, to go back."}</p></div>
-        <div class="pills"><button class="pill" data-cell="dis" aria-pressed="${G.cell === "dis"}">Disagreements <span class="n num">${rows.filter((r) => r.disagree.includes("hand-off")).length}</span></button></div></div>
-      ${list.length ? `<div class="dcards">${list.map(card).join("")}</div>` : `<div class="card empty"><b>No turns in this group</b><p>Pick another tile above.</p></div>`}</section>
-    <a class="nextlink" href="#rule"><span>Next</span><b>How the rule decides</b>${IC.next}</a>`;
-  animate(view); refreshAudioUI();
-  view.onclick = (e) => {
-    if (e.target.closest('[data-act="playmiss"]')) { const p = document.querySelector(".pinned"); p.scrollIntoView({ behavior: "smooth", block: "center" }); play(pin.audio, { toggle: false }); return; }
-    const b = e.target.closest("[data-cell]");
-    if (!b) return;
-    G.cell = G.cell === b.dataset.cell && b.dataset.cell !== "dis" ? "dis" : b.dataset.cell;
-    const y = scrollY; agreeView(view); scrollTo(0, y);
-    if (b.classList.contains("btn") || b.classList.contains("qt")) document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+
+export function renderAgree(main) {
+  const D = S.D, o = D.summary.own60, h = D.summary.heldout, t = o.table, A = D.agreement;
+  const heCarryRuleEase = A.filter((a) => !a.slow_down && a.action === "ease_off").sort((a, b) => b.S - a.S);
+  const heEaseRuleCarry = A.filter((a) => a.slow_down && a.action === "carry_on").sort((a, b) => a.S - b.S);
+  const mid = heCarryRuleEase.filter((a) => a.fluency_mean !== null && a.fluency_mean !== undefined && a.fluency_mean >= 4 && a.fluency_mean < 8).length;
+  const tb = h.tables || {};
+  main.innerHTML = `
+  <header class="phead">
+    <h1>Agreement view</h1>
+    <p class="lede first">I labelled ${o.n} learner clips blind, before seeing any model output.</p>
+    <p>For each clip I answered one question: should a tutor slow down or give a hint here? Then the rule made its own call from the listener's answers.</p>
+  </header>
+
+  <section class="agree-top">
+    <div class="block">
+      <h2 class="sub">My answer against the rule</h2>
+      <table class="cm">
+        <thead><tr><th scope="col"><span class="sr">My answer</span></th><th scope="col">Rule: ease off</th><th scope="col">Rule: carry on</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">I said ease off</th><td class="ok num">${t.both_ease}</td><td class="bad num">${t.he_ease_rule_carry}</td></tr>
+          <tr><th scope="row">I said carry on</th><td class="bad num">${t.he_carry_rule_ease}</td><td class="ok num">${t.both_carry}</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">Shaded cells: we agree. The other two are the disagreements listed below.</p>
+    </div>
+    <div class="block">
+      <h2 class="sub">Agreement with me, three ways to decide</h2>
+      <table class="cmp">
+        <thead><tr><th scope="col">Decided by</th><th scope="col">Agree</th><th scope="col">Kappa</th></tr></thead>
+        <tbody>
+          <tr class="main"><th scope="row">The rule (listener)</th><td class="num">${n60(o.agree, o.n)} of ${o.n} <span class="muted">${pct(share(o.agree, o.n))}</span></td><td class="num">${f2(o.kappa)}</td></tr>
+          <tr><th scope="row">Timing-only rule</th><td class="num">${n60(o.timing_rule.agree, o.n)} of ${o.n} <span class="muted">${pct(share(o.timing_rule.agree, o.n))}</span></td><td class="num">${f2(o.timing_rule.kappa)}</td></tr>
+          <tr><th scope="row">Transcript with timings</th><td class="num">${n60(o.judge_rule.agree, o.n)} of ${o.n} <span class="muted">${pct(share(o.judge_rule.agree, o.n))}</span></td><td class="num">${f2(o.judge_rule.kappa)}</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted">The timing-only rule reads word speed, gaps and fillers. The transcript rule is a language model reading the transcript with word timings. Each has its own line, set on the same development clips at the same costs.</p>
+    </div>
+  </section>
+
+  <section class="dis-wrap">
+    <h2>Where the rule and I disagree</h2>
+    <div class="dis-cols">
+      <div><h3 class="sub">I said ease off, the rule carried on <span class="num muted">${heEaseRuleCarry.length}</span></h3>
+        <ul class="dis-list">${heEaseRuleCarry.map(item).join("") || `<li class="none">None.</li>`}</ul></div>
+      <div><h3 class="sub">I said carry on, the rule eased off <span class="num muted">${heCarryRuleEase.length}</span></h3>
+        ${mid ? `<p class="small muted">${mid} of these ${heCarryRuleEase.length} were scored in the middle by five experts (fluency 4 to 8 of 10): borderline learners, not clear errors.</p>` : ""}
+        <ul class="dis-list">${heCarryRuleEase.map(item).join("") || `<li class="none">None.</li>`}</ul></div>
+    </div>
+  </section>
+
+  <section class="big">
+    <h2>The large test: five experts, ${h.n.toLocaleString()} held-out clips</h2>
+    <p>Each clip was scored by five experts. A learner needs easing when fewer than 3 of 5 scored fluency 8 or more (${h.n_need.toLocaleString()} of ${h.n.toLocaleString()}). Cost per turn: carrying on past a learner who needs easing costs 3, a needless ease-off costs 1. Lower is better. Bars are 95% intervals, resampled by speaker.</p>
+    ${costChart(h.cost)}
+    <dl class="diffs">
+      <div><dt>Rule minus timing-only rule</dt><dd class="num">${sgn(h.cost.rule_minus_timing[0])} <span class="muted">[${sgn(h.cost.rule_minus_timing[1])}, ${sgn(h.cost.rule_minus_timing[2])}]</span></dd></div>
+      <div><dt>Rule minus transcript with timings</dt><dd class="num">${sgn(h.cost.rule_minus_judge[0])} <span class="muted">[${sgn(h.cost.rule_minus_judge[1])}, ${sgn(h.cost.rule_minus_judge[2])}]</span></dd></div>
+    </dl>
+    ${tb.rule ? `<table class="cmp counts">
+      <thead><tr><th scope="col">Decided by</th><th scope="col">Needed easing, eased</th><th scope="col">Needed easing, missed</th><th scope="col">Needless ease-offs</th></tr></thead>
+      <tbody>${[["rule", "The rule (listener)"], ["timing_rule", "Timing-only rule"], ["judge_rule", "Transcript with timings"]].map(([k, l], i) => tb[k] ? `<tr class="${i ? "" : "main"}"><th scope="row">${l}</th><td class="num">${tb[k].caught}</td><td class="num">${tb[k].missed}</td><td class="num">${tb[k].needless}</td></tr>` : "").join("")}</tbody>
+    </table>` : ""}
+    ${D.summary.reading ? `<div class="reading"><span class="k">Reading, stated before the test</span><p>${esc(reading(D.summary.reading))}</p></div>` : ""}
+  </section>
+
+  <section class="limits">
+    <h2>Limits</h2>
+    <ul>
+      <li>The learners read sentences aloud. A live conversation is harder to hear than read-aloud speech.</li>
+      <li>Every learner in this corpus has one first language, Mandarin.</li>
+      <li>My ${o.n} clips were picked in equal thirds from low, middle and high expert scores, not at random, so clear cases are more common than in everyday traffic.</li>
+      <li>The corpus is public and may be in the listener model's training data.</li>
+    </ul>
+  </section>`;
 }
