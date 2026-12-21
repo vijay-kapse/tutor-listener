@@ -22,3 +22,6 @@ web/private/live_sample.json
 web/private/tour.json
 web/private/demo.json
 web/private/cases.json
+web/private/vc_audio/
+web/private/cases_vc.json
+web/private/cases_handoff.json
