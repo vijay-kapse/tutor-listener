@@ -341,3 +341,11 @@ a. Azure rule: a line on (1 minus Azure's pronunciation score divided by 100), f
 b. A transcript judge asked the matching question (the chance that the learner is struggling to get the words out and the tutor should ease off), with word timings and the timing numbers, no script; line fitted on development clips; the same outputs.
 c. Sensitivity of "rule cost minus timing-rule cost" to the truth (fluency or accuracy by 3 of 5; experts' mean below 6 or 7 for each) and to the cost ratio (1, 2, 3, 5 to 1), every line and the timing model refitted on development clips for each cell.
 Whatever these show goes into the results table beside the Step 12 numbers.
+
+### Step 13 outcome, 21 December 2026 (post-audit additions; no Hume call)
+
+The check step reproduced the Step 12 numbers first. Fluency truth, 3-to-1 cost unless stated.
+a. Azure's pronunciation scorer. With the script (1,089 held-out clips with an Azure answer): cost per turn 0.198 against the Hume rule's 0.200 (difference +0.002 [-0.052, +0.058]); AUC 0.951 against 0.953. Without a script (300 clips): 0.157 against 0.193 (+0.037 [-0.043, +0.127]); AUC 0.977 against 0.964 (-0.013 [-0.035, +0.005]). A tie on both measures in both settings. On the 34 of Vijay's 60 clips with an Azure answer, each agrees with him on 24.
+b. Transcript judge asked the matching question: cost 0.348, AUC 0.870 (the earlier judge: 0.403 and 0.828). Hume rule minus this judge: -0.148 [-0.202, -0.094] on cost, +0.083 [+0.055, +0.114] on AUC. On the 60 it agrees with Vijay on 38.
+c. Sensitivity of "rule cost minus timing-rule cost" over six truth definitions and four cost ratios: the interval is clear of zero in 7 of 24 cells, always in the rule's favour, and in no cell is the rule dearer with a clear interval. The stated cell (fluency by 3 of 5, 3 to 1) is one of the seven; at 1 to 1 and 2 to 1 on that truth it is not clear. AUC of S minus the timing model is clear of zero under 4 of the 6 truths (+0.014 to +0.047).
+What may be claimed: the rule beats a language model reading the transcript, with or without timings and with the matching question; it ranks learners somewhat better than a pauses-and-speed model, and decides better than it only under the stated truth and at cost ratios of 3 to 1 or more; it matches a purpose-built pronunciation scorer and does not beat it.
