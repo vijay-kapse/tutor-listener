@@ -71,8 +71,8 @@ async function save(s) {
 // ---------------------------------------------------------------- live call caps
 // Live turns (listener model + transcript + agent reply + voice) are capped per call session and per day,
 // next to the token caps above. The session count travels in a signed token, so the server keeps no call state.
-export const LIVE_SESSION_CAP = +(process.env.LIVE_SESSION_TURNS || 40);
-export const LIVE_DAY_CAP = +(process.env.LIVE_DAY_TURNS || 400);
+export const LIVE_SESSION_CAP = +(process.env.LIVE_SESSION_TURNS || 160);
+export const LIVE_DAY_CAP = +(process.env.LIVE_DAY_TURNS || 1600);
 const sign = (s) => createHmac("sha256", process.env.SESSION_SECRET || "").update("live-v1." + s).digest("hex").slice(0, 32);
 export function sessionToken(sid, n) { const body = `${sid}.${n}`; return `${body}.${sign(body)}`; }
 export function readSession(tok) {

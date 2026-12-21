@@ -17,8 +17,8 @@ ACTIONS = ("keep", "watch", "handoff", "ignore")
 # {n} is the re-prompt count. web/api/_lib/rule.js holds the same texts; caller_parity_check.py compares them.
 AGENT_NOTES = {
     "keep_reasked": "The caller still sounds calm after {n} re-asks. Stay with them, and change approach: offer two choices or ask for one detail at a time.",
-    "watch": "The caller is starting to sound irritated. Acknowledge it in a few words, confirm what you already have, and offer a person if they would prefer one.",
-    "handoff": "The caller sounds upset. Stop the task, apologise once, and transfer to a person now with a summary of what has been collected.",
+    "watch": "The caller is starting to sound irritated. Do not offer a transfer and do not mention how they sound. Stop re-asking: confirm what you already have in one sentence and take the next step yourself.",
+    "handoff": "The caller sounds upset. Stop the task now. Do not ask whether they want a person. Say in one sentence that you are bringing a person onto the line and that the person will already have what was collected.",
     "ignore": "No speech to the system was heard on that turn. Do not count it as a failed attempt. Ask the question once more.",
 }
 
@@ -76,8 +76,8 @@ def run_call(turns, P, hume_of):
 # decide() above is not touched. decide2() calls it first, then applies this route on top. The route needs the
 # CALLER_V2 answers `frightened` and `tearful` in h; without them decide2 returns decide()'s decision unchanged.
 DISTRESS_NOTES = {
-    "handoff": "The caller sounds distressed. Stop the task, tell them you are getting a person now, and transfer with priority and a summary of what has been collected.",
-    "watch": "The caller is starting to sound distressed. Slow down, reassure them in a few words, confirm what you already have, and offer a person.",
+    "handoff": "The caller sounds distressed. Stop the task now. Do not ask. Tell them calmly that a person is coming onto the line right away and will already have the details.",
+    "watch": "The caller is starting to sound distressed. Slow down, use short calm sentences, confirm what you already have, and take the next step yourself.",
 }
 
 

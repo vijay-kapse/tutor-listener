@@ -25,11 +25,12 @@ export function sniff(b) {
   return null;
 }
 
-export async function askHume(bytes, info) {
+// only: a list of question ids to ask (the rolling live read asks three); default all ten.
+export async function askHume(bytes, info, only = null) {
   if (!process.env.HUME_API_KEY) throw new Error("no listener-model key is set on this server");
   const context = Q.context;
   const form = new FormData();
-  form.append("request", new Blob([JSON.stringify({ questions: Q.questions, context })], { type: "application/json" }));
+  form.append("request", new Blob([JSON.stringify({ questions: only ? Object.fromEntries(only.map((k) => [k, Q.questions[k]])) : Q.questions, context })], { type: "application/json" }));
   form.append("file", new Blob([bytes], { type: info.mime }), info.kind === "mp3" ? "clip.mp3" : "clip.wav");
   const t0 = performance.now();
   const r = await fetch(HUME_URL, { method: "POST", headers: { "X-Hume-Api-Key": process.env.HUME_API_KEY }, body: form, signal: AbortSignal.timeout(HUME_TIMEOUT_MS) });

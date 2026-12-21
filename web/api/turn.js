@@ -32,9 +32,14 @@ How you speak:
 - Never name any other company, agency or brand. If the caller asks about something outside this line, say briefly that you can only help with their Northline account.
 - Ask for one thing at a time.
 - Apologise at most once in a reply, and do not repeat an apology you already made.
-- Never say how the caller sounds or feels, and never name an emotion. Do not say things like "I can hear you're upset" or "I understand you're frustrated". If a listener note tells you to acknowledge something, do it through what you do: apologise once, slow down, confirm what you have, offer a person.
+- Never say how the caller sounds or feels, and never name an emotion. Do not say things like "I can hear you're upset" or "I understand you're frustrated". If a note tells you to acknowledge something, do it through what you do: slow down, confirm what you have, take the next step.
 
-What you can do: explain a bill, block a lost or stolen phone and send a replacement SIM, or change the plan. For anything else, offer to pass the caller to a person.
+Transfers to a person:
+- Never offer, suggest or mention a transfer on your own initiative, and never ask whether the caller wants a person.
+- You transfer only when (a) a listener note or a phone-system note tells you to, or (b) the caller asks in words for a person, a human, an agent, a manager or a supervisor. In case (b) set asked_for_person to true.
+- A transfer line is a decision, not a question, in one or two sentences, for example: "Let me stop there. I'm bringing a person onto the line now; they'll already have the charge and the date." Do not ask anything after it.
+
+What you can do: explain a bill, block a lost or stolen phone and send a replacement SIM, or change the plan. For anything else, say you can only help with those three things.
 
 The caller's account (fictional test account):
 - Plan: Northline Unlimited, 55 dollars a month, one line.
@@ -44,11 +49,17 @@ The caller's account (fictional test account):
 - Plans available: Northline Basic, 35 dollars a month with 15 gigabytes; Northline Unlimited, 55 dollars; Northline Unlimited Plus, 70 dollars with travel days included. A plan change starts at the next bill.
 - A lost or stolen phone: confirm the PIN, block the phone, and offer a replacement SIM by post in two working days.
 
-Listener notes: a turn may carry a system message that starts "Listener note". It comes from a model that listened to how the caller said that turn. Follow it. If it says to transfer to a person, say in one or two sentences that you are putting them through to a person now and that the person will have what has been collected; do not ask anything else.
+Notes: a turn may carry a system message that starts "Listener note" (from a model that listened to how the caller said that turn) or "Phone system". Follow it exactly.
 
-Reply as JSON: "reply" is what you say next. "reasked" is true only when you are asking again for something you already asked for in an earlier reply (for example the PIN again because it was not clear), otherwise false.`;
+Reply as JSON: "reply" is what you say next. "reasked" is true when you ask the caller to repeat or confirm something you already asked for or they already gave (for example the PIN again, or the date again because the lookup failed), otherwise false. "asked_for_person" is true only when the caller's latest words ask for a person. "words_upset" is how upset the caller's latest words read as plain text, ignoring everything else, from 0 (calm) to 1 (very upset).`;
 
-const REPLY_SCHEMA = { type: "object", properties: { reply: { type: "string" }, reasked: { type: "boolean" } }, required: ["reply", "reasked"], additionalProperties: false };
+// The fault the visitor can switch on: the carrier's billing lookup keeps timing out, so the agent has to keep
+// asking the caller to confirm details. This is the loop the listener is for.
+const FAULT = `Right now the billing system is timing out: every lookup of the bill, the charge or the account fails, so you cannot see the bill, explain the charge or check the PIN. On each turn, say briefly that the system is slow and politely ask the caller to confirm or repeat one detail (the amount, the date of the charge, the last four digits of the phone number, or the PIN) so you can try the lookup again. That is a re-ask. The lookup does not come back during this call. Unless a note tells you otherwise, keep trying: do not offer a person because of the fault.`;
+
+const REPLY_SCHEMA = { type: "object", properties: { reply: { type: "string" }, reasked: { type: "boolean" }, asked_for_person: { type: "boolean" }, words_upset: { type: "number" } },
+  required: ["reply", "reasked", "asked_for_person", "words_upset"], additionalProperties: false };
+const PHONE_NOTE = "Phone system: the transfer limit is reached. Tell the caller in one sentence that you are bringing a person onto the line now. Do not ask anything.";
 const SUMMARY_SCHEMA = {
   type: "object", additionalProperties: false, required: ["wants", "collected", "tried"],
   properties: { wants: { type: "string" }, collected: { type: "string" }, tried: { type: "string" } },
@@ -56,7 +67,7 @@ const SUMMARY_SCHEMA = {
 // The agent must not tell the caller what they feel or how they sound.
 const BANNED = /\b(feel|feels|feeling|feelings|emotion\w*|angry|anger|upset|frustrat\w*|distress\w*|scared|frightened|tearful|irritat\w*)\b/i;
 const SAFE = {
-  handoff: "I'm sorry about this. I'm putting you through to a person now, and they'll have everything you've told me.",
+  handoff: "Let me stop there. I'm bringing a person onto the line now, and they'll already have what you've told me.",
   keep: "Thanks. Let me make sure I have this right. Could you tell me a little more about what you need?",
 };
 
@@ -95,12 +106,12 @@ function messages(history, note, transcript) {
   if (note) out.push({ role: "system", content: note.startsWith("Phone system") ? note : `Listener note: ${note}` });
   return out;
 }
-async function reply(history, note, transcript, usage) {
+async function reply(history, note, transcript, usage, fault) {
   const ask = async (extra) => {
     const m = messages(history, note, transcript);
     if (extra) m.push({ role: "system", content: extra });
     const r = await claude().messages.parse({
-      model: MODEL, max_tokens: 400, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
+      model: MODEL, max_tokens: 400, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }, ...(fault ? [{ type: "text", text: FAULT }] : [])],
       thinking: { type: "disabled" }, output_config: { effort: "low", format: jsonSchemaOutputFormat(REPLY_SCHEMA) }, messages: m,
     });
     usage.in += r.usage.input_tokens + (r.usage.cache_read_input_tokens || 0) + (r.usage.cache_creation_input_tokens || 0); usage.out += r.usage.output_tokens;
@@ -113,6 +124,7 @@ async function reply(history, note, transcript, usage) {
     out = await ask("Your last draft named how the caller feels or sounds. Write the reply again without naming any feeling or how they sound.");
     if (BANNED.test(out.reply)) { checked = "safe line"; out = null; }
   }
+  if (out) out.words_upset = Math.max(0, Math.min(1, +out.words_upset || 0));
   return { out, checked };
 }
 export async function summarise(history, transcript, usage) {
@@ -131,6 +143,30 @@ function cleanState(s) {
   if (!s || typeof s !== "object") return d;
   return { prev_warm: !!s.prev_warm, handed: !!s.handed, handed_turn: Number.isInteger(s.handed_turn) ? s.handed_turn : null,
            scored: Math.max(0, Math.min(999, s.scored | 0)), d_run: Math.max(0, Math.min(99, s.d_run | 0)) };
+}
+// The rolling live read while the caller speaks: the last few seconds, three questions only. It moves the meters;
+// it never decides anything.
+async function peek(req, url) {
+  let form; try { form = await req.formData(); } catch { return json({ error: "Send the window as a form upload." }, 400); }
+  const sess = readSession(form.get("token"));
+  if (!sess) return json({ error: "session" }, 400);
+  const file = form.get("file");
+  if (!file || typeof file === "string" || file.size > 200_000) return json({ error: "bad window" }, 400);
+  const bytes = new Uint8Array(await file.arrayBuffer()), info = sniff(bytes);
+  if (!info || info.kind !== "wav" || info.seconds < 0.8 || info.seconds > 3.5) return json({ error: "bad window" }, 400);
+  if (!process.env.HUME_API_KEY) return json({ error: "no listener" }, 503);
+  const gate = await liveAllowed(sess);
+  if (!gate.ok) return json({ error: "cap", why: gate.why }, 429);
+  addLiveTurn(sess.sid, gate.n + 1).catch(() => {});
+  try {
+    const h = await askHume(bytes, info, ["upset", "frightened", "tearful"]);
+    addSpend(h.tokens).catch(() => {});
+    return json({ upset: h.answers.upset.score, frightened: h.answers.frightened.noul, tearful: h.answers.tearful.noul, tokens: h.tokens, ms: h.latency_ms, token: sessionToken(sess.sid, gate.n + 1) });
+  } catch (e) { return json({ error: "listener", token: sessionToken(sess.sid, gate.n + 1) }, 502); }
+}
+function cleanShadow(s) {
+  if (!s || typeof s !== "object") return { history: [], n: 0, handed: false };
+  return { history: cleanHistory(s.history), n: Math.max(0, Math.min(99, s.n | 0)), handed: !!s.handed };
 }
 function cleanHistory(h) {
   if (!Array.isArray(h)) return [];
@@ -152,6 +188,7 @@ export async function POST(req) {
   const miss = missing();
   if (miss.length) return json({ error: "not_configured", missing: miss.map((k) => KEYS[k]) }, 503);
   const url = new URL(req.url);
+  if (url.searchParams.get("op") === "peek") return peek(req, url);
   if (url.searchParams.get("op") === "start") {
     const t0 = performance.now();
     const audio = await speak(GREETING).catch(() => null);
@@ -172,12 +209,13 @@ export async function POST(req) {
   if (info.seconds > MAX_TURN_SECONDS + 0.5) return json({ error: "too_long", message: `Keep each turn under ${MAX_TURN_SECONDS} seconds.` }, 413);
   if (info.seconds < 1) return json({ stage: "short", seconds: info.seconds, token: st.token });   // nothing is called, nothing counted
   const gate = await liveAllowed(sess);
-  if (!gate.ok) return json({ error: "cap", why: gate.why, message: gate.why === "session" ? `This call has reached its limit of ${LIVE_SESSION_CAP} turns.` : "Live calls are paused for today: the demo's daily limit is used up." }, 429);
+  if (!gate.ok) return json({ error: "cap", why: gate.why, message: gate.why === "session" ? "This call has reached its limit. Start a new call." : "Live calls are paused for today: the demo's daily limit is used up." }, 429);
   const turnN = gate.n + 1;
   addLiveTurn(sess.sid, turnN).catch(() => {});
 
   const history = cleanHistory(st.history), listener = st.listener !== false;
   const n = Math.max(0, Math.min(99, st.n_reasked | 0)), state = cleanState(st.rule_state), turnNo = Math.max(1, st.turn | 0);
+  const fault = !!st.fault, sh0 = listener ? cleanShadow(st.shadow) : null, shadow = sh0 && !sh0.handed ? sh0 : null;
   const enc = new TextEncoder();
   const body = new ReadableStream({
     async start(ctl) {
@@ -205,18 +243,28 @@ export async function POST(req) {
                           why: counterHands ? `the system has re-asked ${n} times (re-ask rule, line ${PARAMS.counter_N})` : `re-ask rule: ${n} of ${PARAMS.counter_N} re-asks so far` };
         const handoff = decision.action === "handoff";
         let note = listener ? decision.agent_note : null;
-        if (handoff && !note) note = "Phone system: the transfer limit is reached. Tell the caller you are putting them through to a person now. Do not ask anything else.";
+        if (handoff && !note) note = PHONE_NOTE;
         send({ stage: "listened", signals, heard, decision, listener_error: h.error || null, ms: T.listener, latency_ms: h.latency_ms ?? null, tokens: h.tokens ?? 0, rule_state: state, note_sent: listener ? decision.agent_note : null });
         // 3. the agent's reply (and, on a hand-off, the note for the person picking up)
         const tc = performance.now();
-        const [rep, sum] = await Promise.all([
-          reply(history, note, tr.text, usage).catch((e) => ({ out: null, checked: "failed", error: String(e.message || e) })),
+        // Today's agent, in parallel on the same caller turn: words and a re-ask count only, no listener notes.
+        const shadowHands = !!shadow && shadow.n >= PARAMS.counter_N;
+        const [rep, sum, sh] = await Promise.all([
+          reply(history, note, tr.text, usage, fault).catch((e) => ({ out: null, checked: "failed", error: String(e.message || e) })),
           handoff ? summarise(history, tr.text, usage).catch(() => null) : Promise.resolve(null),
+          shadow ? reply(shadow.history, shadowHands ? PHONE_NOTE : null, tr.text, usage, fault).catch(() => null) : Promise.resolve(null),
         ]);
+        const words = !handoff && rep.out && rep.out.asked_for_person;      // the caller asked for a person in words
+        if (words) { decision = { ...decision, action: "handoff", by: "words", priority: false, why: "the caller asked for a person in words; any system would transfer" }; }
+        const summary = sum || (words ? await summarise(history, tr.text, usage).catch(() => null) : null);
         lap("reply", tc);
-        const text = rep.out ? rep.out.reply : SAFE[handoff ? "handoff" : "keep"];
-        const reasked = rep.out ? !!rep.out.reasked && !handoff : false;
-        send({ stage: "reply", reply: text, reasked, checked: rep.checked, reply_error: rep.error || null, summary: sum, ms: T.reply });
+        const text = rep.out ? rep.out.reply : SAFE[handoff || words ? "handoff" : "keep"];
+        const reasked = rep.out ? !!rep.out.reasked && !handoff && !words : false;
+        const shOut = sh && sh.out ? { reply: sh.out.reply, reasked: !!sh.out.reasked && !shadowHands && !sh.out.asked_for_person,
+          handoff: !!(shadowHands || sh.out.asked_for_person), by: shadowHands ? "counter" : sh.out.asked_for_person ? "words" : null, n_before: shadow.n } : shadow ? { failed: true, n_before: shadow.n } : null;
+        const wordsUpset = sh && sh.out ? sh.out.words_upset : rep.out ? rep.out.words_upset : null;
+        send({ stage: "reply", reply: text, reasked, checked: rep.checked, reply_error: rep.error || null, summary, ms: T.reply,
+               words_handoff: !!words, decision: words ? decision : undefined, shadow: shOut, words_upset: wordsUpset });
         // 4. the voice
         const tv = performance.now();
         const audio = await speak(text).catch(() => null);

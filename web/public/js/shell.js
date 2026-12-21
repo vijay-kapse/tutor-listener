@@ -2,7 +2,7 @@
 import { esc, S, usd, int } from "./core.js";
 
 export const NAV = [
-  { id: "start", title: "Start", sub: "The 60-second tour" },
+  { id: "start", title: "Start", sub: "The one-minute film" },
   { id: "live", title: "Live call", sub: "Talk to the agent" },
   { id: "listen", title: "Listen", sub: "Upload & ask" },
   { id: "calls", title: "Calls", sub: "Decision queue" },

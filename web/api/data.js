@@ -10,8 +10,8 @@ import peaks from "../private/peaks.json" with { type: "json" };
 import { readFileSync } from "node:fs";
 
 // The recorded sample live call is optional (built by src/build_live_sample.mjs).
-let liveSample = null;
-try { liveSample = JSON.parse(readFileSync(new URL("../private/live_sample.json", import.meta.url), "utf8")); } catch { /* not built */ }
+// Read on each request so a sample saved locally by api/samplesave.js shows on the next reload.
+const liveSample = () => { try { return JSON.parse(readFileSync(new URL("../private/live_sample.json", import.meta.url), "utf8")); } catch { return null; } };
 // Links shown on the Start view; hidden when empty.
 const links = () => ({ video: process.env.LINK_VIDEO || "", repo: process.env.LINK_REPO || "" });
 
@@ -19,5 +19,5 @@ const links = () => ({ video: process.env.LINK_VIDEO || "", repo: process.env.LI
 export async function GET(req) {
   if (!authed(req)) return unauthorized();
   return json({ questions: Q, rule: R, queue, agreement, summary, peaks, samples: [...samples, ...acted], price_per_m: PRICE_PER_M, spend: await spendView(),
-    live_sample: liveSample, links: links(), live: { configured: !!(process.env.ANTHROPIC_API_KEY && process.env.ELEVENLABS_API_KEY), listener: !!process.env.HUME_API_KEY } });
+    live_sample: liveSample(), links: links(), live: { configured: !!(process.env.ANTHROPIC_API_KEY && process.env.ELEVENLABS_API_KEY), listener: !!process.env.HUME_API_KEY } });
 }
