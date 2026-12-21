@@ -137,7 +137,9 @@ def norm_kind(k):
         return "joking"
     if k in ("hostile", "real hostility", "hostility"):
         return "hostile"
-    if k in ("cannot tell", "can t tell", "cant tell", "unsure", "neither"):
+    if k in ("neither", "ordinary talk", "ordinary talk neither"):
+        return "neither"
+    if k in ("cannot tell", "can t tell", "cant tell", "unsure"):
         return "cannot_tell"
     return None
 
@@ -365,7 +367,7 @@ def build_report(labels, manifest, hume_d, text_d, clips=None):
       f"{sum(c in hume_d for c in clips)}; with transcript scores: {sum(c in text_d for c in clips)}")
     P("")
     # counts
-    kinds = ["joking", "hostile", "cannot_tell"]
+    kinds = ["joking", "hostile", "neither", "cannot_tell"]
     cnt = {k: sum(labels[c]["kind"] == k for c in clips) for k in kinds}
     P("Labels by kind: " + ", ".join(f"{k} {cnt[k]}" for k in kinds) + f", unreadable {sum(labels[c]['kind'] is None for c in clips)}")
     P("Source group (rows) against label (columns); the group is a weak outside check, never truth:")

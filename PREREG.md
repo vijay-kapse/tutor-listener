@@ -211,3 +211,13 @@ Questions (fixed now; context line "Voice chat from an online multiplayer game."
 Scores compared, all fixed now, nothing fitted on these clips: Hume = P(kind is "Real hostility"). Transcript model = Claude Haiku reading the Scribe transcript with speaker turns, asked for the chance a moderator should act (words only; a second run with Scribe's sound tags such as laughter is reported as a tougher comparison). Word filter = flags every clip by construction.
 
 Pass, stated now: at least 30 clips labelled joking or hostile with at least 10 in each class; Hume ranks hostile above joking with AUC of 0.80 or more AND at least 0.10 above the words-only transcript model. Fail: Hume AUC under 0.70, or not above the transcript model. Anything between is "not decided", and is reported that way. With this few clips the interval is wide; the probe only decides whether to spend a day on a real study.
+
+### Change 6 to Step 8, 20 December 2026 (after reading the first cut's transcripts; before any label and before any clip is sent to Hume)
+
+Reading the 48 transcripts of the first cut showed selection faults, so the clip rule is tightened. Nothing here uses a model score or a label.
+1. "kill" and "die" leave the word list: in game talk they are ordinary words ("she almost died", a game announcer's "killing pylon deployed"). One slur stem that also matched an ordinary food word now needs a whole-word match.
+2. The first 15 seconds of every video are skipped: several windows were a channel host's introduction, not voice chat.
+3. One group A video (Xyw400bXyBA) is dropped: its speech is Dutch, and the test is English only.
+4. Up to 30 clips per group (was 24), still at most 3 per video, because some clips will be ordinary talk that is neither joking nor hostile.
+5. The label gets a fourth choice, "Ordinary talk, neither". Only clips labelled joking or hostile enter the comparison, as before.
+Known and left as is: many of these videos are edited (added music, bleeped words, cuts) and two of 34 could not be downloaded (one refused, one age-gated). Clip numbers from the first cut are discarded; nobody labelled them.

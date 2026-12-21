@@ -20,7 +20,7 @@ LIST = ROOT / "labels" / "vc_probe_clips.json"
 AUDIO = ROOT / "data" / "voicechat" / "clips"
 OUT = ROOT / "labels" / "raters"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8772
-KINDS = ("joking", "hostile", "unsure")
+KINDS = ("joking", "hostile", "neither", "unsure")
 SAFE_CLIP = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
@@ -70,15 +70,15 @@ kbd{font:12px ui-monospace,Menlo,monospace;color:var(--mute);margin-left:6px}but
 <div id="head"><div class="top"><span id="count"></span></div><div class="bar"><i id="prog" style="width:0"></i></div>
 <div class="intro">Listen to the whole clip. Judge how it sounds between the people talking, not the words alone.</div></div>
 <div id="app"></div>
-<p class="hint" id="hint">Space plays or replays. Keys: 1 / 2 / 3 for the first question, Y / N for the second. Enter saves.</p>
+<p class="hint" id="hint">Space plays or replays. Keys: 1 / 2 / 3 / 4 for the first question, Y / N for the second. Enter saves.</p>
 </main><script>
 const rater=new URLSearchParams(location.search).get('rater')||'vijay';
 let pos=null,ans={},plays=0,t0=0,heard=false,warn=false;
 const app=document.getElementById('app');
-const KIND=[['joking','Friends joking'],['hostile','Real hostility'],['unsure',"Can't tell"]];
+const KIND=[['joking','Friends joking'],['hostile','Real hostility'],['neither','Ordinary talk, neither'],['unsure',"Can't tell"]];
 async function load(){const r=await (await fetch('/api/next?rater='+encodeURIComponent(rater))).json();
  if(r.error){app.innerHTML='<div class="card">'+r.error+'</div>';return}
- document.getElementById('count').textContent=`${r.done} of ${r.total}`;document.getElementById('prog').style.width=(100*r.done/Math.max(r.total,1))+'%';
+ document.getElementById('count').textContent=`${r.done} of ${r.total} done`;document.getElementById('prog').style.width=(100*r.done/Math.max(r.total,1))+'%';
  if(r.pos===null){pos=null;document.getElementById('head').style.display='none';document.getElementById('hint').style.display='none';
   app.innerHTML=`<div class="card done">Done. ${r.done} clips labelled.</div>`;return}
  pos=r.pos;ans={};plays=0;heard=false;warn=false;t0=Date.now();render(true)}
@@ -109,7 +109,7 @@ document.addEventListener('keydown',e=>{if(pos===null||e.metaKey||e.ctrlKey||e.a
  if(e.key==='Enter'){e.preventDefault();save();return}
  if(e.code==='Space'){e.preventDefault();replay();return}
  const k=e.key.toLowerCase();
- if(k==='1')set('kind','joking');else if(k==='2')set('kind','hostile');else if(k==='3')set('kind','unsure');
+ if(k==='1')set('kind','joking');else if(k==='2')set('kind','hostile');else if(k==='3')set('kind','neither');else if(k==='4')set('kind','unsure');
  else if(k==='y')set('mod',1);else if(k==='n')set('mod',0)});
 load();
 </script></body></html>"""

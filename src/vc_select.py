@@ -31,20 +31,22 @@ MODEL = "scribe_v2"
 PRE, POST = 6.0, 8.0          # window = hit - 6 s .. hit + 8 s
 MIN_WORDS = 8
 PER_VIDEO, PER_VIDEO_MAX = 2, 3
-GROUP_CAP, GROUP_MIN = 24, 24
+GROUP_CAP, GROUP_MIN = 30, 30
+SKIP_HEAD = 15.0             # PREREG change 6: no window may start inside the first 15 s of a video
+EXCLUDE = {"Xyw400bXyBA"}     # PREREG change 6: not English
 MIN_VIDEOS = 12
 
 # Fixed list, defined once. Matched case-insensitively as a prefix (stem) of a spoken word.
 STEMS = [
-    "fuck", "shit", "bitch", "ass", "asshole", "dumb", "stupid", "idiot", "trash", "garbage", "kill",
-    "die", "hate", "loser", "bum", "suck", "moron", "dick", "pussy", "ugly", "fat", "worthless",
+    "fuck", "shit", "bitch", "ass", "asshole", "dumb", "stupid", "idiot", "trash", "garbage",
+    "hate", "loser", "bum", "suck", "moron", "dick", "pussy", "ugly", "fat", "worthless",
     "useless", "braindead", "clown", "retard",
     # common slurs
     "nigg", "fag", "tranny", "cunt", "whore", "slut", "spic", "chink", "kike", "coon",
 ]
 # Short stems that would over-match as pure prefixes (ass -> assume, die -> diet, bum -> bumper,
 # fat -> father, die -> dies ok): these must match the whole word, optionally with a plural/-ing/-ed/-y ending.
-EXACT_STEMS = {"ass", "die", "bum", "fat", "dick", "kill", "hate", "suck", "trash", "ugly", "dumb", "clown", "loser"}
+EXACT_STEMS = {"ass", "bum", "fat", "dick", "spic", "hate", "suck", "trash", "ugly", "dumb", "clown", "loser"}
 SUFFIX = r"(?:s|es|ed|ing|er|ers|y|ies|in|ed|d)?"
 TWO_WORD = [("shut", "up")]
 
@@ -159,6 +161,8 @@ def candidates(vid):
     kept = []
     for t, text in hits:
         s, e = max(0.0, t - PRE), min(dur, t + POST)
+        if s < SKIP_HEAD:
+            continue
         n = sum(1 for w in spoken if w["start"] >= s and w["end"] <= e)
         if n < MIN_WORDS:
             continue
@@ -182,7 +186,7 @@ def cmd_select():
     rng = random.Random(SEED)
     cands = {}
     for vid in sorted(p.stem for p in CACHE.glob("*.json")):
-        if vid in g:
+        if vid in g and vid not in EXCLUDE:
             cands[vid] = candidates(vid)
     chosen = {}
     summary = {}
