@@ -66,3 +66,23 @@ export function micError(e) {
   if (e && (e.name === "NotFoundError" || e.name === "OverconstrainedError")) return "No microphone was found on this device. You can use a file instead.";
   return "The microphone could not be opened. You can use a file instead.";
 }
+
+// Any audio file the browser can decode (WAV, MP3, M4A, stereo, 44.1 or 48 kHz) -> 16 kHz mono WAV, its peaks and length.
+// Throws Error with .user = a sentence for the visitor.
+export async function toMono16k(blob, maxSeconds) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  let buf;
+  try { buf = await ctx.decodeAudioData(await blob.arrayBuffer()); }
+  catch { const e = new Error("decode"); e.user = "This file could not be read as audio. Use a WAV, MP3 or M4A recording."; throw e; }
+  finally { ctx.close && ctx.close(); }
+  const secs = buf.duration;
+  if (secs < 1) { const e = new Error("short"); e.user = `That clip is ${secs.toFixed(1)} s. Use at least one second of speech.`; throw e; }
+  if (secs > maxSeconds + 0.05) { const e = new Error("long"); e.user = `That clip is ${Math.round(secs)} s. Keep it to ${maxSeconds} seconds or less: trim it, or record a shorter one.`; throw e; }
+  const len = Math.ceil(secs * 16000);
+  const off = new OfflineAudioContext(1, len, 16000);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const out = await off.startRendering();
+  const pcm = out.getChannelData(0);
+  return { wav: toWav([pcm], 16000), samples: pcm, rate: 16000, seconds: secs, channels: buf.numberOfChannels, sourceRate: buf.sampleRate };
+}
