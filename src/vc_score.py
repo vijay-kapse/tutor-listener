@@ -9,7 +9,7 @@
   vc_score.py report          join labels, manifest, Hume and transcript scores; print and write vc_probe_report.txt
   vc_score.py selftest        40 synthetic clips in a temp directory, no API call; checks the arithmetic
 
-Label lines: {"clip": id, "kind": "joking" | "hostile" | "cannot_tell", "send": true | false, ...}
+Label lines as the labelling page writes them: {"clip": id, "kind": "joking" | "hostile" | "unsure", "moderator": true | false, ...}
 (also accepted for kind: "friends joking", "real hostility", "cannot tell"; "send" may be "yes"/"no").
 Clips file: a list of clip ids, or {"clips": [...]}.
 Manifest: list of {clip, video, group "A"|"B", start, end, hits, text, text_tags} (or a dict keyed by clip).
@@ -68,7 +68,7 @@ THRESH = 0.5
 
 # ---- Transcript judge ---------------------------------------------------------------------------
 MODEL = "claude-haiku-5-5"  # same id as src/caller_text.py
-TEMPERATURE = 0
+TEMPERATURE = "default"  # kept only as part of the cache key
 KEYFILE = Path.home() / ".accent-coach" / "anthropic.key"
 JUDGE_CACHE = ROOT / "cache" / "text_judge"
 PROMPT = (
@@ -167,7 +167,7 @@ def read_labels(path):
     for line in Path(path).read_text().splitlines():
         if line.strip():
             r = json.loads(line)
-            out[r["clip"]] = {"kind": norm_kind(r.get("kind")), "send": norm_send(r.get("send"))}
+            out[r["clip"]] = {"kind": norm_kind(r.get("kind")), "send": norm_send(r.get("send", r.get("moderator")))}
     return out
 
 
@@ -300,7 +300,8 @@ def judge(prompt):
     client = anthropic.Anthropic(api_key=KEYFILE.read_text().strip())
     for k in range(8):
         try:
-            resp = client.messages.create(model=MODEL, max_tokens=2000, temperature=TEMPERATURE,
+            # no temperature: this model rejects non-default sampling settings; the cache makes reruns identical
+            resp = client.messages.create(model=MODEL, max_tokens=2000,
                                           output_config={"effort": "low"},
                                           messages=[{"role": "user", "content": prompt}])
             break
