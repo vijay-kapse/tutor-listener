@@ -3,7 +3,7 @@ import Q from "../../private/questions.json" with { type: "json" };
 
 export const HUME_URL = "https://api.cloud.hume.ai/v0/decisions/file";
 export const HUME_TIMEOUT_MS = 6000;
-export const MAX_BYTES = 1_100_000;    // about 30 s of 16 kHz mono speech
+export const MAX_BYTES = 1_100_000;    // 30 s of 16 kHz mono 16-bit WAV is 960 kB; the page converts every clip to that before upload
 export const MAX_SECONDS = 30;
 export const QUESTIONS = Q;
 
@@ -26,10 +26,11 @@ export function sniff(b) {
 }
 
 // The six TUTOR_V1 questions in one request, with the context line, no script (as in a live call).
-export async function askHume(bytes, info) {
+// questions: another set of questions (Upload & ask's "Ask your own question" sends one, on its own).
+export async function askHume(bytes, info, questions = Q.questions) {
   if (!process.env.HUME_API_KEY) throw new Error("no listener-model key is set on this server");
   const form = new FormData();
-  form.append("request", new Blob([JSON.stringify({ questions: Q.questions, context: Q.context })], { type: "application/json" }));
+  form.append("request", new Blob([JSON.stringify({ questions, context: Q.context })], { type: "application/json" }));
   form.append("file", new Blob([bytes], { type: info.mime }), info.kind === "mp3" ? "clip.mp3" : "clip.wav");
   const t0 = performance.now();
   const r = await fetch(HUME_URL, { method: "POST", headers: { "X-Hume-Api-Key": process.env.HUME_API_KEY }, body: form, signal: AbortSignal.timeout(HUME_TIMEOUT_MS) });

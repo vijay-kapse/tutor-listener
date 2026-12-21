@@ -6,95 +6,19 @@
 // The server keeps no call state: the browser sends the conversation back each turn, and a signed token carries
 // the session's turn count for the cap. The response is a stream of JSON lines, one per stage.
 import { randomBytes } from "node:crypto";
-import Anthropic from "@anthropic-ai/sdk";
 import { authed, unauthorized, json, addSpend, sessionToken, readSession, liveAllowed, addLiveTurn, LIVE_SESSION_CAP, PRICE_PER_M } from "./_lib/core.js";
 import { decide, signals, noteFor, PARAMS, SPEED } from "./_lib/rule.js";
 import { sniff, askHume, HUME_TIMEOUT_MS } from "./_lib/hume.js";
+import { reply as tutorReply, speak as tutorSpeak, transcribe, GREETING, SAFE } from "./_lib/tutor.js";
 
-// claude-haiku-5-5 rejects a temperature argument (any non-default value is a 400), so none is sent.
-const MODEL = "claude-haiku-5-5";
-const VOICE = "21m00Tcm4TlvDq8ikWAM";    // one calm stock voice
-const TTS_MODEL = "eleven_flash_v2_5";
-const STT_MODEL = "scribe_v2";
 const MAX_TURN_SECONDS = 15;
 const MAX_BYTES = 560_000;               // 15 s of 16 kHz mono WAV is 480 kB
-const GREETING = "Hi, I'm your English practice tutor. Let's chat for a few minutes. What did you do last weekend?";
-const JOINED = "(The learner has joined the practice call.)";
-const UNCLEAR = "(The learner's words could not be made out.)";
 
 const KEYS = { ANTHROPIC_API_KEY: "tutor", ELEVENLABS_API_KEY: "voice and transcript" };
 const missing = () => ["ANTHROPIC_API_KEY", "ELEVENLABS_API_KEY"].filter((k) => !process.env[k]);
+const speak = async (text, speed) => (await tutorSpeak(text, speed)).toString("base64");
+const reply = (history, transcript, note, usage) => tutorReply({ history, transcript, note, usage });
 
-const SYSTEM = `You are an English conversation tutor in a speaking-practice app. You talk by voice with a learner whose English is around level A2 to B1. Everything you write is read aloud.
-
-How you speak:
-- Friendly small talk about everyday things: weekends, food, work or study, hobbies, family, travel, the weather.
-- Each reply: one short, natural reaction to what the learner said, then exactly one short question. Under 30 words in all.
-- Plain spoken words only. No lists, symbols, emoji, markdown or quotation marks around whole sentences.
-- Do not correct grammar unless the learner asks.
-- Never comment on how the learner sounded, their voice, pace, pronunciation or fluency, and never name a feeling.
-- If the learner's words could not be made out, ask them kindly to say it again in a few words.
-
-Sometimes a system message that starts "Listener note" follows the learner's turn. Follow it for your next reply. Never mention the note, and never say that anyone or anything is listening.`;
-
-// The tutor must not describe the learner's state or how they sounded.
-const BANNED = /\b(feel|feels|feeling|feelings|emotion\w*|nervous|anxious|anxiety|frustrat\w*|embarrass\w*|upset|stress\w*|confiden\w*|accent|pronunciation|fluen\w*|hesitat\w*|struggl\w*)\b|\byou (sound|sounded|seem|seemed)\b|\blisten(er|ing)\b/i;
-const SAFE = "Thanks for telling me. What else did you do?";
-
-let client = null;
-const claude = () => (client ||= new Anthropic({ maxRetries: 1, timeout: 8000 }));
-
-async function transcribe(bytes) {
-  const f = new FormData();
-  f.append("model_id", STT_MODEL); f.append("language_code", "en");
-  f.append("file", new Blob([bytes], { type: "audio/wav" }), "turn.wav");
-  const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY }, body: f, signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(`transcript service answered ${r.status}`);
-  return ((await r.json()).text || "").trim();
-}
-async function speak(text, speed = SPEED.normal) {
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE}?output_format=mp3_22050_32`, {
-    method: "POST", headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY, "content-type": "application/json" },
-    body: JSON.stringify({ text, model_id: TTS_MODEL, voice_settings: { speed } }), signal: AbortSignal.timeout(8000) });
-  if (!r.ok) throw new Error(`voice service answered ${r.status}`);
-  return Buffer.from(await r.arrayBuffer()).toString("base64");
-}
-
-// The conversation as Claude sees it, with each earlier note replayed where it was given.
-function messages(history, transcript, note) {
-  const out = [{ role: "user", content: JOINED }, { role: "assistant", content: GREETING }];
-  for (const h of history) {
-    if (h.role === "learner") {
-      out.push({ role: "user", content: h.text || UNCLEAR });
-      if (h.note) out.push({ role: "system", content: h.note });
-    } else out.push({ role: "assistant", content: h.text });
-  }
-  out.push({ role: "user", content: transcript || UNCLEAR });
-  if (note) out.push({ role: "system", content: note });
-  return out;
-}
-async function reply(history, transcript, note, usage) {
-  const ask = async (extra) => {
-    const m = messages(history, transcript, note);
-    if (extra) m.push({ role: "system", content: extra });
-    const r = await claude().messages.create({
-      model: MODEL, max_tokens: 300, system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-      thinking: { type: "disabled" }, output_config: { effort: "low" }, messages: m,
-    });
-    usage.in += r.usage.input_tokens + (r.usage.cache_read_input_tokens || 0) + (r.usage.cache_creation_input_tokens || 0); usage.out += r.usage.output_tokens;
-    if (r.stop_reason === "refusal") throw new Error("no usable reply");
-    const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join(" ").replace(/\s+/g, " ").trim();
-    if (!text) throw new Error("empty reply");
-    return text;
-  };
-  let text = await ask(null), checked = "clean";
-  if (BANNED.test(text)) {
-    checked = "regenerated";
-    text = await ask("Your last draft commented on how the learner sounded or named a feeling. Write the reply again without that.");
-    if (BANNED.test(text)) { checked = "safe line"; text = SAFE; }
-  }
-  return { text, checked };
-}
 function cleanHistory(h) {
   if (!Array.isArray(h)) return [];
   return h.slice(-30).map((x) => ({ role: x.role === "tutor" ? "tutor" : "learner", text: String(x.text || "").slice(0, 600),
@@ -151,9 +75,9 @@ export async function POST(req) {
         const ta = performance.now();
         const pH = askHume(bytes, info).then((h) => { lap("listener", ta); return h; })
           .catch((e) => { lap("listener", ta); return { error: e.name === "TimeoutError" ? `no answer within ${HUME_TIMEOUT_MS / 1000} s` : String(e.message || e) }; });
-        const pT = transcribe(bytes).then((t) => { lap("transcript", ta); return { text: t }; }).catch((e) => { lap("transcript", ta); return { error: String(e.message || e) }; });
+        const pT = transcribe(bytes).then((t) => { lap("transcript", ta); return t; }).catch((e) => { lap("transcript", ta); return { error: String(e.message || e) }; });
         const tr = await pT;
-        send({ stage: "heard", transcript: tr.text ?? null, transcript_error: tr.error || null, ms: T.transcript });
+        send({ stage: "heard", transcript: tr.text ?? null, words: tr.words || null, seconds: info.seconds, transcript_error: tr.error || null, ms: T.transcript });
         const h = await pH;
         // 2. the rule
         let sig = null, d = null;

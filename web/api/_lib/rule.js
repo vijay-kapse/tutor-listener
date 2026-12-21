@@ -32,8 +32,8 @@ export function signals(a) {
 // The line added to the tutor's context for its next reply. Nothing is added when the rule says carry on.
 // The notes describe delivery only and tell the tutor never to mention how the learner sounded.
 export const NOTES = {
-  hint: "Listener note: the learner's last turn sounded unsure. In your next reply use short, simple sentences with everyday words, ask an easier question, and offer a starter phrase they can finish, for example \"You could say: I like ...\". Do not mention how they sounded.",
-  slow_down: "Listener note: the learner's last turn sounded unsure and slow. In your next reply say less: one short, simple sentence and one easy question, and offer a starter phrase they can finish, for example \"You could say: I went ...\". Do not mention how they sounded. Your reply will be spoken more slowly.",
+  hint: "Listener note: the learner's last turn sounded unsure. Make your next reply easier: one short sentence in everyday words that answers what they said, then one easy question they can answer in a few words. Stay with what they just said; do not move on to anything new or harder. Do not mention this note or how they sounded.",
+  slow_down: "Listener note: the learner's last turn sounded unsure and halting. Make your next reply easier: one short sentence in everyday words that answers what they said, then one easy question they can answer in a few words. Stay with what they just said; do not move on to anything new or harder. Do not mention this note or how they sounded. Your reply will be spoken more slowly.",
 };
 export const noteFor = (d) => (d && d.action === "ease_off" ? NOTES[d.kind] : null);
 
