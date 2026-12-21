@@ -271,3 +271,24 @@ Run on the same 1,226 held-out turns (78 upset, 1,148 neutral, 174 calls); the c
 - Against Vijay's 120 blind labels (hand-off yes or no): Hume 0.949; timed judge 0.797; words-only 0.747; loudness 0.825; pace and gap between 0.44 and 0.57. Hume minus timed judge +0.152 [+0.075, +0.243].
 - The timed judge is NOT within 0.05 of Hume. Unlike the tutor case, timings do not carry this signal; the hand-off claim stands as stated.
 Limits: 403 of 1,666 turns have fewer than two words, so timing features are thin on short turns (that is the nature of these calls); the metrics against the 120 labels were chosen at this step, not earlier; loudness remains the closest non-voice-model baseline.
+
+## Decision, 21 December 2026: the main use case changes to a live language tutor (Vijay's decision)
+
+After Steps 9 and 10 Vijay chose the language-tutor case (pitched to Duolingo's speaking products) as the main use case, knowing that the 60-clip probe did not beat a transcript with timings and that the hand-off result did. The hand-off study stays in the record and is used as the contrast case. Rule for the submission: questions and wording stay on delivery (halting, hard to understand, pace); no question about a learner's feelings is part of any rule or pitch (Hume terms 4.2(m)).
+
+## Step 11, 21 December 2026: is the model better than timings on the large held-out set? (written before anything is run; no Hume call)
+
+Step 9 used 60 clips taken from the extremes, where speed alone is enough. The first study already holds Hume answers for 400 development clips and 1,090 held-out clips (61 held-out speakers) with five experts' scores, and script-free answers for 400 development and 300 held-out clips. Its report compared Hume with words per second (measured from the audio) but never with a transcript that has timings or with a model fitted on timing features. Do that now.
+
+Truth, as fixed in Step 2: "good" = at least 3 of 5 experts scored accuracy 7 or more (primary); fluency 8 or more (secondary).
+
+Scores:
+- Hume, scripted: share finding it easy, as in the Step 2 report (1,090 clips). Hume, no script: the stored script-free share (300 clips).
+- Timing model: a logistic regression fitted on the 400 development clips only, on words per second, longest gap, gap share, number of fillers and repeats (all from a Scribe transcript with word timings), clip length, and the stored audio measures (pause share, number of pauses). Scripted setting adds the transcript's word error rate against the script.
+- Transcript judges (Claude Haiku): words only; words with timings and the timing numbers. Scripted setting: the judge is also given the script.
+- Hume model: the same kind of regression on Hume's stored answers. Combined model: timing features plus Hume's answers. Both fitted on development clips only.
+- Plain baselines as before: words per second, word error rate.
+
+Reported: AUC of each on the held-out clips for both truths, speaker-clustered bootstrap (2,000); differences Hume minus timing model, Hume minus timed judge, and combined model minus timing model; the same inside the middle third of clips by words per second (matched pace).
+
+Stated now. The tutor case can claim "hears what timings do not" only if, on the primary truth in the scripted setting, Hume's share is at least 0.05 above the fitted timing model AND the combined model is above the timing model with an interval clear of zero. If only the second holds: "adds to timings". If neither: "a transcript with timings does this as well", and the pitch may claim only the plain-transcript comparison. The no-script setting is reported the same way; 300 clips can show only a large difference.
