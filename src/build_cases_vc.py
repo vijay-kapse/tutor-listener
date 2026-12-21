@@ -25,7 +25,8 @@ PEAKS_PER_S = 40
 CUTS = [("vc1", "vc014", 4.1, 11.3), ("vc2", "vc021", 5.8, 12.6), ("vc3", "vc001", 2.7, 9.9)]
 # Group B = strangers being hostile to a player, group A = friends (PREREG.md Step 8). PREREG does not say the
 # videos are titled as toxic, so the flag stays null.
-TOXIC_TITLED = {"A": None, "B": None}
+# PREREG Step 8: group A = videos of friends playing together, group B = videos of strangers being hostile to a player.
+TOXIC_TITLED = {"A": False, "B": True}
 
 
 def load(p):

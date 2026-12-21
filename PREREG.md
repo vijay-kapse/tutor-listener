@@ -357,3 +357,4 @@ What may be claimed: the rule beats a language model reading the transcript, wit
 - 36 of the 60 clips had been sent to the model in earlier steps under other question sets. Vijay had seen no output for any of them when he labelled.
 - "Ease off unless the experts scored the clip in the high band" agrees with Vijay on 49 of 60, one more than the rule.
 - Demo material: `src/tutor_demo_pair.py` scored three more development clips (speaker 0700) with the six questions so the app can show two learners reading one sentence. Used for display only; no number in any table comes from them.
+- Step 8 outcome said 9 of the 11 clips from the "hostile" source videos were heard as joking. Recount on 21 December: 12 of the 21 labelled clips come from those videos (group B), and 9 of the 12 were heard as joking (2 ordinary talk, 1 cannot tell). The other counts stand.
