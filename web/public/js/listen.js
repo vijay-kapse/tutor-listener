@@ -164,14 +164,15 @@ export function listenView(view, arg) {
   const word = p ? quoteOf(p.keep.transcript) : "No.";
   view.innerHTML = `<section class="hero"><div><div class="crumb">Listen · Upload &amp; ask</div><h1>Same word. Different caller.</h1>
       <p id="herop">A transcript reads “${esc(word)}” either way. A listener hears whether it was said calmly or through gritted teeth. This demo listens to each caller turn and decides whether the AI agent keeps the caller or hands them to a person.</p></div>
-      <div class="hero-act"><a class="btn quiet" href="#calls/${encodeURIComponent(featured())}">Watch a whole call</a><a class="btn" href="#listen/try" data-act="totry">Try your own voice</a></div></section>
+      <div class="hero-act"><a class="btn quiet" href="#live">Talk to the agent</a><a class="btn quiet" href="#calls/${encodeURIComponent(featured())}">Watch a whole call</a><a class="btn" href="#listen/try" data-act="totry">Try your own voice</a></div></section>
     <div id="pairwrap">${pairBlock()}</div>
     <div id="pairnav">${pairNav()}</div>
     <section class="sect" id="try"><div class="sect-h"><div><h2>Try your own voice</h2><p>Record or upload a turn, or open a stored one. One verdict comes back, with the line the AI agent would be told next.</p></div></div>
       <div id="samples">${samples()}</div>
       <div class="try"><div id="cap">${capture()}</div><div id="verdict">${verdict()}</div></div>
       <div id="answers">${T.res && T.res.signals && !T.busy && !T.err && !T.short ? answers(T.res.signals) : ""}</div>
-      ${credit()}</section>`;
+      ${credit()}</section>
+    <a class="nextlink" href="#calls"><span>Next</span><b>The decision queue: every held-out call, ranked</b>${IC.next}</a>`;
   animate(view);
   bind(view);
   if (arg === "try") requestAnimationFrame(() => $("#try").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" }));
@@ -267,7 +268,7 @@ function stopRecording(silent = false) {
   T.rec = null;
   if (!silent) takeBlob(toWav(r.chunks, r.rate), "recording.wav");
 }
-function toWav(chunks, rate) {
+export function toWav(chunks, rate) {
   const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n);
   let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
   const ratio = rate / 16000, len = Math.floor(n / ratio), pcm = new Int16Array(len);

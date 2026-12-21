@@ -1,5 +1,5 @@
 // Agreement: the rule against the owner's own blind labels, disagreements surfaced.
-import { esc, S, pct, playBtn, wave, upsetMeter, animate, chip, plainWhy, refreshAudioUI, play, cleanPrompt, kappaWord, up1 } from "./core.js";
+import { IC, esc, S, pct, playBtn, wave, upsetMeter, animate, chip, plainWhy, refreshAudioUI, play, cleanPrompt, kappaWord, up1 } from "./core.js";
 import { header } from "./shell.js";
 
 const G = { cell: "dis" };
@@ -77,7 +77,8 @@ export function agreeView(view) {
     <section class="sect" id="list"><div class="sect-h"><div><h2>${G.cell === "dis" ? "Every disagreement" : esc(CELL_WORD[G.cell])}</h2>
         <p>${G.cell === "dis" ? "Turns where my hand-off answer and the rule's action differ. Click a tile above to see any group." : "Click a tile again, or show disagreements, to go back."}</p></div>
         <div class="pills"><button class="pill" data-cell="dis" aria-pressed="${G.cell === "dis"}">Disagreements <span class="n num">${rows.filter((r) => r.disagree.includes("hand-off")).length}</span></button></div></div>
-      ${list.length ? `<div class="dcards">${list.map(card).join("")}</div>` : `<div class="card empty"><b>No turns in this group</b><p>Pick another tile above.</p></div>`}</section>`;
+      ${list.length ? `<div class="dcards">${list.map(card).join("")}</div>` : `<div class="card empty"><b>No turns in this group</b><p>Pick another tile above.</p></div>`}</section>
+    <a class="nextlink" href="#rule"><span>Next</span><b>How the rule decides</b>${IC.next}</a>`;
   animate(view); refreshAudioUI();
   view.onclick = (e) => {
     if (e.target.closest('[data-act="playmiss"]')) { const p = document.querySelector(".pinned"); p.scrollIntoView({ behavior: "smooth", block: "center" }); play(pin.audio, { toggle: false }); return; }

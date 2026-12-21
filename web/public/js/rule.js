@@ -1,5 +1,5 @@
 // The rule: the decision drawn as a picture, the savings illustration, limits, credits.
-import { $, esc, S, usd, int, times, animate } from "./core.js";
+import { $, esc, S, IC, usd, int, times, animate } from "./core.js";
 import { header } from "./shell.js";
 
 const C = { person: null, self: null, calls: null };
@@ -91,7 +91,9 @@ export function ruleView(view) {
         <div><b>Real calls</b>Carnegie Mellon University's Let's Go bus information line recordings, used under the Let's Go Database licence. Callers are anonymous members of the public.</div>
         <div><b>Acted recordings</b>CREMA-D: Cao, Cooper, Keutmann, Gur, Nenkova and Verma. Used under the Open Database License (ODbL). Actors, not callers.</div>
         <div><b>Listener model</b>Hume Audio Decision API: plain questions about a clip, answered as the share of listeners who would give each answer.</div>
-      </div></section>`;
+        <div><b>Live call</b>The agent's replies come from a small language model; its voice and the transcripts from a speech service. The listener's answers and the rule decide every hand-off; the language model never does. The carrier and its account are made up.</div>
+      </div></section>
+    <a class="nextlink" href="#start"><span>Next</span><b>Back to the start</b>${IC.next}</a>`;
   bind(view);
 }
 function bind(view) {

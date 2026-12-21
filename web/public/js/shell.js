@@ -2,9 +2,11 @@
 import { esc, S, usd, int } from "./core.js";
 
 export const NAV = [
+  { id: "start", title: "Start", sub: "The 60-second tour" },
+  { id: "live", title: "Live call", sub: "Talk to the agent" },
   { id: "listen", title: "Listen", sub: "Upload & ask" },
   { id: "calls", title: "Calls", sub: "Decision queue" },
-  { id: "agreement", title: "Agreement", sub: "Rule against a person" },
+  { id: "agreement", title: "Agreement", sub: "Agreement view" },
   { id: "rule", title: "The rule", sub: "How it decides" },
 ];
 const glyph = `<span class="mark-glyph" aria-hidden="true"><i style="height:6px"></i><i style="height:12px"></i><i style="height:18px"></i><i style="height:9px"></i><i style="height:4px"></i></span>`;
@@ -50,6 +52,6 @@ export function loginScreen(root, onDone) {
 
 export function bootSkeleton(root) {
   root.innerHTML = `<div class="shell boot"><aside class="rail">${wordmark}<div class="skel" style="margin-top:24px;height:44px"></div>${'<div class="skel"></div>'.repeat(4)}</aside>
-    <main class="main"><div class="page"><div class="skel" style="height:14px;width:120px"></div><div class="skel" style="height:34px;width:240px"></div><div class="skel" style="height:18px;width:520px;margin-bottom:48px"></div>
-    <div class="skel" style="height:52px;width:60%"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px"><div class="skel" style="height:420px"></div><div class="skel" style="height:420px"></div></div></div></main></div>`;
+    <main class="main"><div class="page"><div class="skel" style="height:14px;width:220px;margin-top:24px"></div><div class="skel" style="height:60px;width:min(780px,100%);margin-top:14px"></div><div class="skel" style="height:96px;width:min(760px,100%);margin-top:20px"></div>
+    <div style="display:flex;gap:12px;margin-top:32px"><div class="skel" style="height:52px;width:236px"></div><div class="skel" style="height:52px;width:170px"></div></div></div></main></div>`;
 }

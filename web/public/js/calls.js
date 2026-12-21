@@ -78,7 +78,8 @@ export function callsView(view, arg) {
     <div class="toolbar"><div class="pills" role="group" aria-label="Filter calls">${FILTERS.map(([k, l, fn]) => `<button class="pill" data-filter="${k}" aria-pressed="${k === L.filter}">${esc(l)} <span class="n num">${ranked.filter((x) => fn(x.c)).length}</span></button>`).join("")}</div>
       <div class="legend"><span><i class="cell-keep"></i>Keep</span><span><i class="cell-watch"></i>Watch</span><span><i class="cell-handoff"></i>Hand off</span><span><i class="cell-ignore"></i>Set aside</span><span><i class="cell-short"></i>Too short</span><span><i class="cell-after"></i>After hand-off</span></div></div>
     <div class="table" role="list"><div class="thead"><span>Rank</span><span>Caller turns</span><span>What the voice rule did</span><span class="c-ctr">Re-ask rule</span><span style="text-align:right">Length</span><span></span></div>
-      <div id="rows">${rows(list)}</div></div>`;
+      <div id="rows">${rows(list)}</div></div>
+    <a class="nextlink" href="#agreement"><span>Next</span><b>Does the rule agree with a person?</b>${IC.next}</a>`;
   animate(view);
   view.onclick = (e) => {
     const t = e.target.closest("[data-filter]");
@@ -98,7 +99,7 @@ function verdictStrip(c) {
     ${c.text !== undefined || c.text_turn !== undefined ? cell("The transcript: a language model", "var(--faint)", "", ti >= 0 ? `Transfers at turn ${ti + 1}` : "Never transfers", ti >= 0 ? "The words read as upset at this point" : "The words never read as upset enough") : ""}
   </div>`;
 }
-function timeline(c, w) {
+export function timeline(c, w, cur = R.cur) {
   const P = S.D.rule, n = c.turns.length, labW = 0;
   const colW = Math.max(16, Math.min(96, Math.floor(w / n))), W = Math.max(w, colW * n), bw = Math.max(4, Math.min(18, colW - 4));
   const y0 = 22, hLog = 56, hTxt = 56, hVoice = 72, gap = 10;
@@ -119,7 +120,7 @@ function timeline(c, w) {
   s += hl(yVoice + hVoice - (P.warm / 4) * (hVoice - 8), "#E39A3B", "3 3");
   s += hl(yVoice + hVoice - (P.hot / 4) * (hVoice - 8), "#BE123C", "3 3");
   // current turn highlight
-  s += `<rect id="tlcur" x="${R.cur * colW + 1}" y="${y0 - 2}" width="${colW - 2}" height="${yLab - y0 + 2}" rx="4" fill="rgba(15,23,42,.06)"/>`;
+  s += `<rect id="tlcur" x="${cur * colW + 1}" y="${y0 - 2}" width="${colW - 2}" height="${yLab - y0 + 2}" rx="4" fill="rgba(15,23,42,.06)"/>`;
   c.turns.forEach((t, i) => {
     const k = kindOf(t), cx = x(i), after = ri >= 0 && i > ri ? ' opacity=".35"' : "";
     s += `<g class="col" data-turn="${i}"><rect class="hit" x="${i * colW}" y="${y0 - 2}" width="${colW}" height="${yLab - y0 + 2}" fill="transparent"/>`;
@@ -149,7 +150,7 @@ function timeline(c, w) {
   s += `</svg>`;
   return { svg: s, colW };
 }
-function tlLabels() {
+export function tlLabels() {
   return `<div class="tllab"><div>Turn</div><div><b>The log</b><span>Times re-asked</span></div><div><b>The transcript</b><span>Reads as upset</span></div><div><b>The voice</b><span>Upset level</span></div><div></div></div>`;
 }
 function convo(c) {
@@ -175,12 +176,19 @@ function replayView(view, id) {
   const Q = S.D.queue, pos = Q.calls.findIndex((c) => c.id === id);
   if (pos < 0) { view.innerHTML = `${header({ crumb: `<a href="#calls">Calls</a>`, title: "Call not found", purpose: "That call is not in this data set." })}<a class="btn quiet" href="#calls">Back to the queue</a>`; return; }
   const c = Q.calls[pos], au = hasAudio(c), ri = idx(c, c.rule_turn);
-  if (R.id !== id) { R.id = id; R.cur = 0; R.playing = false; }
   const prev = Q.calls[pos - 1], next = Q.calls[pos + 1];
   const title = ri >= 0 ? `Handed to a person at turn ${ri + 1}` : "Kept with the AI agent";
-  view.innerHTML = `${header({ crumb: `<a href="#calls">Calls</a><span>/</span><span>Ranked ${pos + 1} of ${Q.calls.length}</span>`, title,
+  replayCall(view, c, { head: header({ crumb: `<a href="#calls">Calls</a><span>/</span><span>Ranked ${pos + 1} of ${Q.calls.length}</span>`, title,
       purpose: `${c.turns.length} caller ${c.turns.length === 1 ? "turn" : "turns"}${au ? `, ${mmss(callSecs(c))} of caller speech` : ""}.${c.outcome ? ` Outcome: ${esc(String(c.outcome).toLowerCase().replace(/^found out/, "the caller found out"))}.` : ""}`,
-      action: `${prev ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(prev.id)}" aria-label="Previous call in the queue">${IC.back} Previous call</a>` : ""}${next ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(next.id)}" aria-label="Next call in the queue">Next call ${IC.next}</a>` : ""}` })}
+      action: `${prev ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(prev.id)}" aria-label="Previous call in the queue">${IC.back} Previous call</a>` : ""}${next ? `<a class="btn quiet sm" href="#calls/${encodeURIComponent(next.id)}" aria-label="Next call in the queue">Next call ${IC.next}</a>` : ""}` }),
+    foot: `<a class="nextlink" href="#agreement"><span>Next</span><b>Does the rule agree with a person?</b>${IC.next}</a>` });
+}
+// The replay of one call: used for held-out calls here and for a visitor's own live call (live.js).
+// c.id must be unique; the route's arg must equal c.id while the replay is on screen.
+export function replayCall(view, c, { head = "", foot = "" } = {}) {
+  const au = hasAudio(c), id = c.id;
+  if (R.id !== id) { R.id = id; R.cur = 0; R.playing = false; }
+  view.innerHTML = `${head}
     <div class="replaybar" id="rbar"><div style="display:flex;align-items:center;gap:16px">
         <button class="btn" data-act="playcall" ${au ? "" : "disabled"}>${R.playing ? "Pause" : "Play call"}</button>
         ${au ? `<span id="rstrip" class="rstrip" style="width:${Math.min(280, c.turns.length * 12)}px">${strip(c, R.cur)}</span>` : ""}<span class="pos num" id="rpos">${au ? `Turn <b>${R.cur + 1}</b> of ${c.turns.length}` : "Audio is not included for this call. The text and the decisions are complete."}</span></div>
@@ -188,7 +196,7 @@ function replayView(view, id) {
     ${verdictStrip(c)}
     <div class="card tl"><div class="tlgrid">${tlLabels()}<div class="tlscroll" id="tls"></div></div>
       <div class="tlkeys"><span><i class="cell-keep" style="width:8px;height:12px;border-radius:2px"></i>Keep</span><span><i class="cell-watch" style="width:8px;height:12px;border-radius:2px"></i>Watch</span><span><i class="cell-handoff" style="width:8px;height:12px;border-radius:2px"></i>Hand off</span><span>Dashed horizontal lines: where each signal crosses its rule's line</span><span>Click a turn to jump to it</span></div></div>
-    <div class="convo" id="convo">${convo(c)}</div>`;
+    <div class="convo" id="convo">${convo(c)}</div>${foot}`;
   const tls = $("#tls");
   const draw = () => { const t = timeline(c, tls.clientWidth || 800); tls.innerHTML = t.svg; R.colW = t.colW; };
   draw();
@@ -206,7 +214,7 @@ function replayView(view, id) {
   R.obs.observe(bar);
   if (R.key) document.removeEventListener("keydown", R.key);
   R.key = (e) => {
-    if (S.route.view !== "calls" || !S.route.arg || e.target.closest("input,textarea,select")) return;
+    if (!["calls", "live"].includes(S.route.view) || S.route.arg !== R.id || e.target.closest("input,textarea,select")) return;
     if (e.key === " " && !e.target.closest("button,a")) { e.preventDefault(); toggle(c); }
     else if (e.key === "ArrowRight" || e.key === "ArrowDown" && e.altKey) { e.preventDefault(); select(c, Math.min(c.turns.length - 1, R.cur + 1), R.playing); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); select(c, Math.max(0, R.cur - 1), R.playing); }

@@ -128,6 +128,14 @@ export function play(src, { toggle = true, onEnd = null, at = null } = {}) {
   mark();
 }
 export const stop = () => { A.onEnd = null; audio.pause(); };
+// iOS Safari plays audio only after a tap. Call this inside the tap handler: the shared element is unlocked for later plays.
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+export function unlockAudio() {
+  if (A.unlocked) return;
+  A.unlocked = true;
+  if (audio.paused) { A.src = null; audio.src = SILENT; audio.play().catch(() => {}); }
+}
+export const isPlaying = (src) => A.src === src && !audio.paused;
 export const nowPlaying = () => (!audio.paused ? A.src : null);
 export const refreshAudioUI = () => { mark(); for (const s of A.failed) for (const w of $$(`.wave[data-src="${CSS.escape(s)}"]`)) w.classList.add("err"); };
 
@@ -163,7 +171,7 @@ export function upsetMeter(value, { compact = false, label = "Upset level", sub 
   const v = off ? 0 : value, col = v >= R.hot ? "var(--hand)" : v >= R.warm ? "var(--watch)" : "var(--keep)";
   const word = off ? "Not scored" : v >= R.hot ? "Upset" : v >= R.warm ? "Irritated" : "Calm";
   return `<div class="meter${compact ? " compact" : ""}${noends ? " noends" : ""}${off ? " off" : ""}" role="meter" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="4" aria-valuenow="${off ? 0 : v.toFixed(2)}" aria-valuetext="${word}">
-    ${compact ? "" : `<div class="lab"><b>${esc(label)}</b><span class="num">${off ? (sub || "Not scored") : `${word} · ${v.toFixed(1)} of 4`}</span></div>`}
+    ${compact ? "" : `<div class="lab"><b>${esc(label)}</b><span class="num">${off ? (sub || "Not scored") : `${word} · ${(Math.floor(v * 10) / 10).toFixed(1)} of 4`}</span></div>`}
     <div class="trk">
       <span class="fill" style="background:${col};opacity:.22" data-w="${off ? 0 : at(v)}"></span>
       <span class="mk" style="left:${at(R.warm)}%"></span><span class="mkl" style="left:${at(R.warm)}%">Watch</span>
