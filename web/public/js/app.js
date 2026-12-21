@@ -106,15 +106,12 @@ document.addEventListener("click", (e) => {
   if (sk) { e.preventDefault(); const m = $("#main"); if (m) m.focus(); }
 });
 
-// A link may carry the code (?code=...): sign in with it, then take it out of the address bar.
-(async () => {
-  const u = new URL(location.href), code = u.searchParams.get("code");
-  if (code) {
+// The app is open. An old link may still carry ?code=...: drop it from the address bar and start.
+(() => {
+  const u = new URL(location.href);
+  if (u.searchParams.has("code")) {
     u.searchParams.delete("code");
     history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
-    if (!(await login(code))) return loginView("The code in that link did not match. Enter it here.");
-    return boot();
   }
-  const s = await fetch("/api/login", { credentials: "same-origin" }).then((x) => x.json()).catch(() => null);
-  if (s && s.authed) boot(); else if (s) loginView(); else boot();
+  boot();
 })();

@@ -1,8 +1,8 @@
 # Tutor Listener: when should a voice tutor ease off?
 
-Take-home for Hume's Forward Deployed Engineer role. No performance numbers appear in this file on purpose: Hume's terms do not allow publishing them. The numbers are in the email and inside the access-coded app.
+Take-home for Hume's Forward Deployed Engineer role.
 
-App: https://listener-check.vercel.app (use the link in the email, which signs you in). Public copy of this repo, with outcome numbers removed: https://github.com/vijay-kapse/tutor-listener. This is the private original, with the full test log and history.
+App: https://listener-check.vercel.app. Repo: https://github.com/vijay-kapse/tutor-listener.
 
 ## The buyer and the decision
 

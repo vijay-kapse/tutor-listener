@@ -6,10 +6,9 @@ const same = (a, b) => {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
   return x.length === y.length && timingSafeEqual(x, y);
 };
-export function authed(req) {
-  if (!process.env.SESSION_SECRET) return false;
-  const m = (req.headers.get("cookie") || "").match(/(?:^|;\s*)lc=([a-f0-9]+)/);
-  return !!m && same(m[1], token());
+// The app is open: there is no sign-in. The spend caps below still apply to every call.
+export function authed(_req) {
+  return true;
 }
 export const codeOk = (c) => !!process.env.APP_CODE && same((c || "").trim(), process.env.APP_CODE);
 export const loginCookie = () => `lc=${token()}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`;
