@@ -23,6 +23,17 @@ Fixed choices, stated here before the real files exist:
     among ease-off/hint, the median-S clip among carry-on, and the clip whose S is nearest the line. Ties: lower utt.
   * Tour picks, from the 60 own-label rows: see tour_picks for the exact rules (the win, the slow-but-fine
     contrast, the miss). Rules only; no clip id is written down anywhere.
+  * Words in time: every stored clip carries its waveform peaks (PEAKS_PER_S bins a second, 0 to 99, from the decoded
+    audio) and its Scribe words with start and end times (cache/scribe_tutor, cache/scribe_duo).
+  * Demo pair (Start): among results/private/tutor_demo_pair.json pairs whose halting member is word-perfect and whose
+    two decisions differ, the largest gap in S. The tutor's two replies come from src/build_tutor_demo.mjs
+    (results/private/tutor_demo_replies.json), recorded from the live pipeline; the build refuses a reply file made
+    for another pair.
+  * Full answers (every option of the 5-point question) are read from the client's disk cache, matched by file and
+    checked against the stored mean; a clip scored under another tag with the same bytes (the 25 held-out clips that
+    are also among the owner's 60, the 9 development clips among the 60) is found under that tag.
+Optional inputs, served when present: results/private/tutor_audit_report.json (Step 13), tutor_perfect_transcript.json,
+other_use_cases.json, contrast_handoff.json.
 """
 import json
 import math
@@ -44,7 +55,10 @@ AUDIO = WEB / "public" / "audio"
 FFMPEG = "/Users/vkapse/.local/bin/ffmpeg"
 SCRIBE = ROOT / "cache" / "scribe_tutor"
 HUMECACHE = ROOT / "cache" / "hume"
+SCRIBE_DUO = ROOT / "cache" / "scribe_duo"
 SEED, N_QUEUE = 762, 200
+PEAKS_PER_S = 40
+FLUENT_AT, FLUENT_K, N_EXPERTS = 8, 3, 5     # Step 2 truth: fluent when at least 3 of the 5 fluency scores are 8 or more
 PRICE_PER_M = 0.47      # USD per million input tokens, as in web/api/_lib/core.js
 
 REAL = {
@@ -55,7 +69,7 @@ REAL = {
     "report": PRIV / "tutor_report.json",
 }
 # Files this builder writes that are never committed (they carry model output).
-PRIVATE_OUT = ["queue.json", "agreement.json", "summary.json", "tour.json", "samples.json"]
+PRIVATE_OUT = ["queue.json", "agreement.json", "summary.json", "tour.json", "samples.json", "demo.json", "cases.json"]
 
 
 def load(p):
@@ -75,7 +89,7 @@ def norm(t):
 
 
 def fluent(fl):
-    return sum(1 for v in fl if v >= 8) >= 3
+    return sum(1 for v in fl if v >= FLUENT_AT) >= FLUENT_K
 
 
 def scribe_text(utt):
@@ -83,18 +97,53 @@ def scribe_text(utt):
     return load(p)["text"].strip() if p.exists() else None
 
 
-def hume_index(tags):
-    """(tag, file stem) -> full stored answers, from the client's disk cache (gives the confident distribution)."""
+def full_index():
+    """file stem -> [stored API answers] for every cached TUTOR_V1-shaped response (any tag)."""
     out = {}
     for f in HUMECACHE.glob("*.json"):
         try:
             j = load(f)
         except Exception:
             continue
-        m = j.get("_meta", {})
-        if m.get("tag") in tags and "answers" in j:
-            out[(m["tag"], Path(m.get("file", "")).stem.lower())] = j["answers"]
+        a = j.get("answers") or {}
+        if all(k in a for k in tutor.TUTOR_V1) and a["confident"].get("probabilities"):
+            out.setdefault(Path(j.get("_meta", {}).get("file", "")).stem.lower(), []).append(a)
     return out
+
+
+def find_full(ix, stems, sig):
+    """The cached full answers whose confident mean matches the stored one (first stem that matches)."""
+    for st in stems:
+        for a in ix.get(str(st).lower(), []):
+            if abs(float(a["confident"]["score"]) - float(sig["confident"])) < 5e-4 and abs(float(a["hesitant"]["noul"]) - float(sig["hesitant"])) < 5e-4:
+                return a
+    return None
+
+
+def peaks(path):
+    """Waveform peaks: PEAKS_PER_S bins a second, 0 to 99 (per-clip max = 99, gentle curve so quiet speech shows)."""
+    pcm = subprocess.run([FFMPEG, "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", "8000", "-f", "s16le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.abs(np.frombuffer(pcm, dtype=np.int16).astype(np.float32))
+    w = 8000 // PEAKS_PER_S
+    n = max(1, int(math.ceil(len(x) / w)))
+    x = np.pad(x, (0, n * w - len(x)))
+    m = x.reshape(n, w).max(axis=1)
+    top = max(1.0, float(np.percentile(m, 99.5)))
+    return {"dur": round(len(pcm) / 2 / 8000, 3), "peaks": [int(v) for v in np.round(99 * np.clip(m / top, 0, 1) ** 0.7)]}
+
+
+def scribe_words(p):
+    """[[word, start, end], ...] from a Scribe cache file (words only), or None."""
+    if not Path(p).exists():
+        return None
+    j = load(p)
+    return [[w["text"].strip(), round(float(w["start"]), 2), round(float(w["end"]), 2)] for w in j.get("words", []) if w.get("type") == "word"]
+
+
+def wt(audio_path, scribe_path):
+    pk = peaks(audio_path)
+    return {"dur": pk["dur"], "peaks": pk["peaks"], "words": scribe_words(scribe_path)}
 
 
 def answers(sig, full):
@@ -231,7 +280,9 @@ def build(final):
     if not fixture:
         missing_rows = [u for u in I["heldout"] if u not in rows]
         assert not missing_rows, f"held-out answers without a test_rest row: {missing_rows[:5]}"
-    full = hume_index({tag, "tutor_own60", "duo_probe"})
+    FX = full_index()
+    man = {c["clip"]: c for c in load(PRIV / "duo_probe_manifest.json")["clips"]}
+    clip_of_utt = {c["utt"]: c["clip"] for c in man.values()}
 
     # questions as sent (fixed order) and the rule's parameters
     qs = rule.get("questions") or [dict(key=k, **q) for k, q in tutor.TUTOR_V1.items()]
@@ -253,7 +304,8 @@ def build(final):
         fl = fluent(r["fluency"])
         ta = timing.get(u)
         queue.append({"id": u, "audio": f"/audio/q/{u}.mp3", "dur": round(r["dur"], 2), "script": sentence(r["text"]),
-                      "transcript": scribe_text(u), "answers": answers(sig, full.get((tag, u))), "S": round(d["S"], 4),
+                      "transcript": scribe_text(u), "answers": answers(sig, find_full(FX, [u, clip_of_utt.get(u, "-")], sig)), "S": round(d["S"], 4),
+                      "wt": wt(ROOT / r["wav"], SCRIBE / f"{u}.json"),
                       "action": d["action"], "help": d["kind"], "fluent": fl,
                       "experts_fluent": sum(1 for v in r["fluency"] if v >= 8), "fluency_mean": round(float(np.mean(r["fluency"])), 1),
                       "expert_differs": (d["action"] == "ease_off") == fl,
@@ -264,20 +316,20 @@ def build(final):
         q["rank"] = i + 1
 
     # ---- agreement (the 60)
-    man = {c["clip"]: c for c in load(PRIV / "duo_probe_manifest.json")["clips"]}
     agreement = []
     for t in I["own60_table"]:
         c = t["clip"]
         sig = I["own60"][c]
         d = tutor.decide(sig, R)
         assert d["action"] == t["action"] and (d["kind"] == t["help"]), f"table action differs from tutor.decide for {c}"
-        fa = full.get(("tutor_own60", c)) or (full.get(("duo_probe", c)) if fixture else None)
+        fa = find_full(FX, [c, man[c]["utt"]], sig)
         agreement.append({"clip": c, "audio": f"/audio/a/{c}.mp3", "kind": t["kind"], "slow_down": bool(t["slow_down"]),
                           "S": round(d["S"], 4), "action": d["action"], "help": d["kind"],
                           "timing_action": t.get("timing_action"), "judge_action": t.get("judge_action"),
                           "transcript": t.get("text") or man[c]["text"], "script": sentence(man[c]["script"]),
                           "dur": man[c]["dur"], "answers": answers(sig, fa),
                           "fluency_mean": man[c].get("fluency_mean"), "band": man[c].get("band"),
+                          "wt": wt(ROOT / "data" / "duo" / "clips" / f"{c}.wav", SCRIBE_DUO / f"{c}.json"),
                           "word_for_word": norm(t.get("text") or man[c]["text"]) == norm(man[c]["script"])})
 
     # ---- summary
@@ -300,9 +352,34 @@ def build(final):
     tour = tour_picks(agreement, T)
     # ---- upload samples
     samples = sample_picks(queue, T)
+    # ---- demo (Start), other use cases, optional reports
+    demo = demo_data(R, FX)
+    cases = {k: plain(load(PRIV / f)) for k, f in (("other", "other_use_cases.json"), ("handoff_auc", "contrast_handoff.json")) if (PRIV / f).exists()}
+    he = np.array([a["slow_down"] for a in agreement])
+    band_ease = np.array([a["band"] != "high" for a in agreement])
+    summary["truth"] = {"experts": N_EXPERTS, "k": FLUENT_K, "at": FLUENT_AT}
+    summary["costs"] = {"miss": rule.get("cost_miss"), "needless": rule.get("cost_needless")}
+    summary["band_rule"] = {"what": "ease off unless the clip came from the experts' high band", **agree_kappa(band_ease, he)}
+    summary["bands"] = sorted({a["band"] for a in agreement if a.get("band")}, key=lambda b: ["low", "mid", "high"].index(b) if b in ("low", "mid", "high") else 9)
+    summary["latency_p95_s"] = round(float(np.percentile([I["heldout"][u]["latency_s"] for u in keys if I["heldout"][u].get("latency_s")], 95)), 3)
+    summary["perfect"] = load(PRIV / "tutor_perfect_transcript.json") if (PRIV / "tutor_perfect_transcript.json").exists() else None
+    ap = PRIV / "tutor_audit_report.json"
+    summary["audit"] = None
+    if ap.exists():
+        A = load(ap)
+        summary["audit"] = {k: A.get(k) for k in ("azure_script", "azure_noscript", "judge_matched", "judge_old", "sensitivity",
+                                                  "sensitivity_cells_clear_of_zero", "auc_diff_by_truth", "truth_info", "own60")}
+    if not fixture:
+        bad = [q["id"] for q in queue if "probs" not in q["answers"]["confident"]] + [a["clip"] for a in agreement if "probs" not in a["answers"]["confident"]]
+        assert not bad, f"no stored full answers for {bad}"
+        nowords = [q["id"] for q in queue if not q["wt"]["words"]] + [a["clip"] for a in agreement if not a["wt"]["words"]]
+        if nowords:
+            print("clips without recognised words:", nowords)
 
     # ---- audio
     want = {f"q/{q['id']}.mp3" for q in queue} | {f"a/{a['clip']}.mp3" for a in agreement} | {f"samples/{s['id']}.wav" for s in samples}
+    want |= {x["audio"].removeprefix("/audio/") for x in demo["learners"]}
+    want |= {demo["replies"][k]["audio"].removeprefix("/audio/") for k in ("without", "with")} if demo.get("replies") else set()
     if AUDIO.exists():
         for f in AUDIO.rglob("*"):
             if f.is_file() and f.relative_to(AUDIO).as_posix() not in want:
@@ -311,6 +388,8 @@ def build(final):
         mp3(ROOT / rows[q["id"]]["wav"], AUDIO / "q" / f"{q['id']}.mp3")
     for a in agreement:
         mp3(ROOT / "data" / "duo" / "clips" / f"{a['clip']}.wav", AUDIO / "a" / f"{a['clip']}.mp3")
+    for x in demo.pop("_src"):
+        mp3(x[0], AUDIO / x[1])
     for s in samples:
         src = ROOT / rows[s["id"]]["wav"]
         dst = AUDIO / "samples" / f"{s['id']}.wav"
@@ -327,11 +406,81 @@ def build(final):
     write("summary.json", summary)
     write("tour.json", {**tour, **stamp})
     write("samples.json", samples)
+    write("demo.json", demo)
+    write("cases.json", cases)
     nmp3 = len(list(AUDIO.rglob("*.mp3")))
     kb = sum(f.stat().st_size for f in AUDIO.rglob("*")) // 1024
     print(f"{'FIXTURE' if fixture else 'REAL'} build: queue {len(queue)} ({summary['queue']['ease_off']} ease off), "
           f"agreement {len(agreement)}, samples {len(samples)}, audio {nmp3} mp3 + {len(samples)} wav, {kb} kB, T={T:.4f}")
     print("tour:", {k: v for k, v in tour.items() if k != "rule"})
+
+
+def plain(o):
+    """Display text without outside product or corpus names (the app names only Hume AI and its credits)."""
+    if isinstance(o, dict):
+        return {k: plain(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [plain(v) for v in o]
+    if isinstance(o, str):
+        return o.replace(" (Carnegie Mellon Let's Go)", "").replace("Hume's own Pipecat integration", "Hume's own voice-agent integration") \
+            .replace("How upset a caller sounds", "Whether a caller needs a person").replace("upset development calls", "hand-off development calls")
+    return o
+
+
+def agree_kappa(ease, he):
+    ease, he = np.asarray(ease, bool), np.asarray(he, bool)
+    n = len(he)
+    po = float((ease == he).mean())
+    pe = float(ease.mean() * he.mean() + (1 - ease.mean()) * (1 - he.mean()))
+    return {"n": n, "agree_n": int((ease == he).sum()), "kappa": (po - pe) / (1 - pe) if pe < 1 else 0.0}
+
+
+def wrong_words(transcript, script):
+    """Indexes of transcript words that are not in the script, by a word alignment."""
+    import difflib
+    a, b = [norm(w) for w in transcript.split()], norm(script).split()
+    out = []
+    for op, i1, i2, _, _ in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
+        if op != "equal":
+            out += list(range(i1, i2))
+    return out
+
+
+def demo_data(R, FX):
+    """Start's demo: the pair (rule in the module docstring), both learners as words in time, the stored answers, and the
+    tutor's two recorded replies."""
+    pairs = load(PRIV / "tutor_demo_pair.json")["pairs"]
+    ok = sorted([p for p in pairs if p["halting"]["word_perfect"] and p["halting"]["decision"]["action"] != p["fine"]["decision"]["action"]],
+                key=lambda p: -p["gap"])
+    assert ok, "demo: no pair fits the rule"
+    P = ok[0]
+    out = {"sentence": sentence(P["sentence"]), "learners": [], "_src": [],
+           "rule": "among pairs whose halting member is word-perfect and whose two decisions differ, the largest gap in S"}
+    for role in ("fine", "halting"):          # learner one = the steady reader, learner two = the halting one
+        m = P[role]
+        sig = m["signals"]
+        d = tutor.decide(sig, R)
+        assert d["action"] == m["decision"]["action"] and d["kind"] == m["decision"]["kind"], "demo: decision differs"
+        fa = find_full(FX, [m["utt"]], sig)
+        assert fa, f"demo: no stored full answers for {m['utt']}"
+        tr = scribe_text(m["utt"]) or m["transcript"]
+        out["learners"].append({"role": role, "utt": m["utt"], "audio": f"/audio/demo/{m['utt']}.mp3", "transcript": tr,
+                                "word_perfect": m["word_perfect"], "wrong": wrong_words(tr, P["sentence"]),
+                                "experts": m["experts_fluency"], "experts_mean": m["experts_mean"],
+                                "experts_fluent": sum(1 for v in m["experts_fluency"] if v >= FLUENT_AT),
+                                "answers": answers(sig, fa), "S": round(d["S"], 4), "action": d["action"], "help": d["kind"],
+                                "wt": wt(ROOT / m["wav"], SCRIBE / f"{m['utt']}.json")})
+        out["_src"].append((ROOT / m["wav"], f"demo/{m['utt']}.mp3"))
+    rp = PRIV / "tutor_demo_replies.json"
+    out["replies"] = None
+    if rp.exists():
+        r = load(rp)
+        assert r["halting_utt"] == P["halting"]["utt"], "demo: the recorded replies were made for another pair; run src/build_tutor_demo.mjs"
+        out["replies"] = {"recorded_on": r["recorded_at"][:10], "opener": r["opener"], "transcript": r["transcript"], "same_text": r["same_text"],
+                          **{k: {"text": r[k]["text"], "speed": r[k]["speed"], "audio": r[k]["audio"], "checked": r[k]["checked"],
+                                 "note": r[k]["note_sent"], "words": r[k].get("words"),
+                                 "dur": peaks(WEB / "public" / r[k]["audio"].lstrip("/"))["dur"]} for k in ("without", "with")}}
+    return out
 
 
 def write(name, obj):
@@ -393,16 +542,16 @@ def sample_picks(queue, T):
     def median_of(xs):
         xs = sorted(xs, key=lambda q: (q["S"], q["id"]))
         return xs[(len(xs) - 1) // 2] if xs else None
-    groups = [("ease_off", "slow_down"), ("ease_off", "hint"), ("carry_on", None)]
+    groups = [("ease_off", "slow_down", "halting"), ("ease_off", "hint", "unsure"), ("carry_on", None, "steady")]
     out, seen = [], set()
-    for act, kind in groups:
+    for act, kind, shows in groups:
         q = median_of([q for q in queue if q["action"] == act and q["help"] == kind])
         if q and q["id"] not in seen:
-            out.append(q); seen.add(q["id"])
+            out.append((q, shows)); seen.add(q["id"])
     near = sorted([q for q in queue if q["id"] not in seen], key=lambda q: (abs(q["S"] - T), q["id"]))
     if near:
-        out.append(near[0])
-    return [{"id": q["id"], "audio": f"/audio/samples/{q['id']}.wav", "script": q["script"]} for q in out]
+        out.append((near[0], "line"))
+    return [{"id": q["id"], "audio": f"/audio/samples/{q['id']}.wav", "script": q["script"], "shows": shows} for q, shows in out]
 
 
 if __name__ == "__main__":

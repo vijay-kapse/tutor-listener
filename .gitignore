@@ -20,3 +20,5 @@ web/public/audio/
 web/private/live_sample.json
 .preview/
 web/private/tour.json
+web/private/demo.json
+web/private/cases.json
