@@ -2,6 +2,8 @@
 
 Take-home for Hume's Forward Deployed Engineer role. No performance numbers appear in this file on purpose: Hume's terms do not allow publishing them. The numbers are in the email and inside the access-coded app.
 
+App: https://listener-check.vercel.app (the access code is in the email). Repo: https://github.com/vijay-kapse/tutor-listener (private, because the test log holds numbers).
+
 ## The buyer and the decision
 
 Buyer: the head of product for speaking practice at a language-learning app that runs a live voice tutor. The buyer is not a named company, and nothing here was tested on any company's data. Where the app names a company, it is as the buyer I had in mind for an idea, and it says so.
@@ -9,6 +11,8 @@ Buyer: the head of product for speaking practice at a language-learning app that
 Decision, after every learner turn: carry on, or ease off. Easing off means the tutor slows down, or switches to simpler words and offers a hint.
 
 Why it costs money: a tutor that pushes on past a learner who is struggling loses that learner for the session, and a learner who stops practising stops paying. A tutor that eases off for a learner who is doing fine makes the lesson drag.
+
+The tutor is my own use case, which is what the brief asks for. If I were onboarded, the first account I would go after is a different one, a phone carrier's AI customer care, because handing a caller to a person is where the voice beat the transcript by the widest margin in my tests. The app's Other use cases screen makes that case.
 
 Why a transcript alone cannot make it: the tutor's language model reads the learner's words. A correct sentence said easily and the same sentence forced out one word at a time are the same text. Speech recognition also tidies halting speech into clean words, or turns a weak learner's speech into the wrong words. Word timings carry part of the signal, so I tested against them too (below).
 
