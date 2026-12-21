@@ -175,7 +175,9 @@ def read_labels(path):
 
 def read_manifest(path):
     d = json.loads(Path(path).read_text())
-    if isinstance(d, dict):
+    if isinstance(d, dict) and isinstance(d.get("clips"), list):   # the form vc_select.py writes
+        d = d["clips"]
+    elif isinstance(d, dict):
         d = [dict(v, clip=k) if "clip" not in v else v for k, v in d.items()]
     return {r["clip"]: r for r in d}
 
