@@ -58,8 +58,16 @@ export function layoutWit(root) {
   const W = wl.clientWidth;
   if (!W) return;
   const spans = wl.classList.contains("wl") ? [...wl.children] : [];
-  const end = [-1e9, -1e9];
   const isWl = spans.length > 0;
+  // dense speech: first try smaller type on one row (each word near its own time); only when even the smallest
+  // size cannot fit does a word drop to a second row
+  for (const sp of spans) { sp.style.fontSize = ""; if (!sp.dataset.fs) sp.dataset.fs = parseFloat(getComputedStyle(sp).fontSize); }
+  const fits = () => { let e = -1e9; for (const sp of spans) { const x = +sp.dataset.x * W, w = sp.offsetWidth, l = Math.max(x, e + 6); if (l - x > 18 || l + w > W + 2) return false; e = l + w; } return true; };
+  for (const k of [1, 0.86, 0.74]) {
+    for (const sp of spans) sp.style.fontSize = k === 1 ? "" : `${(+sp.dataset.fs * k).toFixed(1)}px`;
+    if (fits()) break;
+  }
+  const end = [-1e9, -1e9];
   let two = false;
   const rows = [[], []];
   for (const sp of spans) {

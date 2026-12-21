@@ -23,10 +23,11 @@ function model(C, M, VC, HO) {
   return {
     handoff: { title: "AI phone agent: hand the caller to a person?", who: "Who I had in mind: customer care at T-Mobile.", status: "Worked. I kept it as the contrast case.", cls: "held",
       open: "Picture a caller who is not just angry: upset, close to tears, or in a real emergency, stuck with an AI agent that keeps asking them to repeat. Nobody publishes their support calls, so I tested on real calls from the public to an automated bus information line.",
-      close: "It worked. The model heard an upset caller far better than a transcript could, with or without word timings. I did not lead with it because it is the example in your own brief.", h, M: hm, credit: HO && HO.credit },
+      close: "It worked. The model heard an upset caller far better than a transcript could, with or without word timings. I did not lead with it because Hume already shows this one, and the brief says my own use case is the stronger signal.", h, M: hm, credit: HO && HO.credit },
     practice: { title: "Speaking practice: is this attempt good enough to pass?", who: null, status: "Tied a scorer built for the job.", cls: "tied",
       open: `Learners read a sentence aloud; the app decides pass, or try again with one fix. I tested it on ${n0(p.heldout.clips)} held-out clips from ${p.heldout.speakers} speakers, each scored by five experts.`,
-      close: "It tied a scorer built for exactly this job. What it added: I could change the question in a minute, and its probability tracked how often five experts split.", p, M: M && M.practice },
+      close: "It tied a scorer built for exactly this job. What it added: I could change the question in a minute, and its probability tracked how often five experts split.", p,
+      extra: "The tutor case uses these same recordings for a different decision, ease off or carry on; its numbers, including the tie with this scorer, are in the Agreement view.", M: M && M.practice },
     moderation: { title: "Voice-chat moderation: friends joking, or real hostility?", who: "Who I had in mind: trust and safety at Roblox or Discord.", status: "Dropped after I listened.", cls: "dropped",
       open: `I cut ${lb.planned} clips from public game voice-chat videos and started labelling. I got through ${lb.labelled}. Players sound heated all the time, so I could not tell joking from real hostility, and ${lb.of_those_heard_as_joking} of the ${lb.from_hostile_videos} clips from videos of strangers being hostile to a player sounded like friends joking to me.`,
       close: "If I cannot make the call myself, I have nothing to check a model against. I stopped before a single model call.", lb,
@@ -92,7 +93,7 @@ const FIGS = [
   { big: "200,000", n: 200000, label: "AI-driven interactions a day", src: [["Entrepreneur, May 2026", TIMELINE[2].src[0][1]]] },
   { big: "75%", n: 75, suf: "%", label: "reported goal: fewer human-handled care calls by end of 2027", src: [["Fierce Network", TIMELINE[4].src[0][1]]] },
 ];
-const DT_LINE = `In the U.S., customer service calls down 55 percent, AI agents handling 40 percent of contacts.`;
+const DT_LINE = `In the U.S., customer service calls down 55 percent.`;
 const TURN = "People are kept for the ‘emotionally sensitive’ cases. Nothing in the transcript tells the AI which call that is.";
 const figsHTML = (stage) => `<div class="figs4">${FIGS.map((f, i) => `<div class="f4"><p class="f4b" data-f="${i}">${f.big}</p><p class="f4l">${esc(f.label)}</p><p class="f4s">${stage ? esc(f.src[0][0]) : srcLinks(f.src)}</p></div>`).join("")}</div>
   <p class="dtline">${DT_LINE} <span class="f4s">${stage ? "Deutsche Telekom, October 2026" : `<a href="${TIMELINE[3].src[0][1]}" target="_blank" rel="noopener noreferrer">Deutsche Telekom, October 2026</a>`}</span></p>`;
@@ -169,6 +170,7 @@ function closingHTML(T) {
   return `<section class="value stage close" id="tmobile" aria-labelledby="tm-h">
     <p class="vh">My pick, if I were onboarded</p>
     <h2 class="vlead" id="tm-h">If you onboarded me tomorrow, <em>I would chase T-Mobile first.</em></h2>
+    <p class="cbody lead1">The tutor is my own use case, which is what the brief asks for. This is where I would sell first, because it is where the voice beat the transcript by the widest margin and a buyer is already spending.</p>
     ${figsHTML(false)}
     <p class="turnline">${esc(TURN)}</p>
     ${T.call ? `<h3 class="ch3">One real call.</h3><p class="strong">${esc(T.honest)}</p>
@@ -374,7 +376,7 @@ function cardsHTML(K) {
   return `<section class="ccards" aria-label="The four cases, to read">
     <article class="ccard" id="case-handoff">${head(H)}<div class="cc-b"><div class="wtext"><p>${esc(H.open)}</p><p>${esc(H.close)}</p></div>
       <div class="cfigs"><figure class="cfig"><figcaption>Ranking the turns that needed a person</figcaption>${rankFig(H.h)}<p class="vnote">${RANK}</p></figure><figure class="cfig"><figcaption>Whole calls</figcaption>${callsChart(H.h.calls)}</figure></div></div></article>
-    <article class="ccard" id="case-practice">${head(P)}<div class="cc-b"><div class="wtext"><p>${esc(P.open)}</p><p>${esc(P.close)}</p></div>
+    <article class="ccard" id="case-practice">${head(P)}<div class="cc-b"><div class="wtext"><p>${esc(P.open)}</p><p>${esc(P.close)}</p><p>${esc(P.extra)}</p></div>
       <div class="cfigs"><figure class="cfig"><figcaption>Ranking attempts that should not pass</figcaption>${tieFig(P.p)}</figure><figure class="cfig"><figcaption>How often the five experts split 3 to 2</figcaption>${splitFig(P.p)}</figure></div></div></article>
     <article class="ccard" id="case-moderation">${head(Mo)}<div class="cc-b"><div class="wtext"><p>${esc(Mo.open)}</p><p>${esc(Mo.close)}</p>${Mo.M && Mo.M.length ? `<p class="muted small">The three clips in the walkthrough: ${STRONG.charAt(0).toLowerCase() + STRONG.slice(1)} Sources: ${Mo.M.map((x, i) => `<a href="${esc(x.source_url)}" target="_blank" rel="noopener noreferrer">clip ${ORD[i]}</a>`).join(", ")}.</p>` : ""}</div>
       <div class="cfigs"><figure class="cfig"><figcaption>What I heard in ${Mo.lb.labelled} clips</figcaption>${labelFig(Mo.lb)}</figure></div></div></article>

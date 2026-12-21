@@ -4,7 +4,7 @@
 // Audio follows the clock. Captions carry everything, so it reads muted.
 import { valueHTML, mountValue } from "./value.js";
 import { S, $, $$, esc, f1, f2, n0, chip, track, KIND, QLABEL, IN_SCORE, reduced, stopAudio } from "./ui.js";
-import { witHTML, axisHTML, mountWit, setWit, witPlaying, gapsOf, longestGap } from "./wit.js";
+import { witHTML, axisHTML, mountWit, setWit, witPlaying, gapsOf, longestGap, GAP_LABEL } from "./wit.js";
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const word = (n) => WORDS[n] || String(n);
@@ -118,9 +118,11 @@ function hearsHTML(X) {
   const val = (L, k) => (k === "confident" ? L.answers.confident.score / 4 : k === "pace" ? L.answers.pace.Slow : L.answers[k]);
   const txt = (L, k) => (k === "confident" ? `${f2(L.answers.confident.score)} of 4` : k === "pace" ? `slow ${Math.round(L.answers.pace.Slow * 100)}%` : `yes ${Math.round(L.answers[k] * 100)}%`);
   const label = (k) => (k === "pace" ? "Speaking rate is slow" : QLABEL[k]);
+  // a gap drawn on screen that the pauses answer did not hear: said, not hidden
+  const missed = (L, k) => { const g = longestGap((L.wt && L.wt.words) || []); return k === "pauses" && L.answers.pauses < 0.5 && g >= GAP_LABEL ? `<span class="missed">missed the ${f1(g)} s gap; not part of the score</span>` : ""; };
   const rows = ["confident", "hesitant", "struggling", "guessing", "pauses", "pace"].map((k) => `
     <div class="q">${label(k)}${IN_SCORE.includes(k) ? `<span class="ins">score</span>` : ""}</div>
-    ${[A, B].map((L) => `<div class="v"><div class="bar"><i style="--v:${val(L, k).toFixed(4)}"></i></div><span class="vn">${txt(L, k)}</span></div>`).join("")}`).join("");
+    ${[A, B].map((L) => `<div class="v"><div class="bar"><i style="--v:${val(L, k).toFixed(4)}"></i></div><span class="vn">${txt(L, k)}</span>${missed(L, k)}</div>`).join("")}`).join("");
   return `<div class="cmp3" id="cmp3">
     <div class="hd">Question</div><div class="hd">Learner one</div><div class="hd">Learner two</div>
     ${rows}
@@ -325,7 +327,7 @@ export function renderStart(main) {
   main.innerHTML = `<div class="page">
     <div class="intro-line">
       <h1>A tutor reads the learner's words. <em>The listener hears how they were said.</em></h1>
-      <p>Tutor Listener sits beside speech recognition in a voice tutor and tells it, after every learner turn, to carry on or ease off.</p>
+      <p><b>Built for the head of product for speaking practice at a language app.</b> Tutor Listener sits beside speech recognition in a voice tutor and tells it, after every learner turn, to carry on or ease off.</p>
     </div>
     ${stageHTML(X)}
     <figure class="harness">

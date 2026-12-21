@@ -4,7 +4,7 @@ import { $, $$, n0, f1 } from "./ui.js";
 
 // The cost line: (a + b x seconds) tokens a scored turn, at the measured price per token.
 export function valueHTML(s) {
-  const F = s.token_fit, d = F.defaults;
+  const F = s.token_fit, d = { price_per_year: 84, ...F.defaults };
   const field = (k, label, v, attrs) => `<label class="cf"><span>${label}</span><input type="text" inputmode="decimal" data-k="${k}" value="${k === "subscribers" ? n0(v) : v}" ${attrs}></label>`;
   return `<section class="value stage" id="cost" aria-labelledby="cost-h">
     <h2 class="vh" id="cost-h">What it costs, and what you get</h2>
@@ -29,7 +29,7 @@ export function valueHTML(s) {
   </section>`;
 }
 function updateCost(s) {
-  const F = s.token_fit, v = {};
+  const F = s.token_fit, v = { price_per_year: 84 };
   $$(".calc input").forEach((i) => { v[i.dataset.k] = Math.max(0, +String(i.value).replace(/[,\s]/g, "") || 0); });
   const share = v.daily_share / 100, oneIn = Math.max(1, v.one_in);
   const turns = v.subscribers * share * v.turns_per_lesson * F.defaults.days / oneIn;

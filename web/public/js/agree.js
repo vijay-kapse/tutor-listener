@@ -8,14 +8,15 @@ const nOf = (x, n) => (x <= 1 ? Math.round(x * n) : x);
 const clear = (v) => v[1] > 0 || v[2] < 0;
 const KAPPA = "agreement beyond chance (kappa)";
 
-function item(a, i) {
+function item(a, i, tag = null) {
   const id = `wa-${a.clip}`;
-  return `<li class="dis" id="clip-${a.clip}">
+  return `<li class="dis${tag ? " pinned" : ""}" id="clip-${a.clip}">
+    ${tag ? `<p class="pintag"><b>${esc(tag[0])}</b> ${esc(tag[1])}</p>` : ""}
     ${playBtn(a.audio, `Play clip ${i + 1}: ${a.transcript}`, "", id)}
     <div>
       ${witHTML({ ...a.wt, size: "md", id })}
       <p class="reads" style="margin-top:10px"><span class="k">The tutor reads</span>&nbsp; ${esc(a.transcript)}</p>
-      <div class="lab"><span class="mono xs muted">clip ${esc(clipNo(a.clip))}</span><span>I said <b>${a.slow_down ? "ease off" : "carry on"}</b> (I heard: ${esc(HEARD[a.kind] || a.kind)})</span>
+      <div class="lab"><span class="mono xs muted">clip ${esc(clipNo(a.clip))}</span><span>I heard: <b>${esc(HEARD[a.kind] || a.kind)}</b> · Ease off? <b>${a.slow_down ? "Yes" : "No"}</b></span>
         <span>Rule <b>${actionWord(a.action)}</b></span>
         ${a.fluency_mean !== null && a.fluency_mean !== undefined ? `<span>Experts' fluency <b>${(+a.fluency_mean).toFixed(1)} of 10</b></span>` : ""}
         <span>Pauses-and-speed rule <b>${actionWord(a.timing_action)}</b></span><span>Transcript with timings <b>${actionWord(a.judge_action)}</b></span></div>
@@ -49,6 +50,14 @@ export function renderAgree(main) {
   const heEaseRuleCarry = A.filter((a) => a.slow_down && a.action === "carry_on").sort((x, y) => x.S - y.S);
   const heCarryRuleEase = A.filter((a) => !a.slow_down && a.action === "ease_off").sort((x, y) => y.S - x.S);
   const mid = heCarryRuleEase.filter((a) => a.band === "mid").length;
+  // the clips the video points at: the win (from the tour data, tagged only if its description holds) and the miss
+  // (of the rule's needless ease-offs, the one I heard as sounding sure with the highest chance of "slow")
+  const words = (x) => String(x || "").toLowerCase().replace(/[^a-z' ]/g, " ").split(/\s+/).filter(Boolean).join(" ");
+  const winClip = A.find((a) => D.tour && a.clip === D.tour.ease);
+  const win = winClip && words(winClip.transcript) === words(winClip.script) && winClip.kind === "struggling" && winClip.action === "ease_off" && winClip.judge_action === "carry_on" && winClip.timing_action === "ease_off" ? winClip : null;
+  const miss = heCarryRuleEase.filter((a) => a.kind === "confident").sort((x, y) => y.answers.pace.Slow - x.answers.pace.Slow)[0] || null;
+  if (miss) heCarryRuleEase.splice(heCarryRuleEase.indexOf(miss), 1), heCarryRuleEase.unshift(miss);
+  const split = A.filter((a) => (a.kind === "confident" && a.slow_down) || (a.kind === "struggling" && !a.slow_down)).length;
   const br = s.band_rule;
   const ag = (x) => `${nOf(x.agree ?? x.agree_n, o.n)} of ${o.n}`;
   const tb = h.tables;
@@ -114,6 +123,7 @@ export function renderAgree(main) {
   <header class="phead">
     <h1>Agreement <em>view.</em></h1>
     <p class="lede">I labelled ${o.n} learner clips blind, then the rule made its own call: we agree on ${ag(o)}.</p>
+    <p class="small muted" style="max-width:760px;margin-top:10px">I answered two questions per clip: how the learner sounded, and whether a tutor should ease off. On ${split} of ${o.n} my two answers point different ways; they are shown as I gave them.</p>
   </header>
 
   <section class="ag-top">
@@ -133,12 +143,13 @@ export function renderAgree(main) {
   </section>
 
   <section class="sec" id="dis">
-    <h2 class="h">Where the rule and I disagree</h2>
+    ${win ? `<h3 class="k" style="margin-bottom:8px">Pinned: the clip the video points at</h3><ul class="dlist">${item(win, 0, ["The win", "Transcript word for word correct. I marked it struggling. The rule eased off; a language model reading the transcript with timings said carry on. A pauses-and-speed model also caught it."])}</ul>` : ""}
+    <h2 class="h"${win ? ' style="margin-top:36px"' : ""}>Where the rule and I disagree</h2>
     <h3 class="k" id="dis-a" style="margin-top:20px">I said ease off, the rule carried on · ${heEaseRuleCarry.length}</h3>
-    <ul class="dlist">${heEaseRuleCarry.map(item).join("") || `<li class="muted">None.</li>`}</ul>
+    <ul class="dlist">${heEaseRuleCarry.map((a, i) => item(a, i)).join("") || `<li class="muted">None.</li>`}</ul>
     <h3 class="k" id="dis-b" style="margin-top:36px">I said carry on, the rule eased off · ${heCarryRuleEase.length}</h3>
     <p class="small muted" style="max-width:760px;margin-bottom:8px">${mid} of these ${heCarryRuleEase.length} came from the experts' middle band: slow, careful readers. The pauses-and-speed rule and the transcript rule ease off on most of the same clips.</p>
-    <ul class="dlist">${heCarryRuleEase.map((a, i) => item(a, i + heEaseRuleCarry.length)).join("")}</ul>
+    <ul class="dlist">${heCarryRuleEase.map((a, i) => item(a, i + heEaseRuleCarry.length, a === miss ? ["The miss", "A slow, steady reader I marked fine; the rule eased off. At a slow pace it does not separate careful from stuck."] : null)).join("")}</ul>
   </section>
 
   <section class="sec">

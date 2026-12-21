@@ -26,9 +26,10 @@ function row(q) {
       <span class="scell">${minitrack(q.S, T)}<span class="sv" title="${f.where}">${f.v}</span></span>
       <span class="sig c-sig">${pct(a.hesitant)}</span>
       <span class="sig c-sig">${pct(a.struggling)}</span>
-      <span class="sig c-sig">${f2(a.confident.score)}</span>
+      <span class="sig c-sig">${f2(a.confident.score)}<small> of 4</small></span>
       <span class="sig c-sig">${top(a.pace).toLowerCase()}</span>
-      <span class="tx">${flags}${q.transcript ? esc(q.transcript) : `<span class="muted">no words recognised</span>`}</span>
+      <span class="tx">${flags ? `<span class="flags">${flags}</span>` : ""}<span class="tt">${q.transcript ? esc(q.transcript) : `<span class="muted">no words recognised</span>`}</span></span>
+      <span class="sigs">hesitant ${pct(a.hesitant)} · struggling ${pct(a.struggling)} · sure ${f2(a.confident.score)} of 4 · pace ${top(a.pace).toLowerCase()}</span>
       <button type="button" class="more" aria-expanded="${open}" aria-controls="d-${q.id}" aria-label="${open ? "Hide" : "Show"} details for turn ${q.rank}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     </div>
     ${open ? detail(q) : ""}
@@ -72,7 +73,7 @@ export function renderQueue(main) {
   </header>
   <div class="filters" role="group" aria-label="Filter turns">${FILTERS.map(([k, label]) => `<button type="button" data-f="${k}" aria-pressed="${Q.filter === k}">${label} <span class="num">${count(k)}</span></button>`).join("")}</div>
   <p class="legend"><span><i class="lg-w"></i>every turn drawn to the same time scale: a longer bar took longer</span><span><i class="lg-g"></i>a gap of ${GAP_MIN} s or more between words</span></p>
-  <p class="qnote">Why so many ease-offs: the rule eases off on ${count("ease")} of these ${n} (${pct(s.all.ease_off / s.all.n)} of all ${n0(s.all.n)} held-out turns), while the experts said ${pct(s.heldout.n_need / s.heldout.n)} needed easing. The line leans that way on purpose: carrying on past a learner who needs help was set to cost ${c.miss / c.needless} times a needless ease-off.</p>
+  <p class="qnote">Why so many ease-offs: ${count("ease")} of these ${n} are eased off. Across all ${n0(s.all.n)} held-out turns the rule eases off on ${pct(s.all.ease_off / s.all.n)}, while the experts said ${pct(s.heldout.n_need / s.heldout.n)} needed easing. The line leans that way on purpose: carrying on past a learner who needs help was set to cost ${c.miss / c.needless} times a needless ease-off.</p>
   <div class="qgrid">
     <div class="qh" aria-hidden="true"><span class="r">Rank</span><span></span><span>Words in time</span><span>Decision</span><span>Struggle score</span><span class="r c-sig">Hesitant</span><span class="r c-sig">Struggling</span><span class="r c-sig" title="Sounds sure, mean on a 0 to 4 scale">Sure</span><span class="r c-sig">Pace</span><span>The tutor reads</span><span></span></div>
     <ol class="qlist" id="qlist">${list()}</ol>
