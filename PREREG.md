@@ -250,3 +250,16 @@ Scores compared, fixed now, nothing fitted on these clips:
 - Reported alone as well, as plain baselines: longest gap, words per second.
 
 Pass, stated now: at least 30 clips labelled Confident or Struggling with at least 10 in each; Hume ranks Struggling above Confident with AUC of 0.80 or more AND at least 0.10 above the words-only transcript. The harder line, reported separately: is Hume at least 0.05 above the transcript with timings? If not, the honest reading is "a transcript with timings does this as well". Fail: Hume AUC under 0.70 or not above the words-only transcript. Between: not decided.
+
+### Step 9 outcome, 21 December 2026
+
+Vijay labelled all 60 clips blind (25 confident, 27 struggling, 5 in between, 3 cannot tell; median 6.7 s per clip); labels committed with their hash (3b472a5) before any clip went to Hume. Hume cost $0.02.
+- Stated pass line: PASS. Hume 0.913 [0.816, 0.978]; transcript words only 0.754; difference +0.159 [0.044, 0.283].
+- Harder line: NOT met. Transcript with timings 0.893; words per second alone 0.904; longest gap 0.885. Hume minus timed transcript +0.020 [-0.032, 0.068]. A transcript with timings does this as well.
+- Outside check: the experts' fluency mean alone ranks his Struggling label at 0.930, and Hume's score tracks expert fluency at Spearman -0.88. "Struggling" here is mostly low proficiency, which a scoring system already knows.
+- Exploratory, after the fact, 15 clips only: inside the middle band, where all experts gave 6.0, Hume did not separate his confident from his struggling clips (0.40); nor did the timed transcript (0.41).
+Decision: not a main use case. Speed and pauses carry the signal, the buyer already measures them on the phone for free, and a retry count or an accuracy score already triggers the hint.
+
+## Step 10, 21 December 2026: the same harder comparison for the caller hand-off result (written before it is run)
+
+Step 9 showed that a transcript with word timings can match the model when the signal is pace and pauses. The hand-off result compared Hume with a words-only transcript judge, re-ask counts and loudness, never with timings. Check it on the same held-out turns and with the same truth and bootstrap as the reported upset-turn ranking (Hume 0.957, transcript 0.837): add (a) the transcript judge given each word's start time plus words per second, longest gap, gap share and filler count, and (b) words per second and longest gap alone. Also report all of them against Vijay's 120 blind labels. No threshold or rule changes. If the timed transcript comes within 0.05 of Hume, the hand-off claim is restated as "a transcript with timings does this as well" and the use case is reconsidered.
