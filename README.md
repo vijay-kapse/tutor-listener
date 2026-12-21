@@ -2,7 +2,7 @@
 
 Take-home for Hume's Forward Deployed Engineer role. No performance numbers appear in this file on purpose: Hume's terms do not allow publishing them. The numbers are in the email and inside the access-coded app.
 
-App: https://listener-check.vercel.app (the access code is in the email). Repo: https://github.com/vijay-kapse/tutor-listener (private, because the test log holds numbers).
+App: https://listener-check.vercel.app (use the link in the email, which signs you in). Repo: https://github.com/vijay-kapse/tutor-listener (private, because the test log holds numbers).
 
 ## The buyer and the decision
 
@@ -81,4 +81,4 @@ Learner recordings: speechocean762 (Zhang et al., 2021), licensed CC BY 4.0 (htt
 
 ## Time
 
-The brief says one to two hours. This took far longer: [N] hours, most of it on three use cases I tested before this one and on the held-out checks.
+The brief says one to two hours. This took far longer, most of it on three use cases I tested before this one and on the held-out checks.
