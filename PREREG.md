@@ -221,3 +221,7 @@ Reading the 48 transcripts of the first cut showed selection faults, so the clip
 4. Up to 30 clips per group (was 24), still at most 3 per video, because some clips will be ordinary talk that is neither joking nor hostile.
 5. The label gets a fourth choice, "Ordinary talk, neither". Only clips labelled joking or hostile enter the comparison, as before.
 Known and left as is: many of these videos are edited (added music, bleeped words, cuts) and two of 34 could not be downloaded (one refused, one age-gated). Clip numbers from the first cut are discarded; nobody labelled them.
+
+### Step 8 outcome, 20 December 2026: stopped at the labelling step, no clip sent to Hume
+
+Vijay labelled 21 of the 60 clips blind and stopped: he could not tell joking from real hostility because the players sound heated throughout. His 21 labels: 15 friends joking, 4 ordinary talk, 2 cannot tell, 0 real hostility; 9 of the 11 clips from the "hostile" source videos he heard as joking. With no clip labelled hostile the comparison cannot be run (the plan needs at least 10 in each class), so the result is NOT DECIDED by the plan's own terms, and the use case is dropped for this submission: a listener could not make the call on this audio, and no other public audio of real voice chat was found. Hume spend on this step: zero. The partial labels are kept as a record.
