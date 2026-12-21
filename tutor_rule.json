@@ -1,0 +1,85 @@
+{
+ "T": 0.29,
+ "kind_slow": 0.5,
+ "cost_miss": 3,
+ "cost_needless": 1,
+ "fitted_on": "391 development clips (400 minus the 9 in the owner's 60); truth: fewer than 3 of 5 experts scored fluency 8 or more (173 need easing)",
+ "dev_cost": 62,
+ "dev_table": {
+  "caught": 167,
+  "missed": 6,
+  "needless": 44,
+  "correct": 174
+ },
+ "worst_neighbour_cost": 68,
+ "timing_line": 0.31,
+ "timing_dev_cost": 112,
+ "timing_worst_neighbour_cost": 113,
+ "timing_dev_table": {
+  "caught": 150,
+  "missed": 23,
+  "needless": 43,
+  "correct": 175
+ },
+ "judge_line": 0.16,
+ "judge_dev_cost": 162,
+ "judge_worst_neighbour_cost": 173,
+ "judge_dev_table": {
+  "caught": 140,
+  "missed": 33,
+  "needless": 63,
+  "correct": 155
+ },
+ "questions": [
+  {
+   "key": "confident",
+   "type": "score",
+   "instructions": "How confident does the speaker sound?",
+   "criteria": [
+    "Not at all",
+    "2",
+    "3",
+    "4",
+    "Extremely"
+   ]
+  },
+  {
+   "key": "hesitant",
+   "type": "noul",
+   "instructions": "Does the speaker sound hesitant?"
+  },
+  {
+   "key": "struggling",
+   "type": "noul",
+   "instructions": "Does the speaker sound like they are struggling to get the words out?"
+  },
+  {
+   "key": "guessing",
+   "type": "noul",
+   "instructions": "Does the speaker sound unsure, as if guessing?"
+  },
+  {
+   "key": "pauses",
+   "type": "noul",
+   "instructions": "Are there long pauses inside the sentence?"
+  },
+  {
+   "key": "pace",
+   "type": "choice",
+   "instructions": "Is the speaking rate slow, moderate or fast?",
+   "criteria": [
+    {
+     "name": "Slow"
+    },
+    {
+     "name": "Moderate"
+    },
+    {
+     "name": "Fast"
+    }
+   ]
+  }
+ ],
+ "context": "A language learner speaking English to a tutor app.",
+ "note": "Ease off when the score is at or above the line. S = mean of P(hesitant), P(struggling), 1 - confident/4. timing_line applies to the chance of needing easing from the Step 11 no-script timing model (logistic on fluency truth, fitted on the 400 development clips, tutor_fit.timing_model); judge_line applies to 1 - p of the Haiku timed no-script judge. Tied run: middle point, lower of two for even runs."
+}
