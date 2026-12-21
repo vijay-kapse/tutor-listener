@@ -30,7 +30,7 @@ The official wait is the only wait. If Hume is slow, a request fails, the key is
 
 The rule's lines were set on whole caller turns, with a fixed context line ("a caller talking to an automated customer helpline") and the full question wording. Under the official integration the request is different: the reader sends the latest stretch of speech, topped up from earlier speech since the bot last spoke to reach at least 5 seconds, and sets the context itself to the bot's last reply; on LiveKit the helper sends no context and the to_system question loses its yes/no criteria, because llm.Probability has no field for them; on Pipecat the answers reach the rule rounded to two decimals. A threshold holds only for the request it was set on, so the lines must be re-checked under these settings before production.
 
-[PLACEHOLDER: outcome of the planned re-check on development calls under the official integration's settings, to be written by the main session.]
+Re-check done on development calls with the agent's last line as the context (the padding of short turns was not reproduced): the answers moved enough to change a meaningful share of turn decisions and the rule missed upset calls it had caught before. Do not reuse these lines as they are. Set them again on your own calls, scored through the official integration.
 
 ## What was and was not tested
 
