@@ -1,6 +1,6 @@
 // Agreement view: my 60 blind labels against the rule (a consistency check), every disagreement with its words in
 // time, then the large test against five experts on 1,090 held-out clips, how far it holds, and the limits.
-import { S, esc, playBtn, f2, n0, pct, sgn, actionWord, scoreline, sFmt } from "./ui.js";
+import { S, esc, playBtn, f2, n0, pct, sgn, actionWord, scoreline, sFmt, clipNo } from "./ui.js";
 import { witHTML, mountWit } from "./wit.js";
 
 const HEARD = { confident: "sounds sure", struggling: "struggling", between: "in between", unsure: "not sure" };
@@ -15,7 +15,7 @@ function item(a, i) {
     <div>
       ${witHTML({ ...a.wt, size: "md", id })}
       <p class="reads" style="margin-top:10px"><span class="k">The tutor reads</span>&nbsp; ${esc(a.transcript)}</p>
-      <div class="lab"><span>I said <b>${a.slow_down ? "ease off" : "carry on"}</b> (I heard: ${esc(HEARD[a.kind] || a.kind)})</span>
+      <div class="lab"><span class="mono xs muted">clip ${esc(clipNo(a.clip))}</span><span>I said <b>${a.slow_down ? "ease off" : "carry on"}</b> (I heard: ${esc(HEARD[a.kind] || a.kind)})</span>
         <span>Rule <b>${actionWord(a.action)}</b></span>
         ${a.fluency_mean !== null && a.fluency_mean !== undefined ? `<span>Experts' fluency <b>${(+a.fluency_mean).toFixed(1)} of 10</b></span>` : ""}
         <span>Pauses-and-speed rule <b>${actionWord(a.timing_action)}</b></span><span>Transcript with timings <b>${actionWord(a.judge_action)}</b></span></div>
@@ -90,10 +90,30 @@ export function renderAgree(main) {
       <p class="prose" style="margin-top:14px">The listener's rule is clearly cheaper in <b>${neg} of ${nCells}</b> cells and clearly dearer in ${nClear - neg}; in the rest the range includes zero. Ranking learners by the struggle score beats the pauses-and-speed model, with a range clear of zero, under ${aucWins} of ${Object.keys(au.auc_diff_by_truth).length} of these definitions. The ranges leave out the uncertainty of refitting the lines.</p>`;
   }
 
+  // one figure for the large test: per way of deciding, caught of those who needed easing and needless ease-offs
+  const nFine = h.n - h.n_need;
+  const figRows = [
+    { label: "The listener's rule", t: tb.rule, main: true },
+    { label: "Pauses-and-speed model", t: tb.timing_rule },
+    ...(au ? [{ label: "Purpose-built pronunciation scorer", sub: `${n0(au.azure_script.n)} clips with a stored answer`, t: au.azure_script.table_other, n: au.azure_script.n, need: au.azure_script.n_need }] : []),
+    ...(au ? [{ label: "Transcript judge, matched question", t: au.judge_matched.table_other }] : []),
+    { label: "Transcript with timings", t: tb.judge_rule },
+  ];
+  const fig = `<div class="bigfig" role="table" aria-label="Caught and needless ease-offs per way of deciding">
+    <div class="bf-h" role="row"><span></span><span>Caught, of the ${n0(h.n_need)} who needed easing <i>more is better</i></span><span>Needless ease-offs, of the ${n0(nFine)} who were fine <i>fewer is better</i></span></div>
+    ${figRows.map((r) => { const need = r.need || h.n_need, fine = (r.n || h.n) - need; return `<div class="bf-r ${r.main ? "main" : ""}" role="row">
+      <span class="bf-l" role="rowheader">${r.label}${r.sub ? `<small>${r.sub}</small>` : ""}</span>
+      <span class="bf-c" role="cell"><span class="bar"><i style="--v:${(r.t.caught / need).toFixed(4)}"></i></span><b>${n0(r.t.caught)}</b></span>
+      <span class="bf-c nd" role="cell"><span class="bar"><i style="--v:${(r.t.needless / fine).toFixed(4)}"></i></span><b>${n0(r.t.needless)}</b></span></div>`; }).join("")}
+  </div>`;
+  const neg = au && au.sensitivity ? Object.keys(au.sensitivity).reduce((m, k) => m + Object.values(au.sensitivity[k]).filter((v) => v[2] < 0).length, 0) : null;
+  const nCells = au && au.sensitivity ? Object.keys(au.sensitivity).length * Object.keys(au.sensitivity[Object.keys(au.sensitivity)[0]]).length : null;
+  const d = h.cost.rule_minus_timing;
+
   main.innerHTML = `<div class="page">
   <header class="phead">
     <h1>Agreement <em>view.</em></h1>
-    <p class="lede">I labelled ${o.n} learner clips blind, before seeing any model output. For each one I answered a single question: should a tutor slow down or give a hint here? Then the rule made its own call from the listener's answers.</p>
+    <p class="lede">I labelled ${o.n} learner clips blind, then the rule made its own call: we agree on ${ag(o)}.</p>
   </header>
 
   <section class="ag-top">
@@ -109,19 +129,8 @@ export function renderAgree(main) {
         <span class="cell agree"><span class="n">${t.both_carry}</span><span class="d">we agree</span></span>
       </div>
     </div>
-    <div>
-      <h3 class="k">How often each way of deciding agrees with me</h3>
-      <table class="cmp"><thead><tr><th scope="col">Decided by</th><th scope="col">Agrees with me</th><th scope="col">${KAPPA}</th></tr></thead><tbody>
-        <tr class="main"><th scope="row">The listener's rule</th><td class="num">${ag(o)}</td><td class="num">${f2(o.kappa)}</td></tr>
-        <tr><th scope="row">Ease off unless the experts rated the clip high<small>needs the experts' scores, which a live tutor never has</small></th><td class="num">${br.agree_n} of ${br.n}</td><td class="num">${f2(br.kappa)}</td></tr>
-        <tr><th scope="row">Pauses-and-speed rule</th><td class="num">${ag(o.timing_rule)}</td><td class="num">${f2(o.timing_rule.kappa)}</td></tr>
-        <tr><th scope="row">Transcript with timings</th><td class="num">${ag(o.judge_rule)}</td><td class="num">${f2(o.judge_rule.kappa)}</td></tr>
-        ${au ? `<tr><th scope="row">Transcript judge, matched question</th><td class="num">${au.own60.judge_matched.agree_n} of ${au.own60.judge_matched.n}</td><td class="num">${f2(au.own60.judge_matched.kappa)}</td></tr>
-        <tr><th scope="row">Pronunciation scorer<small>only ${au.own60.azure_script.n} of the ${o.n} have a stored answer; the listener's rule agrees on ${au.own60.azure_script.hume_same_clips.agree_n} of those</small></th><td class="num">${au.own60.azure_script.azure.agree_n} of ${au.own60.azure_script.n}</td><td class="num">${f2(au.own60.azure_script.azure.kappa)}</td></tr>` : ""}
-      </tbody></table>
-    </div>
+    <p class="callout">Read this as a consistency check, not a test. These ${o.n} clips were also used when the struggle score was chosen, and they were picked in equal thirds from the experts' ${s.bands.join(", ")} bands, so clear cases are common. A rule that eases off unless the experts rated the clip high agrees with me ${br.agree_n} times in ${br.n}, about as often as the listener's rule (${ag(o)}). The large test below is the one that counts.</p>
   </section>
-  <p class="callout" style="margin-top:28px">Read this as a consistency check, not a test. These ${o.n} clips were also used when the struggle score was chosen, and they were picked in equal thirds from the experts' ${s.bands.join(", ")} bands, so clear cases are common. A rule that eases off unless the experts rated the clip high agrees with me ${br.agree_n} times in ${br.n}, about as often as the listener's rule. The large test below is the one that counts.</p>
 
   <section class="sec" id="dis">
     <h2 class="h">Where the rule and I disagree</h2>
@@ -134,21 +143,12 @@ export function renderAgree(main) {
 
   <section class="sec">
     <h2 class="h">The large test: ${n0(h.n)} held-out clips, ${tr.experts} experts each</h2>
-    <p class="prose">A learner needs easing when fewer than ${tr.k} of ${tr.experts} experts scored their fluency ${tr.at} or more: ${n0(h.n_need)} of ${n0(h.n)}. Carrying on past a learner who needs easing costs ${c.miss}; a needless ease-off costs ${c.needless}. Each line was set on separate development clips. Lower is better. The bars are 95% ranges from resampling ${au ? `the ${n0(au.judge_matched.n_speakers)} held-out speakers` : "held-out speakers"} 2,000 times.</p>
-    <h3 class="k" style="margin-top:24px">Cost per learner turn</h3>
-    ${forest(costRows, { unit: `cost per turn (missed learner = ${c.miss}, needless ease-off = ${c.needless})` })}
-    <h3 class="k" style="margin-top:32px">The listener's rule minus each other way, paired on the same clips</h3>
-    ${forest(diffRows, { unit: "difference in cost per turn", zero: true, digits: 3, ends: ["← the listener's rule is cheaper", "the other way is cheaper →"] })}
-    <p class="prose" style="margin-top:16px">Where a range crosses the zero line there is no clear difference. Counts for the main three: the listener's rule caught ${n0(tb.rule.caught)} of ${n0(h.n_need)} with ${n0(tb.rule.needless)} needless ease-offs; pauses and speed caught ${n0(tb.timing_rule.caught)} with ${n0(tb.timing_rule.needless)}; transcript with timings caught ${n0(tb.judge_rule.caught)} with ${n0(tb.judge_rule.needless)}.</p>
-  </section>
-
-  <section class="sec">
-    <h2 class="h">How far this holds</h2>
-    <div class="prose">
-      <p><b>Judged by pronunciation accuracy instead of fluency</b>${au ? ` (${esc(Object.keys(au.sensitivity).find((k) => k.startsWith("accuracy")) || "")})` : ""}, the listener's rule and the pauses-and-speed rule cost the same: difference ${sgn(acc.rule_minus_timing[0])}, range ${sgn(acc.rule_minus_timing[1])} to ${sgn(acc.rule_minus_timing[2])}. No difference.</p>
-      ${au ? `<p><b>A purpose-built pronunciation scorer matches the listener.</b> With the sentence given, the difference is ${sgn(au.azure_script.cost_hume_minus_other[0])} (range ${sgn(au.azure_script.cost_hume_minus_other[1])} to ${sgn(au.azure_script.cost_hume_minus_other[2])}); without it, ${sgn(au.azure_noscript.cost_hume_minus_other[0])} (${sgn(au.azure_noscript.cost_hume_minus_other[1])} to ${sgn(au.azure_noscript.cost_hume_minus_other[2])}). The listener's case is that its questions are plain words you can change in a minute, not that it hears better than a scorer built for the job.</p>` : `<p class="pending">The comparisons with a pronunciation scorer and a matched-question transcript judge are not in yet.</p>`}
+    <p class="prose">A learner needs easing when fewer than ${tr.k} of ${tr.experts} experts scored their fluency ${tr.at} or more: ${n0(h.n_need)} of ${n0(h.n)}. Each way of deciding had its line set on separate development clips.</p>
+    ${fig}
+    <div class="holds">
+      <h3 class="k">How far this holds</h3>
+      <p>Counting a missed learner as ${c.miss} times worse than a needless ease-off, the listener's rule costs less per turn than pauses and speed (${sgn(d[0], 3)}, range ${sgn(d[1], 3)} to ${sgn(d[2], 3)}). That edge is narrow: judged by pronunciation accuracy instead of fluency there is no difference (${sgn(acc.rule_minus_timing[0], 3)}, range ${sgn(acc.rule_minus_timing[1], 3)} to ${sgn(acc.rule_minus_timing[2], 3)})${neg !== null ? `; across ${nCells} settings of truth and cost it is clear in ${neg}` : ""}${au ? `; and a purpose-built pronunciation scorer ties the listener (${sgn(au.azure_script.cost_hume_minus_other[0], 3)}, range ${sgn(au.azure_script.cost_hume_minus_other[1], 3)} to ${sgn(au.azure_script.cost_hume_minus_other[2], 3)}). The listener's case is that its questions are plain words you can change in a minute, not that it hears better than a scorer built for the job` : ""}.</p>
     </div>
-    ${sens}
   </section>
 
   <section class="sec">
@@ -160,7 +160,27 @@ export function renderAgree(main) {
       <li>The corpus is public and may be in the listener model's training data.</li>
       <li>The held-out clips had been analysed in earlier steps before this rule was tested on them, and the choice of fluency as the main truth came after that look.</li>
     </ul>
-  </section></div>`;
+  </section>
+
+  <details class="sec method" id="method">
+    <summary><h2 class="h">Method and full numbers</h2><span class="muted small">agreement table, cost per turn with ranges, paired differences, every truth and cost</span></summary>
+    <h3 class="k" style="margin-top:24px">How often each way of deciding agrees with me (own ${o.n})</h3>
+    <table class="cmp"><thead><tr><th scope="col">Decided by</th><th scope="col">Agrees with me</th><th scope="col">${KAPPA}</th></tr></thead><tbody>
+      <tr class="main"><th scope="row">The listener's rule</th><td class="num">${ag(o)}</td><td class="num">${f2(o.kappa)}</td></tr>
+      <tr><th scope="row">Ease off unless the experts rated the clip high<small>needs the experts' scores, which a live tutor never has</small></th><td class="num">${br.agree_n} of ${br.n}</td><td class="num">${f2(br.kappa)}</td></tr>
+      <tr><th scope="row">Pauses-and-speed rule</th><td class="num">${ag(o.timing_rule)}</td><td class="num">${f2(o.timing_rule.kappa)}</td></tr>
+      <tr><th scope="row">Transcript with timings</th><td class="num">${ag(o.judge_rule)}</td><td class="num">${f2(o.judge_rule.kappa)}</td></tr>
+      ${au ? `<tr><th scope="row">Transcript judge, matched question</th><td class="num">${au.own60.judge_matched.agree_n} of ${au.own60.judge_matched.n}</td><td class="num">${f2(au.own60.judge_matched.kappa)}</td></tr>
+      <tr><th scope="row">Pronunciation scorer<small>only ${au.own60.azure_script.n} of the ${o.n} have a stored answer; the listener's rule agrees on ${au.own60.azure_script.hume_same_clips.agree_n} of those</small></th><td class="num">${au.own60.azure_script.azure.agree_n} of ${au.own60.azure_script.n}</td><td class="num">${f2(au.own60.azure_script.azure.kappa)}</td></tr>` : ""}
+    </tbody></table>
+    <h3 class="k" style="margin-top:32px">Cost per learner turn</h3>
+    <p class="prose">Carrying on past a learner who needs easing costs ${c.miss}; a needless ease-off costs ${c.needless}. Lower is better. The bars are 95% ranges from resampling ${au ? `the ${n0(au.judge_matched.n_speakers)} held-out speakers` : "held-out speakers"} 2,000 times.</p>
+    ${forest(costRows, { unit: `cost per turn (missed learner = ${c.miss}, needless ease-off = ${c.needless})` })}
+    <h3 class="k" style="margin-top:32px">The listener's rule minus each other way, paired on the same clips</h3>
+    ${forest(diffRows, { unit: "difference in cost per turn", zero: true, digits: 3, ends: ["← the listener's rule is cheaper", "the other way is cheaper →"] })}
+    <p class="prose" style="margin-top:16px">Where a range crosses the zero line there is no clear difference.</p>
+    ${sens}
+  </details></div>`;
   mountWit(main);
 }
 

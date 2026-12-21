@@ -1,8 +1,9 @@
 // Decision queue: held-out learner turns ranked by the rule, each with its words in time and the signals behind the rank.
-import { S, $, $$, esc, chip, minitrack, scoreline, answers, playBtn, f1, f2, pct, n0, actionWord, sFmt } from "./ui.js";
+import { S, $, $$, esc, chip, minitrack, scoreline, answers, playBtn, f1, f2, pct, n0, actionWord, sFmt, clipNo } from "./ui.js";
 import { witHTML, mountWit, GAP_MIN } from "./wit.js";
 
-const Q = { filter: "all", open: null };
+const Q = { filter: "all", open: null, all: false };
+const TOP = 20;
 const FILTERS = [
   ["all", "All", () => true],
   ["ease", "Ease off", (q) => q.action === "ease_off"],
@@ -15,7 +16,7 @@ let scale = 10;
 
 function row(q) {
   const a = q.answers, open = Q.open === q.id, T = S.D.summary.T, f = sFmt(q.S, T);
-  const flags = [q.expert_differs ? `<span class="fl" title="The experts' scores point the other way">experts differ</span>` : "", q.timing_differs ? `<span class="fl" title="The pauses-and-speed rule would ${actionWord(q.timing_action)}">p&amp;s: ${actionWord(q.timing_action)}</span>` : ""].join("");
+  const flags = [q.expert_differs ? `<span class="fl" title="The experts' scores point the other way">experts differ</span>` : "", q.timing_differs ? `<span class="fl" title="The pauses-and-speed rule would ${actionWord(q.timing_action)}">pauses-and-speed: ${actionWord(q.timing_action)}</span>` : ""].join("");
   return `<li class="qrow ${open ? "open" : ""}" data-id="${q.id}">
     <div class="qline">
       <span class="rk">${q.rank}</span>
@@ -38,7 +39,7 @@ function detail(q) {
   const D = S.D, note = q.action === "ease_off" ? D.notes[q.help] : null, tr = D.summary.truth;
   return `<div class="qdetail" id="d-${q.id}">
     <div>
-      <div style="display:flex;gap:12px;align-items:center">${playBtn(q.audio, `Play turn ${q.rank}`, "", `wd-${q.id}`)}<span class="mono xs muted">${f1(q.wt.dur)} s</span></div>
+      <div style="display:flex;gap:12px;align-items:center">${playBtn(q.audio, `Play turn ${q.rank}`, "", `wd-${q.id}`)}<span class="mono xs muted">clip ${esc(clipNo(q.utt || q.id))} · ${f1(q.wt.dur)} s</span></div>
       <div style="margin-top:10px">${witHTML({ ...q.wt, size: "md", id: `wd-${q.id}` })}</div>
       <dl>
         <div><dt>Asked to say</dt><dd>${esc(q.script)}</dd></div>
@@ -55,8 +56,9 @@ function detail(q) {
 
 function list() {
   const f = FILTERS.find((x) => x[0] === Q.filter)[2];
-  const rows = S.D.queue.filter(f);
-  return rows.length ? rows.map(row).join("") : `<li class="qempty">No turns match this filter.</li>`;
+  const rows = S.D.queue.filter(f), shown = Q.all ? rows : rows.slice(0, TOP);
+  if (!rows.length) return `<li class="qempty">No turns match this filter.</li>`;
+  return shown.map(row).join("") + (rows.length > shown.length ? `<li class="qmore"><button type="button" class="btn" data-all>Show all ${rows.length}</button><span class="muted small">showing the top ${shown.length}</span></li>` : "");
 }
 
 export function renderQueue(main) {
@@ -66,19 +68,20 @@ export function renderQueue(main) {
   main.innerHTML = `<div class="page">
   <header class="phead">
     <h1>Decision <em>queue.</em></h1>
-    <p class="lede">${n} learner turns drawn at random from ${n0(s.queue.from)} held-out clips, ranked by the rule: ease off first, then highest struggle score first.</p>
-    <p class="lede small muted">The rule eases off on ${count("ease")} of these ${n}, and on ${pct(s.all.ease_off / s.all.n)} of all ${n0(s.all.n)} held-out turns. The experts said ${pct(s.heldout.n_need / s.heldout.n)} of those learners needed easing (fewer than ${tr.k} of ${tr.experts} scored fluency ${tr.at} or more). The line leans toward easing off because carrying on past a learner who needs help was set to cost ${c.miss / c.needless} times a needless ease-off.</p>
+    <p class="lede">${n} learner turns drawn at random from ${n0(s.queue.from)} held-out clips, ranked by the rule: ease off first, then the highest struggle score.</p>
   </header>
   <div class="filters" role="group" aria-label="Filter turns">${FILTERS.map(([k, label]) => `<button type="button" data-f="${k}" aria-pressed="${Q.filter === k}">${label} <span class="num">${count(k)}</span></button>`).join("")}</div>
-  <p class="legend"><span><i class="lg-w"></i>each turn on one ${scale} s scale</span><span><i class="lg-g"></i>a silence of ${GAP_MIN} s or more between words</span><span>p&amp;s = the pauses-and-speed rule</span></p>
+  <p class="legend"><span><i class="lg-w"></i>every turn drawn to the same time scale: a longer bar took longer</span><span><i class="lg-g"></i>a gap of ${GAP_MIN} s or more between words</span></p>
+  <p class="qnote">Why so many ease-offs: the rule eases off on ${count("ease")} of these ${n} (${pct(s.all.ease_off / s.all.n)} of all ${n0(s.all.n)} held-out turns), while the experts said ${pct(s.heldout.n_need / s.heldout.n)} needed easing. The line leans that way on purpose: carrying on past a learner who needs help was set to cost ${c.miss / c.needless} times a needless ease-off.</p>
   <div class="qgrid">
-    <div class="qh" aria-hidden="true"><span class="r">Rank</span><span></span><span>Words in time</span><span>Decision</span><span>Struggle score · line ${f2(s.T)}</span><span class="r c-sig">Hesitant</span><span class="r c-sig">Struggling</span><span class="r c-sig" title="Sounds sure, mean on a 0 to 4 scale">Sure</span><span class="r c-sig">Pace</span><span>The tutor reads</span><span></span></div>
+    <div class="qh" aria-hidden="true"><span class="r">Rank</span><span></span><span>Words in time</span><span>Decision</span><span>Struggle score</span><span class="r c-sig">Hesitant</span><span class="r c-sig">Struggling</span><span class="r c-sig" title="Sounds sure, mean on a 0 to 4 scale">Sure</span><span class="r c-sig">Pace</span><span>The tutor reads</span><span></span></div>
     <ol class="qlist" id="qlist">${list()}</ol>
   </div></div>`;
   mountWit(main);
   main.onclick = (e) => {
     const f = e.target.closest("[data-f]");
-    if (f) { Q.filter = f.dataset.f; Q.open = null; $$("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b === f)); $("#qlist").innerHTML = list(); mountWit($("#qlist")); return; }
+    if (e.target.closest("[data-all]")) { Q.all = true; $("#qlist").innerHTML = list(); mountWit($("#qlist")); return; }
+    if (f) { Q.filter = f.dataset.f; Q.open = null; Q.all = false; $$("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b === f)); $("#qlist").innerHTML = list(); mountWit($("#qlist")); return; }
     if (e.target.closest(".play")) return;
     const li = e.target.closest(".qrow");
     if (!li || e.target.closest(".qdetail")) return;

@@ -51,7 +51,9 @@ function loginView(msg = "") {
 }
 async function login(code) {
   const r = await fetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) }).catch(() => null);
-  return !!(r && r.ok);
+  if (!r || !r.ok) return false;
+  const j = await r.json().catch(() => null);
+  return !!(j && j.ok);
 }
 
 function shell() {

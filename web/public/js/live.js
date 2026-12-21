@@ -18,8 +18,10 @@ function logHTML() {
   return L.log.map((x) => {
     if (x.who === "tutor") {
       if (x.without) return `<li class="turn tutor"><div class="who">Tutor <span class="chip ease sm">eased off${x.speed && x.speed < 1 ? ` · voice ${x.speed}x` : ""}</span></div>
-        <div class="pair2"><div class="sent"><p class="k">With the listener · sent</p><p class="say">${esc(x.text)}</p></div><div><p class="k">Without the listener · not sent</p><p class="say muted">${esc(x.without)}</p></div></div>
-        ${x.audio ? `<button type="button" class="linkbtn" data-replay="${x.i}" style="margin-top:8px">Play again</button>` : ""}</li>`;
+        <div class="pair2"><div class="sent"><p class="k">With the listener · sent</p><p class="say">${esc(x.text)}</p>${countLine(x.text, x.dur)}
+          ${x.audio ? `<button type="button" class="linkbtn" data-replay="${x.i}">Play</button>` : ""}</div>
+        <div><p class="k">Without the listener · not sent</p><p class="say muted">${esc(x.without)}</p>${countLine(x.without, x.durW)}
+          ${x.audioW ? `<button type="button" class="linkbtn" data-replayw="${x.i}">Play</button>` : ""}</div></div></li>`;
       return `<li class="turn tutor"><div class="who">Tutor</div><p class="say">${esc(x.text)}</p>${x.audio ? `<button type="button" class="linkbtn" data-replay="${x.i}">Play again</button>` : ""}</li>`;
     }
     if (x.who === "learner") return `<li class="turn learner"><div class="who">You ${x.decision ? chip(x.decision.action, x.decision.kind, "sm") : ""}${x.url ? `<button type="button" class="linkbtn" data-mine="${x.i}">play</button>` : ""}</div>
@@ -30,6 +32,15 @@ function logHTML() {
 }
 
 const STAGES = [["heard", "Transcript"], ["listened", "Listener"], ["reply", "Tutor reply"], ["done", "Voice"]];
+// Words, seconds of voice, and words a minute under a reply.
+const nWords = (t) => (String(t || "").match(/[A-Za-z0-9']+/g) || []).length;
+function countLine(t, d) {
+  const n = nWords(t);
+  return `<p class="counts mono">${n} words${d ? ` · ${d.toFixed(1)} s · ${Math.round((n / d) * 60)} words a minute` : ""}</p>`;
+}
+function durOf(b64) {
+  return new Promise((ok) => { const a = new Audio(); a.preload = "metadata"; a.onloadedmetadata = () => ok(isFinite(a.duration) ? a.duration : null); a.onerror = () => ok(null); a.src = `data:audio/mpeg;base64,${b64}`; });
+}
 function panelHTML() {
   if (L.mode === "idle" || L.mode === "nomic") return `<div class="empty" style="min-height:300px"><h3>After each turn</h3><p class="muted">The listener's six answers, the struggle score against the line, the decision, and the exact line the tutor was given.</p></div>`;
   const st = L.stage;
@@ -73,7 +84,7 @@ export function renderLive(main) {
   const cfg = S.D.live;
   main.innerHTML = `<div class="page">
   <header class="phead"><h1>Live <em>call.</em></h1>
-    <p class="lede">A short conversation with an English tutor, in your own voice. After each of your turns you see your words in time, what the listener heard, and what the tutor was told. When the rule says ease off, the tutor's next reply is one short sentence and one easy question, and for "slow down" it is spoken more slowly. Beside it: what the tutor would have said without the listener.</p></header>
+    <p class="lede">A short conversation with an English tutor, in your own voice. After each of your turns you see your words in time, what the listener heard, and what the tutor was told. When the rule says ease off, the tutor's next reply is one short sentence and one yes-or-no question (for "simpler words" it also offers the start of an answer), and for "slow down" it is spoken more slowly. Beside it: what the tutor would have said without the listener.</p></header>
   ${cfg.configured ? "" : `<div class="errbox"><h3>The live call is not set up on this server</h3><p>Use <a href="#upload">Upload &amp; ask</a> instead.</p></div>`}
   <div class="live">
     <section class="call" aria-label="Conversation">
@@ -89,6 +100,7 @@ export function renderLive(main) {
   $("#lsw").onchange = (e) => { L.listener = e.target.checked; $("#lswt").textContent = `Listener ${L.listener ? "on" : "off"}`; };
   main.onclick = (e) => {
     const r = e.target.closest("[data-replay]"); if (r) { const x = L.log[+r.dataset.replay]; if (x && x.audio) playVoice(x.audio); return; }
+    const rw = e.target.closest("[data-replayw]"); if (rw) { const x = L.log[+rw.dataset.replayw]; if (x && x.audioW) playVoice(x.audioW); return; }
     const m = e.target.closest("[data-mine]"); if (m) { playMine(L.log[+m.dataset.mine]); return; }
     const b = e.target.closest("[data-act]"); if (!b) return;
     const a = b.dataset.act;
@@ -191,7 +203,9 @@ async function sendTurn(blob) {
           turn.timings = m.timings; L.last = turn; L.token = m.token || L.token;
           L.history.push({ role: "learner", text: me.text || "", note: turn.note_sent || null });
           L.history.push({ role: "tutor", text: rep.reply });
-          L.log.push({ who: "tutor", text: rep.reply, audio: m.audio, i: L.log.length, eased: !!turn.note_sent, speed: rep.speed, without: rep.without_note });
+          const tx = { who: "tutor", text: rep.reply, audio: m.audio, audioW: m.audio_without || null, i: L.log.length, eased: !!turn.note_sent, speed: rep.speed, without: rep.without_note };
+          L.log.push(tx);
+          if (tx.without) Promise.all([m.audio ? durOf(m.audio) : null, tx.audioW ? durOf(tx.audioW) : null]).then(([a, b]) => { tx.dur = a; tx.durW = b; draw(["log"]); });
           L.stage = null;
           draw();
           if (m.audio) playVoice(m.audio);

@@ -121,3 +121,6 @@ export async function api(path, opts = {}) {
   return r;
 }
 export const markIcon = `<svg class="mark" viewBox="0 0 26 16" aria-hidden="true"><rect x="0" y="5" width="2.4" height="6" rx="1.2"/><rect x="4" y="2" width="2.4" height="12" rx="1.2"/><rect x="8" y="6" width="2.4" height="4" rx="1.2"/><rect x="16.5" y="3.5" width="2.4" height="9" rx="1.2"/><rect x="20.5" y="6.5" width="2.4" height="3" rx="1.2"/><rect x="11.5" y="7.4" width="4" height="1.2" rx=".6" opacity=".45"/></svg>`;
+
+// A clip id as a plain number: "duo050" -> "50"; corpus ids are already numbers and stay as they are.
+export const clipNo = (id) => { const m = /^[a-z_]+0*(\d+)$/i.exec(String(id)); return m ? m[1] : String(id); };

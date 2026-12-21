@@ -1,7 +1,7 @@
 // Upload & ask: any clip (sample, file, phone recording or microphone) -> words in time, every answer with every
 // option, the struggle score against the line, the decision, the exact note, response time and cost. Then the
 // visitor can ask the listener a question of their own about the same clip (a separate request).
-import { S, $, $$, esc, chip, scoreline, answers, playBtn, f2, n0, api, distHTML, stopAudio } from "./ui.js";
+import { S, $, $$, esc, chip, scoreline, answers, playBtn, f1, f2, n0, api, distHTML, stopAudio } from "./ui.js";
 import { witHTML, mountWit, peaksOf } from "./wit.js";
 import { Mic, micError, toMono16k } from "./rec.js";
 
@@ -18,7 +18,7 @@ function idleHTML() {
   const s = S.D.summary;
   return `<div class="empty"><h3>Pick a clip on the left.</h3>
     <p class="muted">The clip is drawn as words in time, sent to the listener with six questions, and run through the rule. Each one is a live call.</p>
-    <p class="mono xs muted">Typical call over ${n0(s.heldout.n)} held-out clips: ${f2(s.latency_median_s)} s, $${s.cost_median_usd.toFixed(5)}.</p>
+    <p class="mono xs muted">Over ${n0(s.heldout.n)} held-out clips: median response ${f2(s.latency_median_s)} s; $${(s.cost_mean_usd * 1000).toFixed(2)} per 1,000 turns averaging about ${f1(s.clip_mean_s)} s.</p>
     </div>`;
 }
 function busyHTML() {
